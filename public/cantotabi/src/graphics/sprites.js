@@ -114,10 +114,11 @@ function px(ctx, x, y, w, h, color) {
 }
 
 function hexToRgb(hex) {
-  const clean = (hex || '#888888').replace('#', '');
-  const full = clean.length === 3
-    ? clean.split('').map((c) => c + c).join('')
-    : clean.padEnd(6, '0').slice(0, 6);
+  const raw = typeof hex === 'string' ? hex.trim().replace('#', '') : '';
+  const valid = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(raw) ? raw : '888888';
+  const full = valid.length === 3
+    ? valid.split('').map((c) => c + c).join('')
+    : valid;
   const num = parseInt(full, 16);
   return {
     r: (num >> 16) & 255,
@@ -1225,6 +1226,9 @@ export function getPlayerSprite(avatar = DEFAULT_AVATAR, dir = 'down', frame = 0
   const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
   const key = `${a.skin}|${a.hairStyle}|${a.hairColor}|${a.outfitColor}|${a.accentColor}|${dir}|${frame % 3}`;
   if (!playerSpriteCache.has(key)) {
+    if (playerSpriteCache.size >= 144) {
+      playerSpriteCache.clear();
+    }
     const { canvas, ctx } = makeCanvas(TILE_SIZE, TILE_SIZE);
     drawCharacter16(ctx, a, dir, frame);
     playerSpriteCache.set(key, canvas);

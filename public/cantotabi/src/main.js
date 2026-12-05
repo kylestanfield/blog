@@ -120,6 +120,7 @@ function initApp() {
     onDialogue(payload) {
       if (!dialogueBox) return;
       input.clearMovement();
+      hud?.hideAreaBanner?.();
       worldEngine.setPaused(true);
       dialogueBox.open({
         ...payload,
@@ -149,6 +150,7 @@ function initApp() {
 
   function openModal(name, opts = {}) {
     if (mode !== 'playing') return;
+    hud?.hideAreaBanner?.();
     if (dialogueBox?.isOpen?.()) {
       dialogueBox.close();
     }
@@ -399,9 +401,10 @@ function initApp() {
     const stage = canvas.parentElement;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(320, Math.floor(rect.width));
-    const height = Math.max(240, Math.floor(rect.height));
+    const width = Math.max(240, Math.floor(rect.width));
+    const height = Math.max(200, Math.floor(rect.height));
     if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -415,10 +418,11 @@ function initApp() {
   window.visualViewport?.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  // Main game loop
+  // Main game loop (clamps dt to avoid jumps after tab sleep or iOS backgrounding)
   let lastTs = performance.now();
   function frame(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    const rawDt = (ts - lastTs) / 1000;
+    const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(0.05, rawDt) : 0;
     lastTs = ts;
 
     if (mode === 'playing') {

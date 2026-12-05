@@ -588,6 +588,8 @@ export class ChiptuneEngine {
     this.bgmWetSend = null;
     this.sfxGain = null;
     this.noiseBuffer = null;
+    this._panBuses = null;
+    this._trackBus = null;
 
     this.muted = Boolean(DEFAULT_SETTINGS.muted);
     this.bgmVol = typeof DEFAULT_SETTINGS.bgmVol === 'number' ? DEFAULT_SETTINGS.bgmVol : 0.18;
@@ -663,7 +665,13 @@ export class ChiptuneEngine {
       this.sfxGain.connect(this.masterGain);
       this.masterGain.connect(masterDest);
 
-      this._applyVolumes();
+      // Initialize exact starting gains before any automation to prevent first-frame pops
+      const now = ctx.currentTime;
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, now);
+      this.bgmGain.gain.setValueAtTime(this._computeBgmGain(), now);
+      this.sfxGain.gain.setValueAtTime(this._computeSfxGain(), now);
+
+      this._createTrackBus();
       this._createNoiseBuffer();
 
       if (ctx.state === 'running') {
@@ -733,6 +741,86 @@ export class ChiptuneEngine {
     return !ctx || ctx.state === 'suspended' || ctx.state === 'interrupted';
   }
 
+  _createTrackBus() {
+    const ctx = this.ctx;
+    if (!ctx || !this.bgmDryBus) return null;
+
+    // Smoothly fade out & dispose previous track bus (zero clicks/pops on track switch!)
+    const prevBus = this._trackBus;
+    const prevPans = this._panBuses;
+    if (prevBus) {
+      const now = ctx.currentTime;
+      try {
+        prevBus.gain.cancelScheduledValues?.(now);
+        prevBus.gain.setTargetAtTime(0.0001, now, 0.04);
+      } catch {
+        // Ignore on minimal mocks
+      }
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => {
+          try { prevBus.disconnect?.(); } catch {}
+          if (Array.isArray(prevPans)) {
+            for (const slot of prevPans) {
+              try { slot.input.disconnect?.(); } catch {}
+              try { slot.panner?.disconnect?.(); } catch {}
+              try { slot.wetGain?.disconnect?.(); } catch {}
+            }
+          }
+        }, 260);
+      }
+    }
+
+    const now = ctx.currentTime;
+    const trackBus = ctx.createGain();
+    trackBus.gain.setValueAtTime(0.0001, now);
+    trackBus.gain.setTargetAtTime(1.0, now, 0.055);
+    trackBus.connect(this.bgmDryBus);
+
+    // Pre-allocate 5 reusable stereo pan channels per track session (eliminates per-note StereoPannerNode GC)
+    const panPositions = [-0.32, -0.14, 0, 0.14, 0.32];
+    const hasPanner = typeof ctx.createStereoPanner === 'function';
+    const panBuses = panPositions.map((pos) => {
+      const input = ctx.createGain();
+      let panner = null;
+      let out = input;
+      if (hasPanner && Math.abs(pos) > 0.01) {
+        panner = ctx.createStereoPanner();
+        panner.pan.setValueAtTime(pos, now);
+        input.connect(panner);
+        out = panner;
+      }
+      out.connect(trackBus);
+
+      let wetGain = null;
+      if (this.bgmWetSend) {
+        wetGain = ctx.createGain();
+        wetGain.gain.setValueAtTime(0.42, now);
+        out.connect(wetGain);
+        wetGain.connect(this.bgmWetSend);
+      }
+      return { pos, input, panner, wetGain };
+    });
+
+    this._trackBus = trackBus;
+    this._panBuses = panBuses;
+    return trackBus;
+  }
+
+  _autoDisconnect(sourceNode, nodes) {
+    if (!sourceNode || !Array.isArray(nodes)) return;
+    sourceNode.onended = () => {
+      for (const n of nodes) {
+        if (n && typeof n.disconnect === 'function') {
+          try {
+            n.disconnect();
+          } catch {
+            // Already disconnected
+          }
+        }
+      }
+    };
+  }
+
   _unlockWithSilentBuffer(ctx) {
     if (!ctx || typeof ctx.createBuffer !== 'function' || typeof ctx.createBufferSource !== 'function') {
       return;
@@ -742,6 +830,7 @@ export class ChiptuneEngine {
       const src = ctx.createBufferSource();
       src.buffer = silentBuf;
       src.connect(ctx.destination);
+      this._autoDisconnect(src, [src]);
       if (typeof src.start === 'function') {
         src.start(0);
       }
@@ -794,9 +883,13 @@ export class ChiptuneEngine {
       window.addEventListener(evt, handleGestureUnlock, { passive: true });
     }
 
-    // Re-resume cleanly when returning from iOS background / lock screen / tab switch
+    // Pause scheduler cleanly on iOS/tab backgrounding (saves battery) and re-resume on return
     const handleVisibility = () => {
       if (typeof document !== 'undefined' && document.hidden) {
+        if (this.schedulerTimer) {
+          clearInterval(this.schedulerTimer);
+          this.schedulerTimer = null;
+        }
         return;
       }
       if (!this.ctx) return;
@@ -832,6 +925,11 @@ export class ChiptuneEngine {
     return this.ducking ? baseBgm * 0.25 : baseBgm;
   }
 
+  _computeSfxGain() {
+    const clampedSfx = Math.max(0, Math.min(1, this.sfxVol));
+    return Math.pow(clampedSfx, 1.15) * 0.72;
+  }
+
   _applyVolumes() {
     if (!this.ctx || !this.masterGain || !this.bgmGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
@@ -842,9 +940,7 @@ export class ChiptuneEngine {
     const bgmTau = this.ducking ? 0.04 : 0.16;
     this.bgmGain.gain.setTargetAtTime(bgmTarget, now, bgmTau);
 
-    const clampedSfx = Math.max(0, Math.min(1, this.sfxVol));
-    const sfxTarget = Math.pow(clampedSfx, 1.15) * 0.72;
-    this.sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.015);
+    this.sfxGain.gain.setTargetAtTime(this._computeSfxGain(), now, 0.015);
   }
 
   setDucking(active) {
@@ -919,6 +1015,13 @@ export class ChiptuneEngine {
       clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
     }
+    if (this._trackBus && this.ctx) {
+      try {
+        this._trackBus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.045);
+      } catch {
+        // Ignore
+      }
+    }
   }
 
   _startScheduler(trackKey) {
@@ -929,6 +1032,7 @@ export class ChiptuneEngine {
     const ctx = this.ctx;
     if (!ctx) return;
 
+    this._createTrackBus();
     this.currentTrackKey = trackKey;
     this.stepIndex = 0;
     this._prevLeadFreq = 0;
@@ -1022,25 +1126,26 @@ export class ChiptuneEngine {
     }
   }
 
-  _routeBgmVoice(node, panValue, wetAmount) {
+  _routeBgmVoice(node, panValue) {
     const ctx = this.ctx;
     if (!ctx) return;
 
-    let out = node;
-    if (typeof ctx.createStereoPanner === 'function' && typeof panValue === 'number' && Math.abs(panValue) > 0.01) {
-      const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(Math.max(-1, Math.min(1, panValue)), ctx.currentTime);
-      node.connect(panner);
-      out = panner;
+    if (Array.isArray(this._panBuses) && this._panBuses.length > 0) {
+      const targetPan = typeof panValue === 'number' ? Math.max(-1, Math.min(1, panValue)) : 0;
+      let best = this._panBuses[0];
+      let bestDist = Math.abs(best.pos - targetPan);
+      for (let i = 1; i < this._panBuses.length; i++) {
+        const dist = Math.abs(this._panBuses[i].pos - targetPan);
+        if (dist < bestDist) {
+          best = this._panBuses[i];
+          bestDist = dist;
+        }
+      }
+      node.connect(best.input);
+      return;
     }
 
-    out.connect(this.bgmDryBus);
-    if (wetAmount > 0 && this.bgmWetSend) {
-      const send = ctx.createGain();
-      send.gain.setValueAtTime(wetAmount, ctx.currentTime);
-      out.connect(send);
-      send.connect(this.bgmWetSend);
-    }
+    node.connect(this._trackBus || this.bgmDryBus);
   }
 
   _playNamedInstrument(inst, freq, startTime, duration, opts = {}) {
@@ -1109,12 +1214,13 @@ export class ChiptuneEngine {
     osc2.connect(g2);
     g2.connect(filter);
     filter.connect(env);
-    this._routeBgmVoice(env, opts.pan ?? 0.12, opts.wetSend ?? 0.55);
+    this._routeBgmVoice(env, opts.pan ?? 0.12);
 
     osc1.start(t);
     osc2.start(t);
     osc1.stop(endTime + 0.02);
     osc2.stop(endTime + 0.02);
+    this._autoDisconnect(osc1, [osc1, osc2, g2, filter, env]);
   }
 
   /**
@@ -1170,6 +1276,7 @@ export class ChiptuneEngine {
     oscA.stop(endTime + 0.02);
     oscB.stop(endTime + 0.02);
     oscHarm.stop(t + 0.06);
+    this._autoDisconnect(oscA, [oscA, oscB, oscHarm, gHarm, filter, env]);
   }
 
   /**
@@ -1239,6 +1346,7 @@ export class ChiptuneEngine {
       this._routeBgmVoice(bEnv, opts.pan ?? -0.08, 0.25);
       breath.start(t);
       breath.stop(t + 0.09);
+      this._autoDisconnect(breath, [breath, bp, bEnv]);
     }
 
     filter.type = 'lowpass';
@@ -1261,6 +1369,7 @@ export class ChiptuneEngine {
     oscTri.start(t);
     oscSine.stop(endTime + 0.02);
     oscTri.stop(endTime + 0.02);
+    this._autoDisconnect(oscSine, [oscSine, oscTri, triGain, vibOsc, filter, env]);
   }
 
   /**
@@ -1307,6 +1416,7 @@ export class ChiptuneEngine {
     oscTine.start(t);
     oscBody.stop(endTime + 0.02);
     oscTine.stop(endTime + 0.02);
+    this._autoDisconnect(oscBody, [oscBody, oscTine, tineGain, filter, env]);
   }
 
   /**
@@ -1343,12 +1453,13 @@ export class ChiptuneEngine {
     osc1.connect(filter);
     osc2.connect(filter);
     filter.connect(env);
-    this._routeBgmVoice(env, opts.pan ?? 0, opts.wetSend ?? 0.5);
+    this._routeBgmVoice(env, opts.pan ?? 0);
 
     osc1.start(t);
     osc2.start(t);
     osc1.stop(endTime + 0.02);
     osc2.stop(endTime + 0.02);
+    this._autoDisconnect(osc1, [osc1, osc2, filter, env]);
   }
 
   /**
@@ -1386,12 +1497,13 @@ export class ChiptuneEngine {
     bodyGain.connect(filter);
     filter.connect(env);
     // Keep bass centered & dry so the low end stays tight and clean
-    env.connect(this.bgmDryBus);
+    env.connect(this._trackBus || this.bgmDryBus);
 
     oscSub.start(t);
     oscBody.start(t);
     oscSub.stop(endTime + 0.02);
     oscBody.stop(endTime + 0.02);
+    this._autoDisconnect(oscSub, [oscSub, oscBody, bodyGain, filter, env]);
   }
 
   /**
@@ -1411,9 +1523,10 @@ export class ChiptuneEngine {
       env.gain.setValueAtTime(0.19 * scale, t);
       env.gain.exponentialRampToValueAtTime(0.0001, t + 0.105);
       osc.connect(env);
-      env.connect(this.bgmDryBus);
+      env.connect(this._trackBus || this.bgmDryBus);
       osc.start(t);
       osc.stop(t + 0.12);
+      this._autoDisconnect(osc, [osc, env]);
     } else if (type === 'W' || type === 'w') {
       // Cantonese Woodblock (木魚): warm hollow resonant wooden tap
       const baseFreq = type === 'W' ? 760 : 1020;
@@ -1433,9 +1546,10 @@ export class ChiptuneEngine {
       env.gain.exponentialRampToValueAtTime(0.0001, t + 0.068);
       osc.connect(filter);
       filter.connect(env);
-      this._routeBgmVoice(env, type === 'W' ? -0.18 : 0.22, 0.25);
+      this._routeBgmVoice(env, type === 'W' ? -0.18 : 0.22);
       osc.start(t);
       osc.stop(t + 0.08);
+      this._autoDisconnect(osc, [osc, filter, env]);
     } else if (type === 'B' && this.noiseBuffer) {
       // Soft brushed snare
       const src = ctx.createBufferSource();
@@ -1448,9 +1562,10 @@ export class ChiptuneEngine {
       env.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
       src.connect(filter);
       filter.connect(env);
-      this._routeBgmVoice(env, 0.08, 0.15);
+      this._routeBgmVoice(env, 0.08);
       src.start(t);
       src.stop(t + 0.11);
+      this._autoDisconnect(src, [src, filter, env]);
     } else if (type === 'H' && this.noiseBuffer) {
       // Silky soft shaker hi-hat
       const src = ctx.createBufferSource();
@@ -1463,9 +1578,10 @@ export class ChiptuneEngine {
       env.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
       src.connect(filter);
       filter.connect(env);
-      this._routeBgmVoice(env, 0.2, 0.1);
+      this._routeBgmVoice(env, 0.2);
       src.start(t);
       src.stop(t + 0.045);
+      this._autoDisconnect(src, [src, filter, env]);
     } else if (type === 'C') {
       // Delicate jade/wind chime shimmer on A/B section changes
       const freqs = [1567.98, 2093.0];
@@ -1478,9 +1594,10 @@ export class ChiptuneEngine {
         env.gain.linearRampToValueAtTime(0.055 * scale, t + idx * 0.025 + 0.008);
         env.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.025 + 0.65);
         osc.connect(env);
-        this._routeBgmVoice(env, idx === 0 ? -0.3 : 0.3, 0.65);
+        this._routeBgmVoice(env, idx === 0 ? -0.3 : 0.3);
         osc.start(t + idx * 0.025);
         osc.stop(t + idx * 0.025 + 0.68);
+        this._autoDisconnect(osc, [osc, env]);
       });
     }
   }
@@ -1518,6 +1635,7 @@ export class ChiptuneEngine {
 
     osc.start(startTime);
     osc.stop(endTime + 0.015);
+    this._autoDisconnect(osc, [osc, filter, env]);
   }
 
   /**
@@ -1555,6 +1673,7 @@ export class ChiptuneEngine {
 
       osc.start(t);
       osc.stop(t + 0.072);
+      this._autoDisconnect(osc, [osc, filter, env]);
     };
 
     if (this._isContextInactive(ctx)) {
@@ -1612,6 +1731,7 @@ export class ChiptuneEngine {
         env.connect(this.sfxGain);
         osc.start(t);
         osc.stop(t + 0.05);
+        this._autoDisconnect(osc, [osc, env]);
         break;
       }
 
@@ -1720,6 +1840,7 @@ export class ChiptuneEngine {
         thudEnv.connect(this.sfxGain);
         thudOsc.start(t);
         thudOsc.stop(t + 0.2);
+        this._autoDisconnect(thudOsc, [thudOsc, thudEnv]);
 
         if (this.noiseBuffer) {
           const slap = ctx.createBufferSource();
@@ -1735,6 +1856,7 @@ export class ChiptuneEngine {
           slapEnv.connect(this.sfxGain);
           slap.start(t);
           slap.stop(t + 0.065);
+          this._autoDisconnect(slap, [slap, lp, slapEnv]);
         }
 
         // Celebratory pentatonic jade & silk-harp glissando
@@ -1806,6 +1928,7 @@ export class ChiptuneEngine {
         env.connect(this.sfxGain);
         osc.start(t);
         osc.stop(t + 0.3);
+        this._autoDisconnect(osc, [osc, filter, env]);
         break;
       }
 

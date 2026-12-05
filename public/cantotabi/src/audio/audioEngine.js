@@ -245,6 +245,9 @@ const MALE_VOICE_KEYWORDS = [
   'rocko',
   'ahleung',
   'kaiming',
+  'yue-hk-x-yub',
+  'yue-hk-x-yum',
+  'yue-hk-x-yuc',
   '雲龍',
   '云龙',
   'male',
@@ -263,6 +266,12 @@ const FEMALE_VOICE_KEYWORDS = [
   'flo',
   'grandma',
   'shanshan',
+  'google 粵語',
+  'google 粤语',
+  'google cantonese',
+  'yue-hk-x-yud',
+  'yue-hk-x-yue',
+  'yue-hk-x-yuf',
   '善怡',
   '曉曼',
   '曉佳',
@@ -312,16 +321,18 @@ export function extractTonesFromJyutping(jyutping) {
 
 function classifyVoiceGender(voice) {
   const name = String(voice?.name || '').toLowerCase();
-  const uri = String(voice?.voiceURI || '').toLowerCase();
+  const uri = String(voice?.voiceURI || '').replace(/_/g, '-').toLowerCase();
   const hay = `${name} ${uri}`;
 
-  for (const kw of FEMALE_VOICE_KEYWORDS) {
-    if (hay.includes(kw)) return 'female';
-  }
   for (const kw of MALE_VOICE_KEYWORDS) {
     if (hay.includes(kw)) return 'male';
   }
-  return 'neutral';
+  for (const kw of FEMALE_VOICE_KEYWORDS) {
+    if (hay.includes(kw)) return 'female';
+  }
+  // Standard OS unlabelled Cantonese voices (e.g. generic Chrome/Android zh-HK) default to female register,
+  // ensuring femaleCount + maleCount === total cleanly with zero orphaned neutral counts.
+  return 'female';
 }
 
 function isIOSWebKit() {
@@ -937,6 +948,13 @@ export class AudioEngine {
     oscTri.start(t0);
     oscSine.stop(tEnd + 0.02);
     oscTri.stop(tEnd + 0.02);
+    oscSine.onended = () => {
+      for (const n of [oscSine, oscTri, triGain, filter, env]) {
+        if (n && typeof n.disconnect === 'function') {
+          try { n.disconnect(); } catch {}
+        }
+      }
+    };
 
     return true;
   }

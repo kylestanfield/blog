@@ -290,7 +290,9 @@ export function openMinigameModal(
       } else {
         streak = 0;
         audioEngine?.playSfx?.('wrong');
-        window.setTimeout(() => audioEngine?.playToneContour?.(expected), 220);
+        window.setTimeout(() => {
+          if (!closed && activeGame === 'tone_dash') audioEngine?.playToneContour?.(expected);
+        }, 220);
         feedback = {
           ok: false,
           picked: pickedTone,
@@ -673,13 +675,13 @@ export function openMinigameModal(
                 : ''
             }
 
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-              <span class="ct-field-label">1. Drink Temp:</span>
-              <button type="button" class="ct-sk-item-btn ${selectedTemp === 'dung' ? 'selected-mod' : ''}" id="ct-temp-dung" style="flex-direction:row;padding:6px 14px;gap:6px;">
-                <span>🧊</span><strong class="ct-cjk">凍</strong><span style="font-size:12px;">dung3 (Iced)</span>
+            <div class="ct-sk-temp-row">
+              <span class="ct-field-label">1. Temp:</span>
+              <button type="button" class="ct-sk-item-btn ${selectedTemp === 'dung' ? 'selected-mod' : ''}" id="ct-temp-dung" style="flex-direction:row;padding:6px 12px;gap:5px;">
+                <span>🧊</span><strong class="ct-cjk">凍</strong><span style="font-size:11.5px;">dung3 (Iced)</span>
               </button>
-              <button type="button" class="ct-sk-item-btn ${selectedTemp === 'jit' ? 'selected-mod hot' : ''}" id="ct-temp-jit" style="flex-direction:row;padding:6px 14px;gap:6px;">
-                <span>♨️</span><strong class="ct-cjk">熱</strong><span style="font-size:12px;">jit6 (Hot)</span>
+              <button type="button" class="ct-sk-item-btn ${selectedTemp === 'jit' ? 'selected-mod hot' : ''}" id="ct-temp-jit" style="flex-direction:row;padding:6px 12px;gap:5px;">
+                <span>♨️</span><strong class="ct-cjk">熱</strong><span style="font-size:11.5px;">jit6 (Hot)</span>
               </button>
             </div>
 

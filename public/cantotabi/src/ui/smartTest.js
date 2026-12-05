@@ -448,6 +448,7 @@ export function openSmartTestModal(
     }
 
     const q = questions[qIndex];
+    const isStarterPreview = (gameState?.learnedWords?.size || 0) === 0;
     backdrop.innerHTML = `
       <div class="ct-modal ct-modal-lg">
         <div class="ct-modal-header">
@@ -455,7 +456,7 @@ export function openSmartTestModal(
             <span style="font-size:22px;">🧠</span>
             <div>
               <h2 class="ct-modal-title"><span class="ct-cjk">智能測驗</span> Smart SRS Test</h2>
-              <div class="ct-modal-subtitle">Question ${qIndex + 1} of ${questions.length} · Score: ${score} XP</div>
+              <div class="ct-modal-subtitle">Question ${qIndex + 1} of ${questions.length} · Score: ${score} XP${isStarterPreview ? ' · Starter Preview' : ''}</div>
             </div>
           </div>
           <button type="button" class="ct-modal-close" id="ct-st-close" aria-label="Close Smart Test">✕</button>
@@ -463,6 +464,11 @@ export function openSmartTestModal(
 
         <div class="ct-modal-body">
           ${renderStepBar()}
+          ${
+            isStarterPreview && qIndex === 0
+              ? `<div class="ct-lesson-intro-banner" style="padding:8px 12px;margin-bottom:10px;font-size:12.5px;">🌱 <strong>Starter Preview:</strong> Practicing Chapter 1 greetings! Complete lessons with Guangzhou locals to tailor Smart Tests to your unlocked vocabulary.</div>`
+              : ''
+          }
           <div class="ct-quiz-card">
             ${renderQuestionBody(q)}
             ${
@@ -566,7 +572,9 @@ export function openSmartTestModal(
           recordWordQuality(q.wordId, 5);
         } else {
           audioEngine?.playSfx?.('wrong');
-          window.setTimeout(() => audioEngine?.playToneContour?.(q.correctTone), 200);
+          window.setTimeout(() => {
+            if (!closed) audioEngine?.playToneContour?.(q.correctTone);
+          }, 200);
           recordWordQuality(q.wordId, 1);
         }
         render();

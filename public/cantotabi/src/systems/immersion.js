@@ -122,8 +122,8 @@ export function renderImmersionHTML(segments, learnedWordSet, options = {}) {
  */
 export function renderToneCurveSVG(toneNum, options = {}) {
   const tone = TONE_META[Number(toneNum)] || TONE_META[1];
-  const width = Number(options.width) || 56;
-  const height = Number(options.height) || 36;
+  const width = Math.max(24, Number(options.width) || 56);
+  const height = Math.max(16, Number(options.height) || 36);
   const showLabel = Boolean(options.showLabel);
   const animated = Boolean(options.animated);
 

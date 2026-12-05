@@ -258,11 +258,11 @@ function createShamianPier() {
           lines: [
             line(
               [w('nei_hou', 'Hello'), '! ', w('zou_san', 'Good morning'), '! Just flew back to ', w('gwong_zau', 'Guangzhou'), ' from Alhambra in the 626? Welcome back to Gong-Gong and Po-Po’s hometown!'],
-              '你好！早晨！剛由六二六阿罕布拉飛返嚟廣州呀？歡迎返到公公婆婆嘅故鄉！'
+              '你好！早晨！啱啱由六二六阿罕布拉飛返嚟廣州呀？歡迎返到公公婆婆嘅故鄉！'
             ),
             line(
               [w('ngo', 'I'), ' ', w('hai', 'am'), ' Uncle Wing, ', w('nei', 'your'), ' Gong-Gong’s old ', w('pang_jau', 'friend'), '! Po-Po said ', w('nei', 'you'), ' grew up eating dim sum on Valley Blvd, so this time in ', w('gwong_zau', 'Guangzhou'), ' let’s properly ', w('hok', 'learn'), ' ', w('gwong_dung_waa', 'Cantonese'), '!'],
-              '我係榮叔，你公公嘅老朋友！婆婆話你喺山谷大道食點心大，今次返到廣州一齊好好學廣東話！'
+              '我係榮叔，你公公嘅老朋友！婆婆話你喺山谷大道食點心長大，今次返到廣州一齊好好學廣東話！'
             ),
             line(
               ['Collect all six ', w('gwong_zau', 'Guangzhou'), ' Roots Chop Stamps to bring back to San Gabriel to show Po-Po! Ready to start Chapter 1?'],
@@ -275,7 +275,7 @@ function createShamianPier() {
                 {
                   label: 'Let me stroll Shamian Pier first',
                   reply: line(
-                    ['No rush! Enjoy the Pearl River breeze under Shamian’s ancient banyan trees, and find me anytime ', w('laa', '(!)'), '!'],
+                    ['No rush! Enjoy the Pearl River breeze under Shamian’s ancient banyan trees, and find me anytime', w('laa', '!')],
                     '唔使急！喺沙面古榕樹下吹下珠江風，隨時搵我啦！'
                   ),
                 },
@@ -288,7 +288,7 @@ function createShamianPier() {
           lines: [
             line(
               [w('nei_hou', 'Hello'), ', ', w('ngo', 'my'), ' ', w('pang_jau', 'friend'), '! Now ', w('nei', 'you'), ' can understand the ', w('gwong_dung_waa', 'Cantonese'), ' ', w('ngo', 'I'), ' speak, Po-Po will surely be ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '!'],
-              '你好，我嘅朋友！而家你睇得明我講嘅廣東話，婆婆一定好開心！'
+              '你好，我嘅朋友！而家你聽得明我講嘅廣東話，婆婆一定好開心！'
             ),
             line(
               [w('do_ze', 'Thank you'), ' for ', w('hok', 'studying'), ' so earnestly! Anytime ', w('nei', 'you'), ' can click any ', w('gwong_dung_waa', 'Cantonese'), ' word to hear its tones and pronunciation.'],
@@ -522,7 +522,7 @@ function createSaiKwanBistro() {
       cantoTitle: '滿洲窗卡位',
       lines: [
         line(
-          ['Beneath the Manchurian stained-glass window sit ', w('jat_go', 'one'), ' plate of ', w('coeng_fan', 'cheung fun'), ' and ', w('jat_bui', 'one cup'), ' of ', w('naai_caa', 'milk tea'), '.'],
+          ['Beneath the Manchurian stained-glass window sit ', w('jat_go', 'one'), ' ', w('coeng_fan', 'cheung fun'), ' and ', w('jat_bui', 'one cup'), ' of ', w('naai_caa', 'milk tea'), '.'],
           '滿洲窗下面擺住一個腸粉同一杯奶茶。'
         ),
       ],
@@ -841,7 +841,7 @@ function createShangxiajiu() {
           condition: { lessonNotDone: 'lesson_3' },
           lines: [
             line(
-              ['Come browse under the Qilou arcade! Buying snacks for Po-Po and Mom in San Gabriel? ', w('jiu', 'Want'), ' ', w('ni_go', 'this one'), ' or ', w('go_go', 'that one'), '?'],
+              ['Come browse souvenirs under the Qilou arcade! Buying them for Po-Po and Mom in San Gabriel? ', w('jiu', 'Want'), ' ', w('ni_go', 'this one'), ' or ', w('go_go', 'that one'), '?'],
               '埋嚟騎樓下睇手信呀！買俾聖蓋博嘅婆婆同媽咪？要呢個定嗰個？'
             ),
             line(
@@ -856,7 +856,7 @@ function createShangxiajiu() {
                   label: 'I’ll browse the Qilou stalls first',
                   reply: line(
                     ['Browse slowly, and find me again whenever you want to ', w('maai', 'buy'), ' souvenirs!'],
-                    '慢慢逛，想買手信再搵我！'
+                    '慢慢行，想買手信再搵我！'
                   ),
                 },
               ]
@@ -939,7 +939,7 @@ function createShangxiajiu() {
                 {
                   label: 'Maybe after shopping',
                   reply: line(
-                    ['Come jam with me anytime, ', w('pang_jau', 'friend'), ' ', w('aa', '(!)'), '!'],
+                    ['Come jam with me anytime, ', w('pang_jau', 'friend'), w('aa', '!')],
                     '隨時搵我玩呀，朋友！'
                   ),
                 },
@@ -1351,7 +1351,7 @@ function createLiwanTeahouse() {
       cantoTitle: '一盅兩件圓枱',
       lines: [
         line(
-          [w('sik', 'Eat'), ' ', w('haa_gaau', 'har gow'), ' and ', w('jam_caa', 'have yum cha'), ' — ', w('hou', 'so'), ' ', w('hou_mei', 'delicious'), ' ', w('aa', '(!)'), '!'],
+          [w('sik', 'Eat'), ' ', w('haa_gaau', 'har gow'), ' and ', w('jam_caa', 'have yum cha'), ' — ', w('hou', 'so'), ' ', w('hou_mei', 'delicious'), w('aa', '!')],
           '食蝦餃、飲茶，好好味呀！'
         ),
       ],
@@ -1371,7 +1371,7 @@ function createLiwanTeahouse() {
           condition: { lessonNotDone: 'lesson_5' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! I heard ', w('nei', 'you'), ' always went for Sunday ', w('jam_caa', 'yum cha'), ' in San Gabriel — try real Liwan "one cup, two dishes" ', w('laa', '(!)'), '!'],
+              [w('nei_hou', 'Hello'), '! I heard ', w('nei', 'you'), ' always went for Sunday ', w('jam_caa', 'yum cha'), ' in San Gabriel — try real Liwan "one cup, two dishes"', w('laa', '!')],
               '你好！聽講你星期日成日喺聖蓋博飲茶，試下真正荔灣一盅兩件啦！'
             ),
             line(
@@ -1385,7 +1385,7 @@ function createLiwanTeahouse() {
                 {
                   label: 'Let me admire the dim sum carts first',
                   reply: line(
-                    ['The dim sum is piping hot waiting for ', w('nei', 'you'), ' ', w('aa', '(!)'), '!'],
+                    ['The dim sum is piping hot waiting for ', w('nei', 'you'), w('aa', '!')],
                     '點心熱辣辣等你呀！'
                   ),
                 },
@@ -1397,7 +1397,7 @@ function createLiwanTeahouse() {
           condition: { lessonDone: 'lesson_5', notHasStamp: 'liwan_yumcha' },
           lines: [
             line(
-              ['Do ', w('nei', 'you'), ' ', w('zung_ji', 'like'), ' ', w('sik', 'eating'), ' ', w('haa_gaau', 'har gow'), ' and ', w('siu_maai', 'siu mai'), ' ', w('maa', '(?)'), ' Let’s ', w('sik', 'eat'), ' together ', w('laa', '(!)'), '!'],
+              ['Do ', w('nei', 'you'), ' ', w('zung_ji', 'like'), ' ', w('sik', 'eating'), ' ', w('haa_gaau', 'har gow'), ' and ', w('siu_maai', 'siu mai'), w('maa', '?'), ' Let’s ', w('sik', 'eat'), ' together', w('laa', '!')],
               '你鍾意食蝦餃同燒賣嗎？一齊食啦！'
             ),
             line(
@@ -1405,7 +1405,7 @@ function createLiwanTeahouse() {
               '用多啲呀同啦，廣東話即刻親切晒！荔灣點心印送俾你！'
             ),
             line(
-              ['Return to the ', w('dei_tit', 'Metro'), ' ', w('zaam', 'station'), ' and take the north exit up to Yuexiu Hill Zhenhai Tower to meet Grandmaster Wong ', w('laa', '(!)'), '!'],
+              ['Return to the ', w('dei_tit', 'Metro'), ' ', w('zaam', 'station'), ' and take the north exit up to Yuexiu Hill Zhenhai Tower to meet Grandmaster Wong', w('laa', '!')],
               '返去地鐵站由北面出口上越秀山鎮海樓見黃師父啦！'
             ),
           ],
@@ -1417,7 +1417,7 @@ function createLiwanTeahouse() {
         {
           lines: [
             line(
-              [w('sik', 'Eat'), ' ', w('caa_siu_baau', 'char siu bao'), ' and ', w('jam_caa', 'have yum cha'), ' ', w('laa', '(!)'), '! Want to review Chapter 5?'],
+              [w('sik', 'Eat'), ' ', w('caa_siu_baau', 'char siu bao'), ' and ', w('jam_caa', 'have yum cha'), w('laa', '!'), ' Want to review Chapter 5?'],
               '食叉燒包、飲茶啦！想唔想溫習第五課？',
               [
                 {
@@ -1432,9 +1432,9 @@ function createLiwanTeahouse() {
                   },
                 },
                 {
-                  segments: [w('hou_mei', 'Delicious'), ' ', w('aa', '(!)'), '! ', w('do_ze', 'Thank you'), ' Chef Keung!'],
+                  segments: [w('hou_mei', 'Delicious'), w('aa', '!'), ' ', w('do_ze', 'Thank you'), ' Chef Keung!'],
                   reply: line(
-                    ['Come back for ', w('jam_caa', 'yum cha'), ' anytime ', w('aa', '(!)'), '!'],
+                    ['Come back for ', w('jam_caa', 'yum cha'), ' anytime', w('aa', '!')],
                     '隨時返嚟飲茶呀！'
                   ),
                 },
@@ -1464,16 +1464,16 @@ function createLiwanTeahouse() {
               '你最鍾意食邊款點心？',
               [
                 {
-                  segments: [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('haa_gaau', 'har gow'), ' ', w('aa', '(!)')],
+                  segments: [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('haa_gaau', 'har gow'), w('aa', '!')],
                   reply: line(
-                    ['Great taste ', w('aa', '(!)'), '! ', w('haa_gaau', 'Har gow'), ' ', w('hai', 'is'), ' the king of Canton dim sum ', w('aa', '(!)'), '!'],
+                    ['Great taste', w('aa', '!'), ' ', w('haa_gaau', 'Har gow'), ' ', w('hai', 'is'), ' the king of Canton dim sum', w('aa', '!')],
                     '識食呀！蝦餃係廣府點心之王呀！'
                   ),
                 },
                 {
-                  segments: [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('caa_siu_baau', 'char siu bao'), ' ', w('aa', '(!)')],
+                  segments: [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('caa_siu_baau', 'char siu bao'), w('aa', '!')],
                   reply: line(
-                    ['Steaming hot ', w('caa_siu_baau', 'char siu bao'), ' coming right up ', w('laa', '(!)'), '!'],
+                    ['Steaming hot ', w('caa_siu_baau', 'char siu bao'), ' coming right up', w('laa', '!')],
                     '熱騰騰叉燒包即刻嚟啦！'
                   ),
                 },
@@ -1494,7 +1494,7 @@ function createLiwanTeahouse() {
         {
           lines: [
             line(
-              [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('jam_caa', 'having yum cha'), ' slowly with ', w('pang_jau', 'friends'), ' ', w('aa', '(!)'), '! ', w('ngo', 'I'), ' ', w('m_zung_ji', 'don’t like'), ' rushing!'],
+              [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('jam_caa', 'having yum cha'), ' slowly with ', w('pang_jau', 'friends'), w('aa', '!'), ' ', w('ngo', 'I'), ' ', w('m_zung_ji', 'don’t like'), ' rushing!'],
               '我鍾意同朋友慢慢飲茶呀！我唔鍾意趕時間！'
             ),
           ],
@@ -1635,7 +1635,7 @@ function createYuexiuPark() {
       lines: [
         line(
           ['Built in 1380, Zhenhai Tower ("Five-Story Pagoda") has watched over ', w('gwong_zau', 'Guangzhou'), ' for over six hundred years!'],
-          '始建於一三八零年嘅鎮海樓（五層樓），守護廣州六百多年！'
+          '始建於一三八零年嘅鎮海樓（五層樓），守護廣州六百幾年！'
         ),
       ],
     },
@@ -1725,7 +1725,7 @@ function createYuexiuPark() {
                 {
                   segments: [w('ting_jat', 'Tomorrow'), ' ', w('ngo', 'I'), ' will ', w('hok', 'learn'), ' even more! ', w('do_ze', 'Thank you'), '!'],
                   reply: line(
-                    [w('hok', 'Learning'), ' ', w('gwong_dung_waa', 'Cantonese'), ' every day is ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), ' ', w('aa', '(!)'), ', ', w('pang_jau', 'friend'), '!'],
+                    [w('hok', 'Learning'), ' ', w('gwong_dung_waa', 'Cantonese'), ' every day is ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), w('aa', '!'), ' ', w('pang_jau', 'Friend'), '!'],
                     '日日學廣東話，好開心呀朋友！'
                   ),
                 },
@@ -1746,7 +1746,7 @@ function createYuexiuPark() {
         {
           lines: [
             line(
-              ['Whoa! The Five Rams Sculpture and ', w('gwong_zau', 'Guangzhou'), ' Yuexiu Hill are ', w('hou', 'so'), ' ', w('leng', 'beautiful'), ' ', w('aa', '(!)'), '! ', w('ngo', 'I'), ' am ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '!'],
+              ['Whoa! The Five Rams Sculpture and ', w('gwong_zau', 'Guangzhou'), ' Yuexiu Hill are ', w('hou', 'so'), ' ', w('leng', 'beautiful'), w('aa', '!'), ' ', w('ngo', 'I'), ' am ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '!'],
               '嘩！五羊石像同廣州越秀山好靚呀！我好開心！'
             ),
           ],
@@ -1764,7 +1764,7 @@ function createYuexiuPark() {
         {
           lines: [
             line(
-              [w('nei_hou', 'Hello'), ', ', w('pang_jau', 'friend'), '! From ', w('m_sik', 'not knowing'), ' at Shamian to ', w('sik_know', 'knowing'), ' ', w('gwong_dung_waa', 'Cantonese'), ' now — ', w('hou', 'so'), ' impressive ', w('aa', '(!)'), '!'],
+              [w('nei_hou', 'Hello'), ', ', w('pang_jau', 'friend'), '! From ', w('m_sik', 'not knowing'), ' at Shamian to ', w('sik_know', 'knowing'), ' ', w('gwong_dung_waa', 'Cantonese'), ' now — ', w('hou', 'so'), ' impressive', w('aa', '!')],
               '你好朋友！由沙面唔識講到而家識廣東話，好犀利呀！'
             ),
           ],

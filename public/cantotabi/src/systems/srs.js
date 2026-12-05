@@ -26,15 +26,18 @@ export function createSrsEntry(wordId, now = Date.now()) {
  * `quality`: 0..5 (0-2 = incorrect/reset, 3 = hard pass, 4 = good, 5 = effortless).
  */
 export function reviewSrsEntry(entry, quality, now = Date.now()) {
-  const base = entry ? { ...createSrsEntry(entry.wordId, now), ...entry } : createSrsEntry('unknown', now);
-  const q = Math.max(0, Math.min(5, Math.round(Number(quality) || 0)));
+  const safeNow = Number.isFinite(now) ? now : Date.now();
+  const base = entry && typeof entry === 'object'
+    ? { ...createSrsEntry(entry.wordId || 'unknown', safeNow), ...entry }
+    : createSrsEntry('unknown', safeNow);
+  const q = Math.max(0, Math.min(5, Math.round(Number.isFinite(Number(quality)) ? Number(quality) : 0)));
 
-  let repetitions = base.repetitions || 0;
-  let intervalDays = base.intervalDays || 0;
-  let easeFactor = typeof base.easeFactor === 'number' ? base.easeFactor : 2.5;
-  let correctCount = base.correctCount || 0;
-  let wrongCount = base.wrongCount || 0;
-  let streak = base.streak || 0;
+  let repetitions = Number.isFinite(base.repetitions) && base.repetitions >= 0 ? Math.floor(base.repetitions) : 0;
+  let intervalDays = Number.isFinite(base.intervalDays) && base.intervalDays >= 0 ? base.intervalDays : 0;
+  let easeFactor = Number.isFinite(base.easeFactor) && base.easeFactor >= 1.3 ? base.easeFactor : 2.5;
+  let correctCount = Number.isFinite(base.correctCount) && base.correctCount >= 0 ? Math.floor(base.correctCount) : 0;
+  let wrongCount = Number.isFinite(base.wrongCount) && base.wrongCount >= 0 ? Math.floor(base.wrongCount) : 0;
+  let streak = Number.isFinite(base.streak) && base.streak >= 0 ? Math.floor(base.streak) : 0;
 
   if (q < 3) {
     repetitions = 0;
@@ -59,7 +62,7 @@ export function reviewSrsEntry(entry, quality, now = Date.now()) {
     Number((easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))).toFixed(2)),
   );
 
-  const dueAt = q < 3 ? now + RETRY_MS : now + intervalDays * DAY_MS;
+  const dueAt = q < 3 ? safeNow + RETRY_MS : safeNow + intervalDays * DAY_MS;
 
   return {
     ...base,
@@ -67,7 +70,7 @@ export function reviewSrsEntry(entry, quality, now = Date.now()) {
     intervalDays,
     easeFactor,
     dueAt,
-    lastReviewedAt: now,
+    lastReviewedAt: safeNow,
     correctCount,
     wrongCount,
     streak,
@@ -78,13 +81,17 @@ export function reviewSrsEntry(entry, quality, now = Date.now()) {
  * Returns 0..100 mastery score combining SM-2 repetitions, interval stability, and accuracy.
  */
 export function getMasteryPercent(entry) {
-  if (!entry) return 0;
-  const total = (entry.correctCount || 0) + (entry.wrongCount || 0);
+  if (!entry || typeof entry !== 'object') return 0;
+  const correct = Number.isFinite(entry.correctCount) && entry.correctCount > 0 ? entry.correctCount : 0;
+  const wrong = Number.isFinite(entry.wrongCount) && entry.wrongCount > 0 ? entry.wrongCount : 0;
+  const total = correct + wrong;
   if (total === 0) return 0;
 
-  const accuracy = (entry.correctCount || 0) / total;
-  const repScore = Math.min(4, entry.repetitions || 0) * 18; // up to 72
-  const intervalBonus = Math.min(18, Math.round(Math.log2((entry.intervalDays || 0) + 1) * 5));
+  const reps = Number.isFinite(entry.repetitions) && entry.repetitions > 0 ? entry.repetitions : 0;
+  const interval = Number.isFinite(entry.intervalDays) && entry.intervalDays > 0 ? entry.intervalDays : 0;
+  const accuracy = correct / total;
+  const repScore = Math.min(4, reps) * 18; // up to 72
+  const intervalBonus = Math.min(18, Math.round(Math.log2(interval + 1) * 5));
   const accBonus = Math.round(accuracy * 10);
   return Math.max(5, Math.min(100, repScore + intervalBonus + accBonus));
 }
@@ -545,14 +552,19 @@ function makeToneQuestion(word, idx) {
   };
 }
 
-function makeSentenceQuestion(poolIdsSet, poolWords, idx) {
+function makeSentenceQuestion(poolIdsSet, poolWords, idx, focusSet = null) {
+  const focusMatching = focusSet && focusSet.size > 0
+    ? SENTENCE_TEMPLATES.filter((t) => t.wordIds.some((id) => focusSet.has(id)))
+    : [];
   const matching = SENTENCE_TEMPLATES.filter((t) =>
     t.wordIds.every((id) => poolIdsSet.has(id)),
   );
   const partial = SENTENCE_TEMPLATES.filter((t) =>
     t.wordIds.some((id) => poolIdsSet.has(id)),
   );
-  const chosenPool = matching.length > 0 ? matching : (partial.length > 0 ? partial : SENTENCE_TEMPLATES);
+  const chosenPool = focusMatching.length > 0
+    ? focusMatching
+    : (matching.length > 0 ? matching : (partial.length > 0 ? partial : SENTENCE_TEMPLATES));
   const tpl = chosenPool[idx % chosenPool.length];
 
   const targetTokens = tpl.wordIds.map((id) => {
@@ -601,11 +613,16 @@ function makeSentenceQuestion(poolIdsSet, poolWords, idx) {
   };
 }
 
-function makeDialogueQuestion(poolIdsSet, idx) {
+function makeDialogueQuestion(poolIdsSet, idx, focusSet = null) {
+  const focusMatching = focusSet && focusSet.size > 0
+    ? DIALOGUE_TEMPLATES.filter((d) => focusSet.has(d.wordId) || d.requires.some((id) => focusSet.has(id)))
+    : [];
   const matching = DIALOGUE_TEMPLATES.filter((d) =>
     d.requires.every((id) => poolIdsSet.has(id)),
   );
-  const chosenPool = matching.length > 0 ? matching : DIALOGUE_TEMPLATES.slice(0, 3);
+  const chosenPool = focusMatching.length > 0
+    ? focusMatching
+    : (matching.length > 0 ? matching : DIALOGUE_TEMPLATES.slice(0, 3));
   const tpl = chosenPool[idx % chosenPool.length];
 
   const options = shuffle([
@@ -635,23 +652,21 @@ function makeDialogueQuestion(poolIdsSet, idx) {
 function makeMatchQuestion(poolWords, focusWord, idx) {
   const selected = [];
   const usedIds = new Set();
-  if (focusWord) {
-    selected.push(focusWord);
-    usedIds.add(focusWord.id);
-  }
+  const usedEnglish = new Set();
+  const tryAdd = (w) => {
+    if (!w || usedIds.has(w.id) || usedEnglish.has(w.english)) return;
+    usedIds.add(w.id);
+    usedEnglish.add(w.english);
+    selected.push(w);
+  };
+  tryAdd(focusWord);
   for (const w of shuffle(poolWords)) {
     if (selected.length >= 4) break;
-    if (!usedIds.has(w.id)) {
-      usedIds.add(w.id);
-      selected.push(w);
-    }
+    tryAdd(w);
   }
   for (const w of shuffle(VOCAB)) {
     if (selected.length >= 4) break;
-    if (!usedIds.has(w.id)) {
-      usedIds.add(w.id);
-      selected.push(w);
-    }
+    tryAdd(w);
   }
 
   return {
@@ -689,6 +704,7 @@ export function generateSmartTest(srsMap = {}, learnedWordIds = [], count = 8, f
 
   const poolWords = effectiveIds.map((id) => VOCAB_BY_ID[id]).filter(Boolean);
   const poolSet = new Set(effectiveIds);
+  const focusSet = new Set(focusIds);
 
   // Order target words: explicit focus first -> SRS due words -> lowest mastery -> shuffled rest
   const dueIds = getDueWordIds(srsMap, effectiveIds);
@@ -715,9 +731,9 @@ export function generateSmartTest(srsMap = {}, learnedWordIds = [], count = 8, f
     } else if (qType === 'tone') {
       questions.push(makeToneQuestion(targetWord, i));
     } else if (qType === 'sentence') {
-      questions.push(makeSentenceQuestion(poolSet, poolWords, i));
+      questions.push(makeSentenceQuestion(poolSet, poolWords, i, focusSet));
     } else if (qType === 'dialogue') {
-      questions.push(makeDialogueQuestion(poolSet, i));
+      questions.push(makeDialogueQuestion(poolSet, i, focusSet));
     } else if (qType === 'match') {
       questions.push(makeMatchQuestion(poolWords, targetWord, i));
     }

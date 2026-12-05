@@ -6,8 +6,71 @@ import {
   STAMP_IDS,
 } from '../contracts.js';
 
+const VALID_DIRS = new Set(['up', 'down', 'left', 'right']);
+const VALID_HAIR_STYLES = new Set(['short', 'long', 'bun', 'spiky']);
+const VALID_JP_MODES = new Set(['always', 'hover', 'hidden']);
+const VALID_STUDY_VOICES = new Set(['mix', 'female', 'male']);
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
+}
+
+function isPlainObject(val) {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function clampNum(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function sanitizeColor(val, fallback) {
+  return typeof val === 'string' && HEX_COLOR_RE.test(val.trim()) ? val.trim() : fallback;
+}
+
+function sanitizeAvatarName(val) {
+  if (typeof val !== 'string') return DEFAULT_AVATAR.name;
+  // Strip HTML-sensitive chars and control characters to keep plain-text safe everywhere
+  const cleaned = val
+    .replace(/[<>&"'`\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 24);
+  return cleaned || DEFAULT_AVATAR.name;
+}
+
+export function sanitizeAvatar(raw = {}) {
+  const src = isPlainObject(raw) ? raw : {};
+  return {
+    name: sanitizeAvatarName(src.name),
+    skin: sanitizeColor(src.skin, DEFAULT_AVATAR.skin),
+    hairStyle: VALID_HAIR_STYLES.has(src.hairStyle) ? src.hairStyle : DEFAULT_AVATAR.hairStyle,
+    hairColor: sanitizeColor(src.hairColor, DEFAULT_AVATAR.hairColor),
+    outfitColor: sanitizeColor(src.outfitColor, DEFAULT_AVATAR.outfitColor),
+    accentColor: sanitizeColor(src.accentColor, DEFAULT_AVATAR.accentColor),
+  };
+}
+
+export function sanitizeSettings(raw = {}) {
+  const src = isPlainObject(raw) ? raw : {};
+  let jpMode = src.jyutpingMode === 'off' ? 'hidden' : src.jyutpingMode;
+  if (!VALID_JP_MODES.has(jpMode)) jpMode = DEFAULT_SETTINGS.jyutpingMode;
+
+  const studyVoice = VALID_STUDY_VOICES.has(src.studyVoice)
+    ? src.studyVoice
+    : DEFAULT_SETTINGS.studyVoice;
+
+  return {
+    jyutpingMode: jpMode,
+    showEnglishHint: Boolean(src.showEnglishHint),
+    studyVoice,
+    muted: Boolean(src.muted),
+    bgmVol: Number(clampNum(src.bgmVol, 0, 1, DEFAULT_SETTINGS.bgmVol).toFixed(2)),
+    sfxVol: Number(clampNum(src.sfxVol, 0, 1, DEFAULT_SETTINGS.sfxVol).toFixed(2)),
+    voiceRate: Number(clampNum(src.voiceRate, 0.5, 1.5, DEFAULT_SETTINGS.voiceRate).toFixed(2)),
+  };
 }
 
 function defaultSrsEntry(wordId) {
@@ -23,12 +86,27 @@ function defaultSrsEntry(wordId) {
   };
 }
 
+function sanitizeSrsEntry(wordId, raw) {
+  const base = defaultSrsEntry(wordId);
+  if (!isPlainObject(raw)) return base;
+  return {
+    wordId,
+    ease: Number(clampNum(raw.ease, 1.3, 4.0, base.ease).toFixed(2)),
+    interval: Math.max(0, Math.round(clampNum(raw.interval, 0, 3650, base.interval))),
+    repetitions: Math.max(0, Math.round(clampNum(raw.repetitions, 0, 10000, base.repetitions))),
+    nextReview: Number.isFinite(raw.nextReview) ? raw.nextReview : base.nextReview,
+    lastReview: Number.isFinite(raw.lastReview) ? raw.lastReview : null,
+    correctCount: Math.max(0, Math.round(clampNum(raw.correctCount, 0, 100000, 0))),
+    wrongCount: Math.max(0, Math.round(clampNum(raw.wrongCount, 0, 100000, 0))),
+  };
+}
+
 /**
  * Fallback SM-2 update used internally so GameState has zero circular dependency on srs.js.
  * Matches standard SM-2 fields used by src/systems/srs.js.
  */
 function applySm2(entry, quality) {
-  const q = Math.max(0, Math.min(5, Math.round(quality)));
+  const q = Math.max(0, Math.min(5, Math.round(Number.isFinite(quality) ? quality : 0)));
   const now = Date.now();
   const next = {
     ...defaultSrsEntry(entry.wordId),
@@ -105,7 +183,7 @@ export class GameState {
 
   toJSON() {
     return {
-      version: 1,
+      version: 2,
       savedAt: Date.now(),
       learnedWords: Array.from(this.learnedWords),
       srs: this.srs,
@@ -126,68 +204,83 @@ export class GameState {
 
   _hydrate(data) {
     this._initDefaults();
-    if (!data || typeof data !== 'object') return;
+    if (!isPlainObject(data)) return;
 
     if (Array.isArray(data.learnedWords)) {
-      this.learnedWords = new Set(data.learnedWords.filter(Boolean));
+      this.learnedWords = new Set(
+        data.learnedWords.filter((id) => typeof id === 'string' && id.trim().length > 0)
+      );
     }
-    if (data.srs && typeof data.srs === 'object') {
-      this.srs = clone(data.srs);
+    if (isPlainObject(data.srs)) {
+      const cleanSrs = {};
+      for (const [wid, entry] of Object.entries(data.srs)) {
+        if (typeof wid === 'string' && wid.trim().length > 0) {
+          cleanSrs[wid] = sanitizeSrsEntry(wid, entry);
+        }
+      }
+      this.srs = cleanSrs;
     }
     if (Array.isArray(data.completedLessons)) {
-      this.completedLessons = new Set(data.completedLessons.filter(Boolean));
+      this.completedLessons = new Set(
+        data.completedLessons.filter((id) => typeof id === 'string' && id.trim().length > 0)
+      );
     }
     if (Array.isArray(data.completedQuests)) {
-      this.completedQuests = new Set(data.completedQuests.filter(Boolean));
+      this.completedQuests = new Set(
+        data.completedQuests.filter((id) => typeof id === 'string' && id.trim().length > 0)
+      );
     }
     if (typeof data.activeQuestId === 'string' || data.activeQuestId === null) {
       this.activeQuestId = data.activeQuestId;
     }
-    if (data.questFlags && typeof data.questFlags === 'object') {
+    if (isPlainObject(data.questFlags)) {
       this.questFlags = clone(data.questFlags);
     }
     if (Array.isArray(data.stamps)) {
-      this.stamps = new Set(data.stamps.filter((id) => STAMP_IDS.includes(id) || typeof id === 'string'));
+      this.stamps = new Set(data.stamps.filter((id) => STAMP_IDS.includes(id)));
     }
     if (Array.isArray(data.visitedMaps)) {
-      this.visitedMaps = new Set(data.visitedMaps.filter(Boolean));
+      this.visitedMaps = new Set(data.visitedMaps.filter((id) => MAP_IDS.includes(id)));
     }
-    if (data.minigameBest && typeof data.minigameBest === 'object') {
-      this.minigameBest = clone(data.minigameBest);
-    }
-    if (data.settings && typeof data.settings === 'object') {
-      this.settings = { ...clone(DEFAULT_SETTINGS), ...data.settings };
-      if (this.settings.jyutpingMode === 'off') {
-        this.settings.jyutpingMode = 'hidden';
+    if (isPlainObject(data.minigameBest)) {
+      const cleanBest = {};
+      for (const [gid, score] of Object.entries(data.minigameBest)) {
+        if (typeof gid === 'string' && Number.isFinite(score) && score >= 0) {
+          cleanBest[gid] = Math.round(score);
+        }
       }
+      this.minigameBest = cleanBest;
+    }
+    if (isPlainObject(data.settings)) {
+      this.settings = sanitizeSettings({ ...DEFAULT_SETTINGS, ...data.settings });
     }
     if (typeof data.currentMap === 'string' && MAP_IDS.includes(data.currentMap)) {
       this.currentMap = data.currentMap;
     }
     this.visitedMaps.add(this.currentMap);
 
-    if (data.playerPos && typeof data.playerPos === 'object') {
+    if (isPlainObject(data.playerPos)) {
       this.playerPos = {
-        x: Number.isFinite(data.playerPos.x) ? data.playerPos.x : 10,
-        y: Number.isFinite(data.playerPos.y) ? data.playerPos.y : 9,
-        dir: ['up', 'down', 'left', 'right'].includes(data.playerPos.dir)
-          ? data.playerPos.dir
-          : 'down',
+        x: Math.max(0, Math.round(clampNum(data.playerPos.x, 0, 200, 10))),
+        y: Math.max(0, Math.round(clampNum(data.playerPos.y, 0, 200, 9))),
+        dir: VALID_DIRS.has(data.playerPos.dir) ? data.playerPos.dir : 'down',
       };
     }
-    if (data.avatar && typeof data.avatar === 'object') {
-      this.avatar = { ...clone(DEFAULT_AVATAR), ...data.avatar };
+    if (isPlainObject(data.avatar)) {
+      this.avatar = sanitizeAvatar({ ...DEFAULT_AVATAR, ...data.avatar });
     }
     if (Number.isFinite(data.playTimeSec)) {
       this.playTimeSec = Math.max(0, data.playTimeSec);
     }
-    this.savedAt = data.savedAt || null;
+    this.savedAt = Number.isFinite(data.savedAt) ? data.savedAt : null;
   }
 
   hasSave() {
     try {
       const raw = window.localStorage.getItem(this.storageKey);
-      return Boolean(raw && raw.trim().length > 2);
+      if (!raw || raw.trim().length <= 2) return false;
+      const parsed = JSON.parse(raw);
+      return isPlainObject(parsed);
     } catch {
       return false;
     }
@@ -198,15 +291,24 @@ export class GameState {
       const raw = window.localStorage.getItem(this.storageKey);
       if (!raw) return null;
       const data = JSON.parse(raw);
+      if (!isPlainObject(data)) return null;
+      const safeAvatar = sanitizeAvatar(data.avatar);
+      const validStamps = Array.isArray(data.stamps)
+        ? data.stamps.filter((id) => STAMP_IDS.includes(id))
+        : [];
+      const currentMap =
+        typeof data.currentMap === 'string' && MAP_IDS.includes(data.currentMap)
+          ? data.currentMap
+          : 'shamian_pier';
       return {
-        name: data?.avatar?.name || DEFAULT_AVATAR.name,
-        avatar: { ...clone(DEFAULT_AVATAR), ...(data?.avatar || {}) },
-        currentMap: data?.currentMap || 'shamian_pier',
-        learnedCount: Array.isArray(data?.learnedWords) ? data.learnedWords.length : 0,
-        stampCount: Array.isArray(data?.stamps) ? data.stamps.length : 0,
-        lessonCount: Array.isArray(data?.completedLessons) ? data.completedLessons.length : 0,
-        playTimeSec: data?.playTimeSec || 0,
-        savedAt: data?.savedAt || null,
+        name: safeAvatar.name,
+        avatar: safeAvatar,
+        currentMap,
+        learnedCount: Array.isArray(data.learnedWords) ? data.learnedWords.length : 0,
+        stampCount: validStamps.length,
+        lessonCount: Array.isArray(data.completedLessons) ? data.completedLessons.length : 0,
+        playTimeSec: Number.isFinite(data.playTimeSec) ? Math.max(0, data.playTimeSec) : 0,
+        savedAt: Number.isFinite(data.savedAt) ? data.savedAt : null,
       };
     } catch {
       return null;
@@ -231,11 +333,16 @@ export class GameState {
       const raw = window.localStorage.getItem(this.storageKey);
       if (!raw) return false;
       const data = JSON.parse(raw);
+      if (!isPlainObject(data)) {
+        this._initDefaults();
+        return false;
+      }
       this._hydrate(data);
       this._emit('load', data);
       return true;
     } catch (err) {
-      console.warn('[GameState] Failed to load save:', err);
+      console.warn('[GameState] Failed to load save; using defaults:', err);
+      this._initDefaults();
       return false;
     }
   }
@@ -257,11 +364,16 @@ export class GameState {
   }
 
   importSave(jsonStr) {
-    const parsed = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
-    this._hydrate(parsed);
-    this.save();
-    this._emit('import', parsed);
-    return true;
+    try {
+      const parsed = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+      if (!isPlainObject(parsed)) return false;
+      this._hydrate(parsed);
+      this.save();
+      this._emit('import', parsed);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   learnWords(ids = []) {
@@ -301,7 +413,7 @@ export class GameState {
   }
 
   earnStamp(stampId) {
-    if (!stampId) return false;
+    if (!stampId || !STAMP_IDS.includes(stampId)) return false;
     const isNew = !this.stamps.has(stampId);
     this.stamps.add(stampId);
     if (isNew) {
@@ -355,7 +467,7 @@ export class GameState {
   }
 
   markMapVisited(mapId) {
-    if (!mapId) return;
+    if (!mapId || !MAP_IDS.includes(mapId)) return;
     const isNew = !this.visitedMaps.has(mapId);
     this.visitedMaps.add(mapId);
     if (isNew) {
@@ -365,36 +477,46 @@ export class GameState {
   }
 
   setLocation(mapId, x, y, dir = 'down') {
-    this.currentMap = mapId;
-    this.playerPos = { x, y, dir };
-    this.visitedMaps.add(mapId);
-    this._emit('location', { mapId, x, y, dir });
+    if (MAP_IDS.includes(mapId)) {
+      this.currentMap = mapId;
+      this.visitedMaps.add(mapId);
+    }
+    this.playerPos = {
+      x: Number.isFinite(x) ? Math.round(x) : this.playerPos.x,
+      y: Number.isFinite(y) ? Math.round(y) : this.playerPos.y,
+      dir: VALID_DIRS.has(dir) ? dir : 'down',
+    };
+    this._emit('location', { mapId: this.currentMap, ...this.playerPos });
   }
 
   recordMinigameScore(gameId, score) {
-    if (!gameId || !Number.isFinite(score)) return false;
+    if (!gameId || !Number.isFinite(score) || score < 0) return false;
     const prev = this.minigameBest[gameId] || 0;
-    const isBest = score > prev;
+    const rounded = Math.round(score);
+    const isBest = rounded > prev;
     if (isBest) {
-      this.minigameBest[gameId] = score;
+      this.minigameBest[gameId] = rounded;
       this.save();
     }
-    this._emit('minigameScore', { gameId, score, best: this.minigameBest[gameId] || score, isBest });
+    this._emit('minigameScore', {
+      gameId,
+      score: rounded,
+      best: this.minigameBest[gameId] || rounded,
+      isBest,
+    });
     return isBest;
   }
 
   updateSettings(partial = {}) {
-    const normalized = { ...partial };
-    if (normalized.jyutpingMode === 'off') {
-      normalized.jyutpingMode = 'hidden';
-    }
-    this.settings = { ...this.settings, ...normalized };
+    if (!isPlainObject(partial)) return;
+    this.settings = sanitizeSettings({ ...this.settings, ...partial });
     this.save();
     this._emit('settings', this.settings);
   }
 
   updateAvatar(partial = {}) {
-    this.avatar = { ...this.avatar, ...partial };
+    if (!isPlainObject(partial)) return;
+    this.avatar = sanitizeAvatar({ ...this.avatar, ...partial });
     this._emit('avatar', this.avatar);
   }
 

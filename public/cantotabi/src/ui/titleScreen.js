@@ -87,6 +87,7 @@ export function mountTitleScreen(container, { gameState, renderer, audioEngine, 
   }
   syncBgCanvasSize();
   window.addEventListener('resize', syncBgCanvasSize);
+  window.addEventListener('orientationchange', syncBgCanvasSize);
   root.appendChild(bgCanvas);
 
   const vignette = document.createElement('div');
@@ -376,6 +377,7 @@ export function mountTitleScreen(container, { gameState, renderer, audioEngine, 
     if (unmounted) return;
     unmounted = true;
     window.removeEventListener('resize', syncBgCanvasSize);
+    window.removeEventListener('orientationchange', syncBgCanvasSize);
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;

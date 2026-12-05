@@ -78,11 +78,13 @@ export class WorldRenderer {
   render(worldState, timeMs = 0) {
     if (!this.canvas || !this.ctx || !worldState?.map) return;
 
+    const safeTimeMs = Number.isFinite(timeMs) ? timeMs : 0;
     const ctx = this.ctx;
     const { map, player, npcs = [] } = worldState;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const canvasW = this.canvas.width;
     const canvasH = this.canvas.height;
+    if (canvasW <= 0 || canvasH <= 0) return;
     const rect = typeof this.canvas.getBoundingClientRect === 'function'
       ? this.canvas.getBoundingClientRect()
       : null;
@@ -91,6 +93,7 @@ export class WorldRenderer {
     const zoom = this._computeZoom(cssW, cssH);
     const backingRatio = cssW > 0 ? canvasW / cssW : dpr;
     const scale = backingRatio * zoom;
+    if (!Number.isFinite(scale) || scale <= 0) return;
 
     const viewWorldW = canvasW / scale;
     const viewWorldH = canvasH / scale;
@@ -115,7 +118,7 @@ export class WorldRenderer {
       targetCamY = Math.max(0, Math.min(mapPixelH - viewWorldH, targetCamY));
     }
 
-    if (this._lastMapId !== map.id) {
+    if (this._lastMapId !== map.id || !Number.isFinite(this.camX) || !Number.isFinite(this.camY)) {
       this.camX = targetCamX;
       this.camY = targetCamY;
       this._lastMapId = map.id;
@@ -149,7 +152,7 @@ export class WorldRenderer {
     ctx.scale(scale, scale);
     ctx.translate(-snapCamX, -snapCamY);
 
-    const tileFrame = Math.floor(timeMs / 280) % 4;
+    const tileFrame = Math.floor(safeTimeMs / 280) % 4;
     const startCol = Math.max(0, Math.floor(snapCamX / TILE_SIZE) - 1);
     const endCol = Math.min(map.width - 1, Math.ceil((snapCamX + viewWorldW) / TILE_SIZE) + 1);
     const startRow = Math.max(0, Math.floor(snapCamY / TILE_SIZE) - 1);
@@ -168,7 +171,7 @@ export class WorldRenderer {
     }
 
     // 3. Warp floor chevron indicators
-    this._drawWarpIndicators(ctx, map, timeMs);
+    this._drawWarpIndicators(ctx, map, safeTimeMs);
 
     // 4. Decor layer
     if (map.decor) {
@@ -185,7 +188,7 @@ export class WorldRenderer {
     }
 
     // 5. Interactable facing highlight bracket
-    this._drawInteractHighlight(ctx, map, player, npcs, timeMs);
+    this._drawInteractHighlight(ctx, map, player, npcs, safeTimeMs);
 
     // 6. Y-sorted entities (player + NPCs)
     const entities = [];
@@ -231,7 +234,7 @@ export class WorldRenderer {
           if (!tileId) continue;
           const glowColor = NEON_TILE_GLOWS[tileId];
           if (glowColor) {
-            const pulse = 0.85 + 0.15 * Math.sin(timeMs / 450 + x + y);
+            const pulse = 0.85 + 0.15 * Math.sin(safeTimeMs / 450 + x + y);
             ctx.save();
             ctx.globalAlpha = pulse;
             ctx.fillStyle = glowColor;
@@ -251,7 +254,7 @@ export class WorldRenderer {
       const drawX = Math.round(npc.renderX * TILE_SIZE);
       const drawY = Math.round(npc.renderY * TILE_SIZE) - 4;
       if (npc.marker) {
-        this._drawMarkerBubble(ctx, drawX + 16, drawY - 4, npc.marker, timeMs);
+        this._drawMarkerBubble(ctx, drawX + 16, drawY - 4, npc.marker, safeTimeMs);
       }
       const dist = Math.hypot(npc.renderX - player.renderX, npc.renderY - player.renderY);
       if (dist <= 2.7) {
@@ -261,7 +264,7 @@ export class WorldRenderer {
     this._drawWarpLabels(ctx, map, player);
 
     // 9. Ambient lighting tint & particles
-    this._drawAmbientEffects(ctx, map, timeMs);
+    this._drawAmbientEffects(ctx, map, safeTimeMs);
 
     ctx.restore();
   }
@@ -516,7 +519,7 @@ export class WorldRenderer {
 
     const W = canvas.width || 480;
     const H = canvas.height || 300;
-    const t = timeMs / 1000;
+    const t = (Number.isFinite(timeMs) ? timeMs : 0) / 1000;
     const horizonY = Math.round(H * 0.62);
     const towerCx = Math.round(W / 2);
 

@@ -359,12 +359,15 @@ export function openSettingsModal(
     const studyVoice = s.studyVoice || 'mix';
     const voiceState = audioEngine?.getState?.() || {};
     const voicesInfo = audioEngine?.getAvailableVoicesInfo?.() || null;
-    const detectedLabel =
-      voicesInfo && voicesInfo.total > 0
-        ? `Detected ${voicesInfo.total} Cantonese voice${voicesInfo.total > 1 ? 's' : ''} (${voicesInfo.femaleCount}♀ / ${voicesInfo.maleCount}♂)`
-        : voiceState.hasCantoneseVoice
-          ? `Voice: ${voiceState.voiceName || 'Cantonese'}`
-          : 'Using Web Audio 6-Tone Pitch Synthesizer fallback';
+    let detectedLabel = 'Using Web Audio 6-Tone Pitch Synthesizer fallback';
+    if (voicesInfo && voicesInfo.total > 0) {
+      const otherCount = Math.max(0, voicesInfo.total - (voicesInfo.femaleCount || 0) - (voicesInfo.maleCount || 0));
+      const parts = [`${voicesInfo.femaleCount || 0}♀`, `${voicesInfo.maleCount || 0}♂`];
+      if (otherCount > 0) parts.push(`${otherCount} neutral`);
+      detectedLabel = `Detected ${voicesInfo.total} Cantonese voice${voicesInfo.total > 1 ? 's' : ''} (${parts.join(' / ')})`;
+    } else if (voiceState.hasCantoneseVoice) {
+      detectedLabel = `Voice: ${voiceState.voiceName || 'Cantonese'}`;
+    }
 
     backdrop.innerHTML = `
       <div class="ct-modal ct-modal-md">
@@ -438,10 +441,10 @@ export function openSettingsModal(
 
             <div class="ct-setting-row">
               <div>
-                <div style="font-weight:900;font-size:14.5px;">Background Music (${Math.round((s.bgmVol ?? 0.35) * 100)}%)</div>
-                <div style="font-size:12px;color:#475569;font-weight:700;">Cantonese pentatonic retro GBA chiptune soundtrack</div>
+                <div style="font-weight:900;font-size:14.5px;">Background Music (${Math.round((s.bgmVol ?? 0.18) * 100)}%)</div>
+                <div style="font-size:12px;color:#475569;font-weight:700;">Lush Guangdong Music (廣東音樂) guzheng, dizi &amp; Rhodes soundtrack</div>
               </div>
-              <input type="range" class="ct-range" id="ct-set-bgm" min="0" max="1" step="0.05" value="${s.bgmVol ?? 0.35}" />
+              <input type="range" class="ct-range" id="ct-set-bgm" min="0" max="1" step="0.05" value="${s.bgmVol ?? 0.18}" />
             </div>
 
             <div class="ct-setting-row">

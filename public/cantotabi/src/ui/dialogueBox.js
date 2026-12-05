@@ -361,13 +361,13 @@ export function createDialogueBox(
             }
 
             <div class="ct-dialogue-footer">
-              <span>Tip: Click any highlighted Cantonese word to inspect its tones · ${lineIndex + 1}/${lines.length}</span>
+              <span>Tip: Tap any highlighted Cantonese word for tones · ${lineIndex + 1}/${lines.length}</span>
               ${
                 choices.length === 0
-                  ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-primary" id="ct-dlg-next">
+                  ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-primary ct-dialogue-next" id="ct-dlg-next">
                       ${isLast ? 'Finish ✓' : 'Next ▾'}
                     </button>`
-                  : `<span style="color:#b45309;font-weight:900;">Choose a reply above</span>`
+                  : `<span style="color:#b45309;font-weight:900;white-space:nowrap;">Choose a reply above</span>`
               }
             </div>
           </div>

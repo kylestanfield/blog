@@ -89,7 +89,12 @@ export class WorldEngine {
   _findWalkableNear(map, startX, startY) {
     const clampedX = Math.max(0, Math.min(map.width - 1, Math.round(startX)));
     const clampedY = Math.max(0, Math.min(map.height - 1, Math.round(startY)));
-    if (!map.solid?.[clampedY]?.[clampedX]) {
+    const warpSet = new Set((map.warps || []).map((w) => `${w.x},${w.y}`));
+    const npcSet = new Set((map.npcs || []).map((n) => `${n.x},${n.y}`));
+    const isSafeSpawn = (x, y) =>
+      !map.solid?.[y]?.[x] && !warpSet.has(`${x},${y}`) && !npcSet.has(`${x},${y}`);
+
+    if (isSafeSpawn(clampedX, clampedY)) {
       return { x: clampedX, y: clampedY };
     }
     const queue = [{ x: clampedX, y: clampedY }];
@@ -102,7 +107,7 @@ export class WorldEngine {
         const key = `${nx},${ny}`;
         if (nx < 0 || ny < 0 || nx >= map.width || ny >= map.height || seen.has(key)) continue;
         seen.add(key);
-        if (!map.solid?.[ny]?.[nx]) return { x: nx, y: ny };
+        if (isSafeSpawn(nx, ny)) return { x: nx, y: ny };
         queue.push({ x: nx, y: ny });
       }
     }
@@ -177,24 +182,26 @@ export class WorldEngine {
     this.pathQueue = [];
     this.pendingInteract = null;
 
-    if (!silent) {
-      this.audioEngine?.playSfx('warp');
+    try {
+      if (!silent) {
+        this.audioEngine?.playSfx('warp');
+      }
+
+      this.transitionAlpha = 1;
+      this.onFadeChange(true);
+
+      await new Promise((r) => setTimeout(r, 210));
+      this.loadMap(targetMapId, { x: targetX, y: targetY, dir: targetDir }, {
+        showBanner: true,
+        playBgm: true,
+        save: true,
+      });
+      await new Promise((r) => setTimeout(r, 70));
+    } finally {
+      this.transitionAlpha = 0;
+      this.onFadeChange(false);
+      this.isTransitioning = false;
     }
-
-    this.transitionAlpha = 1;
-    this.onFadeChange(true);
-
-    await new Promise((r) => setTimeout(r, 210));
-    this.loadMap(targetMapId, { x: targetX, y: targetY, dir: targetDir }, {
-      showBanner: true,
-      playBgm: true,
-      save: true,
-    });
-    await new Promise((r) => setTimeout(r, 70));
-
-    this.transitionAlpha = 0;
-    this.onFadeChange(false);
-    this.isTransitioning = false;
   }
 
   isTileBlocked(tx, ty, { ignoreNpcId = null, includePlayer = false } = {}) {
@@ -253,7 +260,7 @@ export class WorldEngine {
   }
 
   update(dtSec, inputDir = null) {
-    const dt = Math.min(0.05, Math.max(0, dtSec));
+    const dt = Number.isFinite(dtSec) ? Math.min(0.05, Math.max(0, dtSec)) : 0;
     this._timeMs += dt * 1000;
 
     if (!this.isPaused && !this.isTransitioning) {

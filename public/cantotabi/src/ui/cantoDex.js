@@ -198,7 +198,11 @@ export function openCantoDexModal(
 
     if (gridEl) {
       if (filtered.length === 0) {
-        gridEl.innerHTML = `<div style="grid-column:1/-1;padding:28px 12px;text-align:center;color:#64748b;font-weight:800;">No Cantonese words match your current filter.</div>`;
+        const emptyMsg =
+          statusFilter === 'learned' && (gameState?.learnedWords?.size || 0) === 0
+            ? 'No learned words yet! Talk to Uncle Wing (榮叔) at 沙面碼頭 Shamian Pier to unlock your first Cantonese words.'
+            : 'No Cantonese words match your current filter.';
+        gridEl.innerHTML = `<div style="grid-column:1/-1;padding:28px 12px;text-align:center;color:#64748b;font-weight:800;">${emptyMsg}</div>`;
       } else {
         gridEl.innerHTML = filtered
           .map((v) => {

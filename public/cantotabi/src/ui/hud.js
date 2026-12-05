@@ -396,6 +396,14 @@ export function createHud(
       <div class="ct-area-banner-canto">${escapeHtml(map.cantoName || map.name)}</div>
       <div class="ct-area-banner-en">${map.jyutpingName ? `${escapeHtml(map.jyutpingName)} · ` : ''}${escapeHtml(map.name)}</div>
     `;
+    // Dynamically position cleanly below the top HUD bar on every viewport (Desktop, iPhone Portrait & Landscape)
+    const hudTop = hudRoot.querySelector('.ct-hud-top');
+    if (hudTop) {
+      const rect = hudTop.getBoundingClientRect();
+      if (rect.bottom > 0) {
+        banner.style.top = `${Math.round(rect.bottom + 10)}px`;
+      }
+    }
     bannerHost.appendChild(banner);
 
     bannerTimer = window.setTimeout(() => {
@@ -411,7 +419,15 @@ export function createHud(
   function setVisible(val) {
     visible = Boolean(val);
     hudRoot.classList.toggle('ct-hidden', !visible);
-    if (visible) update();
+    if (!visible) {
+      if (bannerTimer) {
+        window.clearTimeout(bannerTimer);
+        bannerTimer = null;
+      }
+      bannerHost.innerHTML = '';
+    } else {
+      update();
+    }
   }
 
   update();
