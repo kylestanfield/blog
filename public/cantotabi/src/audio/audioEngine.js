@@ -396,6 +396,7 @@ export class AudioEngine {
     this._voicesBound = false;
     this._activeUtterance = null;
     this._mixCounter = 0;
+    this._duckTimer = null;
     this.lastUtteranceMeta = null;
   }
 
@@ -519,8 +520,39 @@ export class AudioEngine {
     });
   }
 
+  setDucking(active) {
+    if (!active && this._duckTimer) {
+      clearTimeout(this._duckTimer);
+      this._duckTimer = null;
+    }
+    return chiptune.setDucking(Boolean(active));
+  }
+
+  _startSpeechDucking(maxMs = 4500) {
+    if (this._duckTimer) {
+      clearTimeout(this._duckTimer);
+      this._duckTimer = null;
+    }
+    chiptune.setDucking(true);
+    if (typeof setTimeout === 'function') {
+      this._duckTimer = setTimeout(() => {
+        this._duckTimer = null;
+        chiptune.setDucking(false);
+      }, Math.max(400, maxMs));
+    }
+  }
+
+  _stopSpeechDucking() {
+    if (this._duckTimer) {
+      clearTimeout(this._duckTimer);
+      this._duckTimer = null;
+    }
+    chiptune.setDucking(false);
+  }
+
   stopSpeaking() {
     this._activeUtterance = null;
+    this._stopSpeechDucking();
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();
@@ -660,6 +692,7 @@ export class AudioEngine {
         utterance.onerror = () => {
           if (this._activeUtterance === utterance) {
             this._activeUtterance = null;
+            this._stopSpeechDucking();
           }
           if (fallbackToTones && !chiptune.muted) {
             this._playFallbackContour(resolvedTones, cfg.gender);
@@ -668,10 +701,13 @@ export class AudioEngine {
         utterance.onend = () => {
           if (this._activeUtterance === utterance) {
             this._activeUtterance = null;
+            this._stopSpeechDucking();
           }
         };
 
         this._activeUtterance = utterance;
+        const estMs = Math.min(12000, Math.max(2200, Math.round((cleanText.length * 420) / Math.max(0.5, cfg.rate))));
+        this._startSpeechDucking(estMs);
         synth.speak(utterance);
 
         const voiceName = cfg.voice.name || 'zh-HK';
@@ -745,9 +781,12 @@ export class AudioEngine {
   _playFallbackContour(tones, gender = 'female') {
     const pitchScale = gender === 'male' ? 0.84 : 1.0;
     if (Array.isArray(tones) && tones.length > 0) {
-      this.playWordTones(tones.slice(0, 8), { pitchScale });
+      const slice = tones.slice(0, 8);
+      this._startSpeechDucking(slice.length * 440 + 300);
+      this.playWordTones(slice, { pitchScale });
     } else {
       // Gentle two-note warm preview when no tones array was passed
+      this._startSpeechDucking(750);
       this.playToneContour(3, { duration: 0.2, startOffset: 0, pitchScale });
       this.playToneContour(1, { duration: 0.22, startOffset: 0.22, pitchScale });
     }
@@ -917,6 +956,7 @@ export class AudioEngine {
       initialized: this.initialized,
       unlocked: chiptune.isUnlocked,
       muted: chiptune.muted,
+      ducking: chiptune.ducking,
       bgmVol: chiptune.bgmVol,
       sfxVol: chiptune.sfxVol,
       voiceRate: this.voiceRate,

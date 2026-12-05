@@ -590,8 +590,9 @@ export class ChiptuneEngine {
     this.noiseBuffer = null;
 
     this.muted = Boolean(DEFAULT_SETTINGS.muted);
-    this.bgmVol = typeof DEFAULT_SETTINGS.bgmVol === 'number' ? DEFAULT_SETTINGS.bgmVol : 0.35;
+    this.bgmVol = typeof DEFAULT_SETTINGS.bgmVol === 'number' ? DEFAULT_SETTINGS.bgmVol : 0.18;
     this.sfxVol = typeof DEFAULT_SETTINGS.sfxVol === 'number' ? DEFAULT_SETTINGS.sfxVol : 0.7;
+    this.ducking = false;
 
     this.currentTrackKey = null;
     this.desiredTrackKey = null;
@@ -768,15 +769,34 @@ export class ChiptuneEngine {
     this.noiseBuffer = buffer;
   }
 
+  _computeBgmGain() {
+    const clampedBgm = Math.max(0, Math.min(1, this.bgmVol));
+    // Perceptual gain curve keeps BGM genuinely soft & cozy even at saved 35% and never blasts at 100%
+    const baseBgm = Math.pow(clampedBgm, 1.3) * 0.34;
+    return this.ducking ? baseBgm * 0.25 : baseBgm;
+  }
+
   _applyVolumes() {
     if (!this.ctx || !this.masterGain || !this.bgmGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     const masterTarget = this.muted ? 0 : 1;
     this.masterGain.gain.setTargetAtTime(masterTarget, now, 0.018);
-    // Slightly fuller BGM scaling since warm filtered instruments sit gently in the mix
-    const bgmTarget = Math.max(0, Math.min(1, this.bgmVol)) * 1.15;
-    this.bgmGain.gain.setTargetAtTime(bgmTarget, now, 0.025);
-    this.sfxGain.gain.setTargetAtTime(Math.max(0, Math.min(1, this.sfxVol)), now, 0.015);
+
+    const bgmTarget = this._computeBgmGain();
+    const bgmTau = this.ducking ? 0.04 : 0.16;
+    this.bgmGain.gain.setTargetAtTime(bgmTarget, now, bgmTau);
+
+    const clampedSfx = Math.max(0, Math.min(1, this.sfxVol));
+    const sfxTarget = Math.pow(clampedSfx, 1.15) * 0.72;
+    this.sfxGain.gain.setTargetAtTime(sfxTarget, now, 0.015);
+  }
+
+  setDucking(active) {
+    const next = Boolean(active);
+    if (this.ducking === next) return this.ducking;
+    this.ducking = next;
+    this._applyVolumes();
+    return this.ducking;
   }
 
   setMuted(muted) {

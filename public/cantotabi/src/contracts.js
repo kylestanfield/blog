@@ -103,7 +103,7 @@ export const DEFAULT_SETTINGS = {
   showEnglishHint: false,
   studyVoice: 'mix', // 'mix' | 'female' | 'male'
   muted: false,
-  bgmVol: 0.35,
+  bgmVol: 0.18,
   sfxVol: 0.7,
   voiceRate: 0.92,
 };
