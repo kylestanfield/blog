@@ -13,10 +13,10 @@ import {
 
 const MAP_BG_COLORS = {
   shamian_pier: '#0a5263',
-  sai_kwan_bistro: '#1f2922',
+  sai_kwan_bistro: '#2b1e16',
   shangxiajiu: '#14152b',
   guangzhou_metro: '#1e293b',
-  liwan_teahouse: '#3b0c0c',
+  liwan_teahouse: '#331212',
   yuexiu_park: '#173828',
 };
 

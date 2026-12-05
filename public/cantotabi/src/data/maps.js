@@ -32,6 +32,7 @@ const SOLID_GROUND_TILES = new Set([
   T.WATER,
   T.PIER_EDGE,
   T.QILOU_WALL,
+  T.BISTRO_WALL,
   T.MANZHOU_WALL,
   T.WALL_TEAHOUSE,
   T.ZHENHAI_WALL,
@@ -427,17 +428,25 @@ function createSaiKwanBistro() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  fillRect(ground, 0, 0, 20, 2, T.MANZHOU_WALL);
-  fillRect(ground, 0, 0, 1, 15, T.MANZHOU_WALL);
-  fillRect(ground, 19, 0, 1, 15, T.MANZHOU_WALL);
-  fillRect(ground, 0, 14, 20, 1, T.MANZHOU_WALL);
+  // Calm warm Lingnan wood-and-plaster perimeter walls (never cluttered!)
+  fillRect(ground, 0, 0, 20, 2, T.BISTRO_WALL);
+  fillRect(ground, 0, 0, 1, 15, T.BISTRO_WALL);
+  fillRect(ground, 19, 0, 1, 15, T.BISTRO_WALL);
+  fillRect(ground, 0, 14, 20, 1, T.BISTRO_WALL);
 
+  // Four tasteful antique Manchurian stained-glass accent windows (滿洲窗) on the north wall only
+  setTile(ground, 2, 1, T.MANZHOU_WALL);
+  setTile(ground, 8, 1, T.MANZHOU_WALL);
+  setTile(ground, 11, 1, T.MANZHOU_WALL);
+  setTile(ground, 17, 1, T.MANZHOU_WALL);
+
+  // Warm honey-teak hardwood runner down the walkway aisle & kitchen service area
+  fillRect(ground, 4, 2, 12, 2, T.WOOD_FLOOR);
+  fillRect(ground, 8, 4, 4, 9, T.WOOD_FLOOR);
+
+  // Classic Cantonese wooden menu plaques flanking Auntie Mei's counter
   setTile(decor, 5, 1, T.MENU_BOARD);
-  setTile(decor, 7, 1, T.MENU_BOARD);
-  setTile(decor, 12, 1, T.MENU_BOARD);
   setTile(decor, 14, 1, T.MENU_BOARD);
-  setTile(overhead, 9, 0, T.NEON_CHANG);
-  setTile(overhead, 10, 0, T.NEON_ZHOU);
 
   fillRect(decor, 4, 3, 6, 1, T.MARBLE_COUNTER);
   fillRect(decor, 11, 3, 5, 1, T.MARBLE_COUNTER);
@@ -456,10 +465,11 @@ function createSaiKwanBistro() {
   setTile(decor, 7, 13, T.PLANTER);
   setTile(decor, 12, 13, T.PLANTER);
 
+  // Warm overhead silk lanterns (gentle cozy glow, no harsh indoor neon)
   setTile(overhead, 3, 5, T.LANTERN);
   setTile(overhead, 16, 5, T.LANTERN);
-  setTile(overhead, 3, 8, T.MARKET_LAMP);
-  setTile(overhead, 16, 8, T.MARKET_LAMP);
+  setTile(overhead, 7, 12, T.LANTERN);
+  setTile(overhead, 12, 12, T.LANTERN);
 
   setTile(ground, 9, 13, T.WARP_MAT);
   setTile(ground, 10, 13, T.WARP_MAT);

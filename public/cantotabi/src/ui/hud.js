@@ -193,14 +193,15 @@ export function createHud(
   function update() {
     if (!gameState) return;
     const currentMap = maps?.[gameState.currentMap];
+    const badgeEl = hudRoot.querySelector('#ct-hud-district');
     const cantoEl = hudRoot.querySelector('#ct-district-canto');
     const subEl = hudRoot.querySelector('#ct-district-sub');
     if (currentMap) {
+      const jp = currentMap.jyutpingName ? `${currentMap.jyutpingName} · ` : '';
+      const subText = `${jp}${currentMap.name}`;
       if (cantoEl) cantoEl.textContent = currentMap.cantoName || currentMap.name;
-      if (subEl) {
-        const jp = currentMap.jyutpingName ? `${currentMap.jyutpingName} · ` : '';
-        subEl.textContent = `${jp}${currentMap.name}`;
-      }
+      if (subEl) subEl.textContent = subText;
+      if (badgeEl) badgeEl.title = `${currentMap.cantoName || currentMap.name} — ${subText}`;
     }
 
     // Active quest objective

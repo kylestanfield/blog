@@ -29,6 +29,7 @@ export const TILE_TYPES = {
   // Walls & Lingnan / Guangzhou architecture
   METRO_WALL: 'metro_wall',
   QILOU_WALL: 'qilou_wall',
+  BISTRO_WALL: 'bistro_wall',
   MANZHOU_WALL: 'manzhou_wall',
   WALL_TEAHOUSE: 'wall_teahouse',
   ZHENHAI_WALL: 'zhenhai_wall',
@@ -316,43 +317,45 @@ function buildTile(type, frame = 0) {
     }
 
     case TILE_TYPES.CHECKER_FLOOR: {
-      // Iconic Sai Kwan Old Canton floral-terracotta & cream checkerboard tile floor
-      px(ctx, 0, 0, 16, 16, '#fef3c7');
-      px(ctx, 16, 16, 16, 16, '#fef3c7');
-      px(ctx, 16, 0, 16, 16, '#15803d');
-      px(ctx, 0, 16, 16, 16, '#15803d');
-      px(ctx, 0, 15, 32, 1, '#94a3b8');
-      px(ctx, 15, 0, 1, 32, '#94a3b8');
-      // Subtle Lingnan floral diamond motif
-      px(ctx, 7, 7, 2, 2, '#d97706');
-      px(ctx, 23, 23, 2, 2, '#d97706');
-      px(ctx, 23, 7, 2, 2, '#86efac');
-      px(ctx, 7, 23, 2, 2, '#86efac');
+      // Calm, low-contrast Sai Kwan warm cream & limestone heritage floor tiles (easy on the eyes!)
+      px(ctx, 0, 0, 16, 16, '#efe6d5');
+      px(ctx, 16, 16, 16, 16, '#efe6d5');
+      px(ctx, 16, 0, 16, 16, '#e6dac3');
+      px(ctx, 0, 16, 16, 16, '#e6dac3');
+      // Soft limestone grout seams & subtle bevel highlight
+      px(ctx, 0, 15, 32, 1, '#d8cab0');
+      px(ctx, 15, 0, 1, 32, '#d8cab0');
+      px(ctx, 0, 31, 32, 1, '#d8cab0');
+      px(ctx, 31, 0, 1, 32, '#d8cab0');
+      px(ctx, 1, 1, 13, 1, '#f6efe2');
+      px(ctx, 17, 17, 13, 1, '#f6efe2');
       break;
     }
 
     case TILE_TYPES.WOOD_FLOOR: {
-      px(ctx, 0, 0, 32, 32, '#c8935c');
+      // Soft warm honey-teak hardwood planks
+      px(ctx, 0, 0, 32, 32, '#cfa77b');
       for (let y = 0; y < 32; y += 8) {
-        px(ctx, 0, y, 32, 1, '#9c6b3b');
-        px(ctx, 0, y + 1, 32, 1, '#dba66e');
+        px(ctx, 0, y, 32, 1, '#b0875c');
+        px(ctx, 0, y + 1, 32, 1, '#dbb78e');
         const joint = y % 16 === 0 ? 10 : 22;
-        px(ctx, joint, y, 1, 8, '#8a5c2f');
+        px(ctx, joint, y, 1, 8, '#a67d53');
       }
       break;
     }
 
     case TILE_TYPES.TEAHOUSE_CARPET: {
-      // Liwan Grand Tea House imperial crimson & gold Cantonese carpet
-      px(ctx, 0, 0, 32, 32, '#991b1b');
-      px(ctx, 1, 1, 30, 30, '#b91c1c');
-      px(ctx, 4, 4, 24, 1, '#d97706');
-      px(ctx, 4, 27, 24, 1, '#d97706');
-      px(ctx, 4, 4, 1, 24, '#d97706');
-      px(ctx, 27, 4, 1, 24, '#d97706');
-      px(ctx, 12, 12, 8, 8, '#991b1b');
-      px(ctx, 14, 14, 4, 4, '#f59e0b');
-      px(ctx, 15, 15, 2, 2, '#b91c1c');
+      // Plush, low-glare velvety burgundy & subtle antique-gold Liwan tea house carpet
+      px(ctx, 0, 0, 32, 32, '#8b2626');
+      px(ctx, 1, 1, 30, 30, '#9a2e2e');
+      // Subtle muted antique-gold woven border motif (calm, no strobing!)
+      px(ctx, 3, 3, 26, 1, '#b57b3c');
+      px(ctx, 3, 28, 26, 1, '#b57b3c');
+      px(ctx, 3, 3, 1, 26, '#b57b3c');
+      px(ctx, 28, 3, 1, 26, '#b57b3c');
+      px(ctx, 12, 12, 8, 8, '#8b2626');
+      px(ctx, 14, 14, 4, 4, '#a66d34');
+      px(ctx, 15, 15, 2, 2, '#9a2e2e');
       break;
     }
 
@@ -380,18 +383,18 @@ function buildTile(type, frame = 0) {
     }
 
     case TILE_TYPES.METRO_WALL: {
-      // Guangzhou Metro Gongyuanqian Station sleek cream-gold ceramic wall + Line 1 yellow & crimson band
-      px(ctx, 0, 0, 32, 32, '#fef9c3');
-      for (let y = 0; y < 32; y += 8) px(ctx, 0, y, 32, 1, '#e5dcc5');
-      for (let x = 0; x < 32; x += 16) px(ctx, x, 0, 1, 32, '#e5dcc5');
-      // Guangzhou Metro Line 1 Yellow + Line 2 Blue + Crimson brand trim
-      px(ctx, 0, 11, 32, 5, '#eab308');
-      px(ctx, 0, 16, 32, 3, '#1d4ed8');
-      px(ctx, 0, 19, 32, 2, '#dc2626');
+      // Guangzhou Metro Gongyuanqian Station clean ceramic wall + refined Line 1/2 transit stripe
+      px(ctx, 0, 0, 32, 32, '#eef2f6');
+      for (let y = 0; y < 32; y += 8) px(ctx, 0, y, 32, 1, '#dce3ec');
+      for (let x = 0; x < 32; x += 16) px(ctx, x, 0, 1, 32, '#dce3ec');
+      // Subtle Line 1 Amber + Line 2 Blue + Crimson brand trim
+      px(ctx, 0, 13, 32, 4, '#d9a426');
+      px(ctx, 0, 17, 32, 3, '#2b5ea8');
+      px(ctx, 0, 20, 32, 2, '#b83232');
       // Subtle stylized crimson Ram's-horn Y emblem
-      px(ctx, 14, 4, 4, 4, '#dc2626');
-      px(ctx, 13, 3, 2, 2, '#dc2626');
-      px(ctx, 17, 3, 2, 2, '#dc2626');
+      px(ctx, 14, 5, 4, 4, '#b83232');
+      px(ctx, 13, 4, 2, 2, '#b83232');
+      px(ctx, 17, 4, 2, 2, '#b83232');
       px(ctx, 0, 28, 32, 4, '#475569');
       break;
     }
@@ -415,29 +418,41 @@ function buildTile(type, frame = 0) {
       break;
     }
 
+    case TILE_TYPES.BISTRO_WALL: {
+      // Cozy, calm Lingnan Sai Kwan cream plaster & warm mahogany wood-paneled interior wall
+      px(ctx, 0, 0, 32, 19, '#efe6d5');
+      px(ctx, 0, 0, 32, 2, '#5c3a21'); // upper wood cornice
+      px(ctx, 0, 2, 32, 1, '#c29b58'); // warm antique-gold picture rail
+      px(ctx, 0, 17, 32, 2, '#d6c6aa'); // gentle plaster shadow
+      // Warm mahogany lower wood wainscot paneling
+      px(ctx, 0, 19, 32, 13, '#6e472b');
+      px(ctx, 0, 19, 32, 2, '#8a5d3b');
+      px(ctx, 3, 22, 26, 7, '#5c3a21');
+      px(ctx, 4, 23, 24, 5, '#6e472b');
+      px(ctx, 15, 22, 2, 7, '#5c3a21');
+      px(ctx, 0, 30, 32, 2, '#472c18');
+      break;
+    }
+
     case TILE_TYPES.MANZHOU_WALL: {
-      // Iconic Sai Kwan Manchurian Stained-Glass Window (滿洲窗) set in Qing grey-brick wall!
-      px(ctx, 0, 0, 32, 32, '#64748b');
-      // Blue-grey Lingnan bricks
-      for (let y = 0; y < 32; y += 6) {
-        px(ctx, 0, y, 32, 1, '#475569');
-      }
-      // Ornate wooden window frame
-      px(ctx, 4, 3, 24, 20, '#451a03');
-      px(ctx, 5, 4, 22, 18, '#78350f');
-      // Iconic vibrant 4-color Manchurian stained-glass panes (crimson, cobalt, emerald, amber)!
-      px(ctx, 6, 5, 9, 7, '#2563eb');
-      px(ctx, 17, 5, 9, 7, '#dc2626');
-      px(ctx, 6, 14, 9, 7, '#16a34a');
-      px(ctx, 17, 14, 9, 7, '#f59e0b');
-      // Bright diamond specular centers
-      px(ctx, 9, 7, 3, 3, '#93c5fd');
-      px(ctx, 20, 7, 3, 3, '#fca5a5');
-      px(ctx, 9, 16, 3, 3, '#86efac');
-      px(ctx, 20, 16, 3, 3, '#fef08a');
-      // Lower wooden wainscoting
-      px(ctx, 0, 24, 32, 8, '#78350f');
-      px(ctx, 0, 24, 32, 2, '#d97706');
+      // Tasteful antique Sai Kwan Manchurian Stained-Glass Accent Window (滿洲窗)
+      // Built seamlessly onto the calm cream plaster & mahogany bistro wall with muted jewel tones!
+      ctx.drawImage(getTileCanvas(TILE_TYPES.BISTRO_WALL, 0), 0, 0);
+      // Warm mahogany window casing
+      px(ctx, 5, 3, 22, 18, '#4a2e1a');
+      px(ctx, 6, 4, 20, 16, '#5c3a21');
+      // Muted, antique heritage jewel-tone stained glass (calm & refined!)
+      px(ctx, 7, 5, 8, 6, '#4d6e94'); // antique slate-blue
+      px(ctx, 17, 5, 8, 6, '#9b4e4c'); // warm rosewood
+      px(ctx, 7, 13, 8, 6, '#4c826b'); // soft dusty jade
+      px(ctx, 17, 13, 8, 6, '#c69648'); // muted heritage amber
+      // Gentle stained-glass gleam
+      px(ctx, 9, 6, 4, 2, '#6c8db3');
+      px(ctx, 19, 6, 4, 2, '#b86d6a');
+      px(ctx, 9, 14, 4, 2, '#6a9e88');
+      px(ctx, 19, 14, 4, 2, '#dab36e');
+      // Wood sill
+      px(ctx, 4, 21, 24, 2, '#8a5d3b');
       break;
     }
 
@@ -712,23 +727,23 @@ function buildTile(type, frame = 0) {
     }
 
     case TILE_TYPES.BOOTH_SEAT_L: {
-      // Classic Sai Kwan carved rosewood & emerald-cushion booth facing right
-      px(ctx, 4, 4, 8, 24, '#451a03');
-      px(ctx, 5, 5, 6, 22, '#78350f');
-      px(ctx, 12, 8, 14, 18, '#15803d');
-      px(ctx, 12, 24, 14, 4, '#451a03');
-      px(ctx, 14, 10, 10, 2, '#4ade80');
-      px(ctx, 14, 18, 10, 2, '#4ade80');
+      // Warm Sai Kwan rosewood & calm muted heritage sage-jade booth facing right
+      px(ctx, 4, 4, 8, 24, '#4a2e1a');
+      px(ctx, 5, 5, 6, 22, '#6e472b');
+      px(ctx, 12, 8, 14, 18, '#3b7359');
+      px(ctx, 12, 24, 14, 4, '#4a2e1a');
+      px(ctx, 14, 10, 10, 2, '#579477');
+      px(ctx, 14, 18, 10, 2, '#579477');
       break;
     }
 
     case TILE_TYPES.BOOTH_SEAT_R: {
-      px(ctx, 20, 4, 8, 24, '#451a03');
-      px(ctx, 21, 5, 6, 22, '#78350f');
-      px(ctx, 6, 8, 14, 18, '#15803d');
-      px(ctx, 6, 24, 14, 4, '#451a03');
-      px(ctx, 8, 10, 10, 2, '#4ade80');
-      px(ctx, 8, 18, 10, 2, '#4ade80');
+      px(ctx, 20, 4, 8, 24, '#4a2e1a');
+      px(ctx, 21, 5, 6, 22, '#6e472b');
+      px(ctx, 6, 8, 14, 18, '#3b7359');
+      px(ctx, 6, 24, 14, 4, '#4a2e1a');
+      px(ctx, 8, 10, 10, 2, '#579477');
+      px(ctx, 8, 18, 10, 2, '#579477');
       break;
     }
 

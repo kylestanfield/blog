@@ -757,7 +757,7 @@ ruby.ct-ruby rt {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .ct-hud-left {
@@ -765,7 +765,8 @@ ruby.ct-ruby rt {
   flex-direction: column;
   gap: 7px;
   pointer-events: auto;
-  max-width: min(460px, 56vw);
+  max-width: min(380px, 44vw);
+  min-width: 0;
 }
 
 .ct-district-badge {
@@ -773,6 +774,8 @@ ruby.ct-ruby rt {
   align-items: center;
   gap: 10px;
   padding: 7px 14px;
+  max-width: 380px;
+  min-width: 0;
   background: rgba(15, 23, 42, 0.88);
   color: #fffbeb;
   border: 2.5px solid #f59e0b;
@@ -781,18 +784,29 @@ ruby.ct-ruby rt {
   backdrop-filter: blur(4px);
 }
 
+.ct-district-badge > div {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .ct-district-canto {
   font-family: var(--ct-font-cjk);
   font-size: 17px;
   font-weight: 900;
   color: #fbbf24;
   line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ct-district-sub {
   font-size: 11.5px;
   color: #e2e8f0;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ct-quest-pill {
@@ -2247,6 +2261,8 @@ ruby.ct-ruby rt {
   .ct-dialogue-box { grid-template-columns: 64px 1fr; padding: 12px; gap: 10px; }
   .ct-dialogue-portrait { width: 60px; height: 60px; }
   .ct-dialogue-text { font-size: 16px; }
+  .ct-hud-top { flex-wrap: wrap; }
   .ct-hud-left { max-width: 100%; }
+  .ct-district-badge { max-width: 100%; }
   .ct-tool-btn .ct-tool-label { display: none; }
 }
