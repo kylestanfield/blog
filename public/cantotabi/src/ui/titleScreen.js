@@ -74,8 +74,19 @@ export function mountTitleScreen(container, { gameState, renderer, audioEngine, 
 
   const bgCanvas = document.createElement('canvas');
   bgCanvas.className = 'ct-title-canvas';
-  bgCanvas.width = 480;
-  bgCanvas.height = 300;
+
+  function syncBgCanvasSize() {
+    const vw = Math.max(240, window.innerWidth || 480);
+    const vh = Math.max(240, window.innerHeight || 300);
+    const targetW = Math.max(220, Math.min(540, Math.round(vw / 2)));
+    const targetH = Math.max(220, Math.min(540, Math.round(vh / 2)));
+    if (bgCanvas.width !== targetW || bgCanvas.height !== targetH) {
+      bgCanvas.width = targetW;
+      bgCanvas.height = targetH;
+    }
+  }
+  syncBgCanvasSize();
+  window.addEventListener('resize', syncBgCanvasSize);
   root.appendChild(bgCanvas);
 
   const vignette = document.createElement('div');
@@ -364,6 +375,7 @@ export function mountTitleScreen(container, { gameState, renderer, audioEngine, 
   function unmount() {
     if (unmounted) return;
     unmounted = true;
+    window.removeEventListener('resize', syncBgCanvasSize);
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;

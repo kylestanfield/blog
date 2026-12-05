@@ -69,10 +69,10 @@ export class WorldRenderer {
   }
 
   _computeZoom(cssW, cssH) {
-    if (cssW >= 1100 && cssH >= 680) return 2;
+    // Crisp, finger-friendly GBA pixel zoom across desktop, iPad, iPhone portrait & landscape
     if (cssW >= 780 && cssH >= 520) return 2;
-    if (cssW >= 540) return 1.5;
-    return 1.25;
+    if (cssW <= 360 || cssH <= 320) return 1.25;
+    return 1.5;
   }
 
   render(worldState, timeMs = 0) {
@@ -83,10 +83,14 @@ export class WorldRenderer {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const canvasW = this.canvas.width;
     const canvasH = this.canvas.height;
-    const cssW = canvasW / dpr;
-    const cssH = canvasH / dpr;
+    const rect = typeof this.canvas.getBoundingClientRect === 'function'
+      ? this.canvas.getBoundingClientRect()
+      : null;
+    const cssW = rect && rect.width > 0 ? rect.width : canvasW / dpr;
+    const cssH = rect && rect.height > 0 ? rect.height : canvasH / dpr;
     const zoom = this._computeZoom(cssW, cssH);
-    const scale = dpr * zoom;
+    const backingRatio = cssW > 0 ? canvasW / cssW : dpr;
+    const scale = backingRatio * zoom;
 
     const viewWorldW = canvasW / scale;
     const viewWorldH = canvasH / scale;
@@ -480,6 +484,32 @@ export class WorldRenderer {
   // --- Animated Pixel-Art Pearl River Night Cruise (珠江夜遊) & Canton Tower (廣州塔) Skyline ---
   renderTitleBackdrop(canvas, timeMs = 0) {
     if (!canvas) return;
+
+    // Match internal pixel-art resolution to the displayed CSS aspect ratio so pixels
+    // stay crisp and square on both desktop (16:10) and tall portrait iPhones (390x844)!
+    if (typeof canvas.getBoundingClientRect === 'function') {
+      const rect = canvas.getBoundingClientRect();
+      if (rect && rect.width > 40 && rect.height > 40) {
+        const aspect = rect.width / rect.height;
+        let targetW;
+        let targetH;
+        if (aspect < 1) {
+          // Portrait mobile (e.g. 390x844 iPhone)
+          targetW = 240;
+          targetH = Math.max(260, Math.min(600, Math.round(targetW / aspect)));
+        } else {
+          // Landscape desktop / tablet / landscape phone
+          targetH = rect.height < 450 ? 250 : 300;
+          targetW = Math.max(320, Math.min(680, Math.round(targetH * aspect)));
+        }
+        if (Math.abs(canvas.width - targetW) > 2 || Math.abs(canvas.height - targetH) > 2) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          this._titleStars = null;
+        }
+      }
+    }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
@@ -487,29 +517,30 @@ export class WorldRenderer {
     const W = canvas.width || 480;
     const H = canvas.height || 300;
     const t = timeMs / 1000;
+    const horizonY = Math.round(H * 0.62);
+    const towerCx = Math.round(W / 2);
 
     // 1. Banded pixel-art Guangzhou Pearl River twilight-to-midnight sky
-    const skyBands = [
-      [0, 32, '#070a1f'],
-      [32, 32, '#0e1438'],
-      [64, 30, '#181e4f'],
-      [94, 28, '#29225e'],
-      [122, 24, '#472363'],
-      [146, 22, '#73295c'],
-      [168, 16, '#9e3854'],
-    ];
-    for (const [y, h, c] of skyBands) {
-      ctx.fillStyle = c;
-      ctx.fillRect(0, y, W, h);
+    const skyColors = ['#070a1f', '#0e1438', '#181e4f', '#29225e', '#472363', '#73295c', '#9e3854'];
+    const bandWeights = [0.18, 0.18, 0.16, 0.15, 0.13, 0.11, 0.09];
+    let sy = 0;
+    for (let i = 0; i < skyColors.length; i++) {
+      const bh = i === skyColors.length - 1
+        ? horizonY - sy + 2
+        : Math.max(8, Math.round(horizonY * bandWeights[i]));
+      ctx.fillStyle = skyColors[i];
+      ctx.fillRect(0, sy, W, bh);
+      sy += bh;
     }
 
     // 2. Twinkling pixel stars & warm crescent moon
     if (!this._titleStars) {
       this._titleStars = [];
-      for (let i = 0; i < 44; i++) {
+      const starMaxY = Math.max(48, Math.round(horizonY * 0.62));
+      for (let i = 0; i < 48; i++) {
         this._titleStars.push({
           x: (i * 53 + 17) % W,
-          y: (i * 29 + 9) % 116,
+          y: (i * 29 + 9) % starMaxY,
           phase: i * 0.7,
           size: i % 5 === 0 ? 2 : 1,
         });
@@ -520,70 +551,70 @@ export class WorldRenderer {
       ctx.fillStyle = `rgba(254, 249, 195, ${alpha})`;
       ctx.fillRect(s.x, s.y, s.size, s.size);
     }
+    const moonX = Math.max(22, Math.round(W * 0.13));
+    const moonY = Math.max(18, Math.round(horizonY * 0.14));
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(58, 26, 16, 16);
-    ctx.fillRect(60, 24, 12, 20);
+    ctx.fillRect(moonX, moonY + 2, 16, 16);
+    ctx.fillRect(moonX + 2, moonY, 12, 20);
     ctx.fillStyle = '#0e1438';
-    ctx.fillRect(64, 24, 12, 16);
+    ctx.fillRect(moonX + 6, moonY, 12, 16);
 
     // 3. Soft Baiyun Mountain (白雲山) distant ridge silhouette
-    const horizonY = 186;
     ctx.fillStyle = '#121836';
     for (let x = 0; x < W; x += 4) {
       const ridgeH =
-        20 +
-        Math.sin(x * 0.011) * 14 +
-        Math.exp(-Math.pow((x - 120) / 95, 2)) * 28 +
-        Math.exp(-Math.pow((x - 360) / 110, 2)) * 22;
+        18 +
+        Math.sin((x / W) * Math.PI * 2.2) * 12 +
+        Math.exp(-Math.pow((x - W * 0.25) / (W * 0.22), 2)) * 24 +
+        Math.exp(-Math.pow((x - W * 0.78) / (W * 0.24), 2)) * 20;
       ctx.fillRect(x, Math.round(horizonY - ridgeH), 4, Math.ceil(ridgeH));
     }
 
-    // 4. Zhujiang New Town (珠江新城) Skyline flanking Canton Tower
-    const buildings = [
-      { x: 10, w: 26, h: 58, col: '#131d3b', win: '#fbbf24' },
-      { x: 40, w: 24, h: 76, col: '#17254a', win: '#38bdf8' },
-      // Guangzhou IFC (West Tower — smooth curved crystal skyscraper)
-      { x: 70, w: 30, h: 112, col: '#18284f', win: '#bae6fd', type: 'gz_ifc' },
-      { x: 106, w: 24, h: 68, col: '#131d3b', win: '#fb923c' },
-      // CTF Finance Centre (East Tower — stepped modern silhouette)
-      { x: 136, w: 32, h: 120, col: '#162447', win: '#fde68a', type: 'ctf' },
-      { x: 174, w: 24, h: 64, col: '#141f3d', win: '#f472b6' },
-      // Space around x=204..276 reserved for centerpiece CANTON TOWER!
-      { x: 284, w: 26, h: 72, col: '#162244', win: '#fbbf24' },
-      { x: 316, w: 30, h: 90, col: '#121c3a', win: '#38bdf8', spire: '#22d3ee' },
-      // Liede Bridge golden illuminated arch silhouette on right!
-      { x: 356, w: 24, h: 56, col: '#182447', win: '#fde047' },
-      { x: 386, w: 28, h: 74, col: '#131d3b', win: '#fb7185' },
-      { x: 420, w: 26, h: 62, col: '#162040', win: '#67e8f9' },
-      { x: 450, w: 24, h: 50, col: '#121b38', win: '#fbbf24' },
+    // 4. Zhujiang New Town (珠江新城) Skyline anchored cleanly relative to Canton Tower
+    const bldScale = H > 380 ? 1.15 : 1;
+    const rawBuildings = [
+      { dx: -230, w: 26, h: 58, col: '#131d3b', win: '#fbbf24' },
+      { dx: -200, w: 24, h: 76, col: '#17254a', win: '#38bdf8' },
+      { dx: -170, w: 30, h: 112, col: '#18284f', win: '#bae6fd', type: 'gz_ifc' },
+      { dx: -134, w: 24, h: 68, col: '#131d3b', win: '#fb923c' },
+      { dx: -104, w: 32, h: 118, col: '#162447', win: '#fde68a', type: 'ctf' },
+      { dx: -66,  w: 24, h: 64, col: '#141f3d', win: '#f472b6' },
+      // Center gap (-36..+36) reserved for CANTON TOWER!
+      { dx: 44,   w: 26, h: 72, col: '#162244', win: '#fbbf24' },
+      { dx: 76,   w: 30, h: 92, col: '#121c3a', win: '#38bdf8', spire: '#22d3ee' },
+      { dx: 114,  w: 24, h: 58, col: '#182447', win: '#fde047' },
+      { dx: 144,  w: 28, h: 76, col: '#131d3b', win: '#fb7185' },
+      { dx: 178,  w: 26, h: 62, col: '#162040', win: '#67e8f9' },
+      { dx: 210,  w: 26, h: 52, col: '#121b38', win: '#fbbf24' },
     ];
 
-    for (const b of buildings) {
-      const top = horizonY - b.h;
+    for (const b of rawBuildings) {
+      const bx = towerCx + b.dx;
+      if (bx + b.w < 0 || bx > W) continue;
+      const bh = Math.round(b.h * bldScale);
+      const top = horizonY - bh;
       ctx.fillStyle = b.col;
-      ctx.fillRect(b.x, top, b.w, b.h);
+      ctx.fillRect(bx, top, b.w, bh);
       ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-      ctx.fillRect(b.x, top, 2, b.h);
+      ctx.fillRect(bx, top, 2, bh);
 
       if (b.type === 'gz_ifc') {
-        // Slanted crystal crown
         ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(b.x + 4, top - 6, b.w - 8, 6);
-        ctx.fillRect(b.x + 8, top - 10, b.w - 16, 4);
+        ctx.fillRect(bx + 4, top - 6, b.w - 8, 6);
+        ctx.fillRect(bx + 8, top - 10, b.w - 16, 4);
       } else if (b.type === 'ctf') {
-        // Iconic stepped setbacks of Guangzhou CTF Tower
         ctx.fillStyle = '#fde68a';
-        ctx.fillRect(b.x + 3, top - 6, b.w - 6, 6);
-        ctx.fillRect(b.x + 8, top - 12, b.w - 16, 6);
-        ctx.fillRect(b.x + 12, top - 16, b.w - 24, 4);
+        ctx.fillRect(bx + 3, top - 6, b.w - 6, 6);
+        ctx.fillRect(bx + 8, top - 12, b.w - 16, 6);
+        ctx.fillRect(bx + 12, top - 16, b.w - 24, 4);
       } else if (b.spire) {
         ctx.fillStyle = b.spire;
-        ctx.fillRect(b.x + Math.floor(b.w / 2), top - 10, 2, 10);
+        ctx.fillRect(bx + Math.floor(b.w / 2), top - 10, 2, 10);
       }
 
       ctx.fillStyle = b.win;
       for (let wy = top + 6; wy < horizonY - 8; wy += 6) {
-        for (let wx = b.x + 4; wx < b.x + b.w - 5; wx += 5) {
+        for (let wx = bx + 4; wx < bx + b.w - 5; wx += 5) {
           if ((wx * 7 + wy * 13) % 5 !== 0) {
             ctx.fillRect(wx, wy, 3, 2);
           }
@@ -591,14 +622,13 @@ export class WorldRenderer {
       }
     }
 
-    // 5. CENTERPIECE: CANTON TOWER (廣州塔 / 小蠻腰) with glowing animated rainbow waist & lattice!
-    const towerCx = 240;
+    // 5. CENTERPIECE: CANTON TOWER (廣州塔 / 小蠻腰) with animated rainbow waist & lattice!
     const towerBaseY = horizonY;
-    const towerTopY = 58;
-    const towerH = towerBaseY - towerTopY; // 128px tall body + spire
+    const towerH = Math.min(148, Math.max(104, Math.round(horizonY * 0.68)));
+    const towerTopY = towerBaseY - towerH;
+    const spireTopY = Math.max(14, towerTopY - Math.round(towerH * 0.30));
     const rainbow = ['#f43f5e', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#a855f7'];
 
-    // Soft glowing rainbow aura behind Canton Tower
     const auraColor = rainbow[Math.floor(t * 1.6) % rainbow.length];
     ctx.save();
     ctx.globalAlpha = 0.14;
@@ -606,75 +636,73 @@ export class WorldRenderer {
     ctx.fillRect(towerCx - 24, towerTopY - 8, 48, towerH + 8);
     ctx.restore();
 
-    // Tall slender antenna spire on top of Canton Tower
+    // Slender antenna spire
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(towerCx - 1, 20, 2, towerTopY - 20);
+    ctx.fillRect(towerCx - 1, spireTopY, 2, towerTopY - spireTopY);
     ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(towerCx - 3, 46, 6, 4);
-    ctx.fillRect(towerCx - 2, 34, 4, 4);
+    ctx.fillRect(towerCx - 3, towerTopY - 12, 6, 4);
+    ctx.fillRect(towerCx - 2, towerTopY - 24, 4, 4);
     if (Math.floor(t * 2.5) % 2 === 0) {
       ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(towerCx - 2, 17, 4, 3);
+      ctx.fillRect(towerCx - 2, spireTopY - 3, 4, 3);
     }
 
-    // Iconic hyperbolic slim-waisted hourglass body ("小蠻腰")
+    // Hyperbolic slim-waisted hourglass body ("小蠻腰")
     for (let dy = 0; dy < towerH; dy += 2) {
-      const frac = dy / towerH; // 0 = crown, 1 = wide base
-      // Narrowest waist around frac = 0.36
-      const waistDist = (frac - 0.36);
+      const frac = dy / towerH;
+      const waistDist = frac - 0.36;
       const halfW = Math.round(7 + 16 * (waistDist * waistDist * 2.4) + frac * 5);
       const y = towerTopY + dy;
 
-      // Dark metallic core
       ctx.fillStyle = '#111827';
       ctx.fillRect(towerCx - halfW, y, halfW * 2, 2);
 
-      // Cycling rainbow LED band sweeping smoothly up the tower!
       const colorIdx = Math.floor((frac * 6 - t * 1.4 + 60) % rainbow.length);
-      const bandCol = rainbow[colorIdx];
-      ctx.fillStyle = bandCol;
-      // Glowing outer steel ring + diagonal lattice pixels
+      ctx.fillStyle = rainbow[colorIdx];
       ctx.fillRect(towerCx - halfW, y, 2, 2);
       ctx.fillRect(towerCx + halfW - 2, y, 2, 2);
       if (dy % 6 === 0) {
         ctx.fillRect(towerCx - halfW + 1, y, halfW * 2 - 2, 1);
       }
-      // Crisscross pixel lattice dots
       const latticeShift = Math.floor((dy / 2) % Math.max(4, halfW));
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(towerCx - halfW + latticeShift, y, 2, 1);
       ctx.fillRect(towerCx + halfW - latticeShift - 2, y, 2, 1);
     }
 
-    // Glowing Pearl River waterfront promenade strip
+    // Glowing Pearl River waterfront promenade strip (relative to towerCx)
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, horizonY - 4, W, 6);
-    const neonStrips = [
-      [16, 26, '#f43f5e'], [72, 28, '#38bdf8'], [138, 30, '#fbbf24'],
-      [218, 44, auraColor], [286, 26, '#f97316'], [320, 28, '#22d3ee'],
-      [384, 30, '#ec4899'], [430, 32, '#facc15'],
+    const neonOffsets = [
+      [-224, 26, '#f43f5e'], [-168, 28, '#38bdf8'], [-102, 30, '#fbbf24'],
+      [-22, 44, auraColor, true],
+      [46, 26, '#f97316'], [80, 28, '#22d3ee'], [144, 30, '#ec4899'], [190, 32, '#facc15'],
     ];
-    for (const [nx, nw, nc] of neonStrips) {
+    for (const [dx, nw, nc] of neonOffsets) {
+      const nx = towerCx + dx;
+      if (nx + nw < 0 || nx > W) continue;
       ctx.fillStyle = nc;
       ctx.fillRect(nx, horizonY - 3, nw, 2);
     }
 
     // 6. Shimmering Pearl River (珠江) Water + Rainbow Reflections
+    const waterH = H - horizonY;
     ctx.fillStyle = '#071b2e';
-    ctx.fillRect(0, horizonY + 2, W, H - horizonY);
+    ctx.fillRect(0, horizonY + 2, W, waterH);
     for (let y = horizonY + 4; y < H; y += 4) {
       ctx.fillStyle = y % 8 === 0 ? '#0b2a42' : '#082136';
       ctx.fillRect(0, y, W, 2);
     }
 
-    // Rippling skyscraper & Canton Tower rainbow reflections across the Pearl River
-    for (const [nx, nw, nc] of neonStrips) {
-      for (let ry = 0; ry < 72; ry += 5) {
+    const maxRefl = Math.min(waterH - 12, 92);
+    for (const [dx, nw, nc, isTower] of neonOffsets) {
+      const nx = towerCx + dx;
+      if (nx + nw < 0 || nx > W) continue;
+      for (let ry = 0; ry < maxRefl; ry += 5) {
         const wave = Math.round(Math.sin(t * 2.8 + ry * 0.25 + nx) * 4);
-        const fade = Math.max(0.08, 0.58 - ry / 110);
+        const fade = Math.max(0.08, 0.58 - ry / (maxRefl * 1.4));
         ctx.globalAlpha = fade;
-        // Center reflection cycles through Canton Tower rainbow bands!
-        ctx.fillStyle = nx === 218
+        ctx.fillStyle = isTower
           ? rainbow[Math.floor((ry / 10 + t * 1.8) % rainbow.length)]
           : nc;
         ctx.fillRect(nx + wave, horizonY + 5 + ry, Math.max(6, nw - ry * 0.22), 2);
@@ -682,19 +710,17 @@ export class WorldRenderer {
     }
     ctx.globalAlpha = 1;
 
-    // 7. Animated Festive Pearl River Night Cruise Boat (珠江夜遊船) gliding across the river!
+    // 7. Animated Festive Pearl River Night Cruise Boat (珠江夜遊船)
     const boatX = ((t * 20) % (W + 140)) - 70;
-    const boatY = horizonY + 46 + Math.round(Math.sin(t * 2.3) * 1.5);
+    const boatY = horizonY + Math.round(waterH * 0.38) + Math.round(Math.sin(t * 2.3) * 1.5);
     const bx = Math.round(boatX);
     const by = Math.round(boatY);
 
-    // Shimmering wake behind cruise boat
     ctx.fillStyle = 'rgba(153, 246, 228, 0.55)';
     ctx.fillRect(bx - 28, by + 16, 26, 2);
     ctx.fillStyle = 'rgba(94, 234, 212, 0.35)';
     ctx.fillRect(bx - 48, by + 18, 24, 2);
 
-    // Crimson & gold Lingnan sightseeing boat hull + lit upper lantern pavilion deck
     ctx.fillStyle = '#7f1d1d';
     ctx.fillRect(bx + 2, by + 12, 54, 6);
     ctx.fillStyle = '#dc2626';
@@ -703,12 +729,10 @@ export class WorldRenderer {
     ctx.fillRect(bx + 4, by + 10, 50, 1);
     ctx.fillStyle = '#fef3c7';
     ctx.fillRect(bx + 8, by + 3, 42, 7);
-    // Upturned emerald-jade Lingnan pavilion roof on the cruise boat!
     ctx.fillStyle = '#059669';
     ctx.fillRect(bx + 6, by + 1, 46, 3);
     ctx.fillStyle = '#fbbf24';
     ctx.fillRect(bx + 10, by - 1, 38, 2);
-    // Glowing golden cabin windows + tiny hanging red lanterns
     for (let wx = bx + 11; wx <= bx + 43; wx += 6) {
       ctx.fillStyle = '#fde047';
       ctx.fillRect(wx, by + 5, 4, 3);
@@ -719,7 +743,7 @@ export class WorldRenderer {
     // Pearl River water glints
     for (let i = 0; i < 16; i++) {
       const sx = (i * 37 + Math.floor(t * 14)) % W;
-      const sy = horizonY + 14 + (i * 19) % (H - horizonY - 22);
+      const sy = horizonY + 14 + (i * 19) % Math.max(16, waterH - 22);
       const a = 0.25 + 0.5 * Math.abs(Math.sin(t * 3 + i));
       ctx.fillStyle = `rgba(153, 246, 228, ${a})`;
       ctx.fillRect(sx, sy, 3, 1);

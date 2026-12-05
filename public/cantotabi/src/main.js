@@ -411,6 +411,8 @@ function initApp() {
   }
 
   window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
+  window.visualViewport?.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
   // Main game loop

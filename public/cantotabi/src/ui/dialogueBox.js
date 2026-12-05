@@ -148,16 +148,24 @@ export function createDialogueBox(
     document.body.appendChild(pop);
     activePopover = pop;
 
-    // Position cleanly above the entire dialogue box (never overlapping portrait or speaker)
+    // Position cleanly above the entire dialogue box & strictly clamped inside viewport (desktop + 390px iOS)
+    const pad = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    pop.style.maxWidth = `${Math.max(220, vw - pad * 2)}px`;
+    pop.style.maxHeight = `${Math.max(160, vh - pad * 2)}px`;
+
     const anchorRect = anchorEl.getBoundingClientRect();
     const dlgBox = container.querySelector('.ct-dialogue-box');
     const dlgRect = dlgBox ? dlgBox.getBoundingClientRect() : anchorRect;
     const popRect = pop.getBoundingClientRect();
+
     let left = anchorRect.left + anchorRect.width / 2 - popRect.width / 2;
-    left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, left));
-    let top = dlgRect.top - popRect.height - 12;
-    if (top < 12) {
-      top = Math.max(12, anchorRect.top - popRect.height - 10);
+    left = Math.max(pad, Math.min(vw - popRect.width - pad, left));
+
+    let top = dlgRect.top - popRect.height - 10;
+    if (top < pad) {
+      top = Math.max(pad, Math.min(vh - popRect.height - pad, anchorRect.top - popRect.height - 8));
     }
     pop.style.left = `${Math.round(left)}px`;
     pop.style.top = `${Math.round(top)}px`;

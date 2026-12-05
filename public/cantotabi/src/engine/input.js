@@ -29,16 +29,27 @@ export class InputManager {
 
     this._dirStack = [];
     this._virtualDir = null;
+    this._lastCanvasTapMs = 0;
     this._destroyed = false;
 
     this._onKeyDown = this._handleKeyDown.bind(this);
     this._onKeyUp = this._handleKeyUp.bind(this);
     this._onBlur = this._handleBlur.bind(this);
+    this._onVisibilityChange = this._handleVisibilityChange.bind(this);
+    this._onTouchEnd = this._handleTouchEnd.bind(this);
+    this._onTouchCancel = this._handleTouchCancel.bind(this);
+    this._onPointerCancel = this._handlePointerCancel.bind(this);
     this._onPointerDown = this._handlePointerDown.bind(this);
 
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
     window.addEventListener('blur', this._onBlur);
+    window.addEventListener('touchend', this._onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', this._onTouchCancel, { passive: true });
+    window.addEventListener('pointercancel', this._onPointerCancel, { passive: true });
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
+    }
     if (this.canvas) {
       this.canvas.addEventListener('pointerdown', this._onPointerDown);
     }
@@ -123,9 +134,34 @@ export class InputManager {
     this.clearMovement();
   }
 
+  _handleVisibilityChange() {
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.clearMovement();
+    }
+  }
+
+  _handleTouchEnd(e) {
+    // Only release virtual direction when all touches have lifted (preserves D-Pad + A multi-touch)
+    if (!e?.touches || e.touches.length === 0) {
+      this._virtualDir = null;
+    }
+  }
+
+  _handleTouchCancel() {
+    this._virtualDir = null;
+  }
+
+  _handlePointerCancel() {
+    this._virtualDir = null;
+  }
+
   _handlePointerDown(e) {
     if (this._destroyed || this.isBlocked()) return;
-    if (e.button !== undefined && e.button !== 0) return;
+    if (e.isPrimary === false) return;
+    if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - this._lastCanvasTapMs < 60) return;
+    this._lastCanvasTapMs = now;
     this.onCanvasClick(e.clientX, e.clientY);
   }
 
@@ -169,6 +205,12 @@ export class InputManager {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
     window.removeEventListener('blur', this._onBlur);
+    window.removeEventListener('touchend', this._onTouchEnd);
+    window.removeEventListener('touchcancel', this._onTouchCancel);
+    window.removeEventListener('pointercancel', this._onPointerCancel);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this._onVisibilityChange);
+    }
     if (this.canvas) {
       this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     }

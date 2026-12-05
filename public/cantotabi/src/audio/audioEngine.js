@@ -324,22 +324,28 @@ function classifyVoiceGender(voice) {
   return 'neutral';
 }
 
+function isIOSWebKit() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = String(navigator.userAgent || '');
+  const isIPhoneIPad = /iPad|iPhone|iPod/i.test(ua);
+  const isIPadOS = navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1;
+  return isIPhoneIPad || isIPadOS;
+}
+
 function scoreCantoneseVoice(voice) {
   if (!voice) return -1;
-  const lang = String(voice.lang || '').toLowerCase();
+  // Normalize iOS underscore BCP-47 tags (zh_HK -> zh-hk, yue_Hant_HK -> yue-hant-hk)
+  const normLang = String(voice.lang || '').replace(/_/g, '-').toLowerCase();
   const name = String(voice.name || '').toLowerCase();
-  const uri = String(voice.voiceURI || '').toLowerCase();
+  const normUri = String(voice.voiceURI || '').replace(/_/g, '-').toLowerCase();
 
   const isCantoneseLocale =
-    lang === 'zh-hk' ||
-    lang === 'zh_hk' ||
-    lang.startsWith('zh-hk') ||
-    lang.startsWith('zh_hk') ||
-    lang === 'yue' ||
-    lang.startsWith('yue-') ||
-    lang.startsWith('yue_') ||
-    lang.includes('yue-hant') ||
-    lang.includes('zh-yue');
+    normLang === 'zh-hk' ||
+    normLang.startsWith('zh-hk-') ||
+    normLang === 'yue' ||
+    normLang.startsWith('yue-') ||
+    normLang.includes('yue-hant') ||
+    normLang.includes('zh-yue');
 
   const nameLooksCantonese =
     name.includes('cantonese') ||
@@ -351,9 +357,8 @@ function scoreCantoneseVoice(voice) {
     name.includes('wanlung') ||
     name.includes('tracy') ||
     name.includes('danny') ||
-    uri.includes('zh-hk') ||
-    uri.includes('zh_hk') ||
-    uri.includes('yue');
+    normUri.includes('zh-hk') ||
+    normUri.includes('yue');
 
   // Never mis-select Mandarin (zh-CN / zh-TW) as Cantonese
   if (!isCantoneseLocale && !nameLooksCantonese) return -1;
@@ -397,6 +402,7 @@ export class AudioEngine {
     this._activeUtterance = null;
     this._mixCounter = 0;
     this._duckTimer = null;
+    this._iosSpeakTimer = null;
     this.lastUtteranceMeta = null;
   }
 
@@ -409,9 +415,27 @@ export class AudioEngine {
 
     chiptune.bindAutoUnlock();
     this._bindVoicesListener();
+    this._bindVisibilityCleanup();
     this._refreshVoices();
 
     return this;
+  }
+
+  unlock() {
+    if (!this.initialized) this.init();
+    this._refreshVoices();
+    return chiptune.unlock();
+  }
+
+  _bindVisibilityCleanup() {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this._stopSpeechDucking();
+      } else {
+        this._refreshVoices();
+      }
+    });
   }
 
   _bindVoicesListener() {
@@ -552,10 +576,17 @@ export class AudioEngine {
 
   stopSpeaking() {
     this._activeUtterance = null;
+    if (this._iosSpeakTimer) {
+      clearTimeout(this._iosSpeakTimer);
+      this._iosSpeakTimer = null;
+    }
     this._stopSpeechDucking();
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
-        window.speechSynthesis.cancel();
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+        }
       } catch {
         // Ignore
       }
@@ -680,11 +711,19 @@ export class AudioEngine {
     if (canSpeak) {
       try {
         const synth = window.speechSynthesis;
-        synth.cancel();
+        if (this._iosSpeakTimer) {
+          clearTimeout(this._iosSpeakTimer);
+          this._iosSpeakTimer = null;
+        }
+
+        const wasBusy = Boolean(synth.speaking || synth.pending);
+        if (wasBusy) {
+          synth.cancel();
+        }
 
         const utterance = new window.SpeechSynthesisUtterance(cleanText);
         utterance.voice = cfg.voice;
-        utterance.lang = cfg.voice.lang || 'zh-HK';
+        utterance.lang = String(cfg.voice.lang || 'zh-HK').replace(/_/g, '-');
         utterance.rate = cfg.rate;
         utterance.pitch = cfg.pitch;
         utterance.volume = Math.max(0.25, Math.min(1, chiptune.sfxVol));
@@ -708,7 +747,23 @@ export class AudioEngine {
         this._activeUtterance = utterance;
         const estMs = Math.min(12000, Math.max(2200, Math.round((cleanText.length * 420) / Math.max(0.5, cfg.rate))));
         this._startSpeechDucking(estMs);
-        synth.speak(utterance);
+
+        // On iOS Safari WebKit, calling speak() immediately after cancel() can drop the utterance;
+        // deferring by 45ms ONLY when cancelling active speech on iOS avoids the WebKit race cleanly.
+        if (wasBusy && isIOSWebKit() && typeof setTimeout === 'function') {
+          this._iosSpeakTimer = setTimeout(() => {
+            this._iosSpeakTimer = null;
+            if (this._activeUtterance === utterance && !chiptune.muted) {
+              try {
+                synth.speak(utterance);
+              } catch {
+                this._stopSpeechDucking();
+              }
+            }
+          }, 45);
+        } else {
+          synth.speak(utterance);
+        }
 
         const voiceName = cfg.voice.name || 'zh-HK';
         this.lastUtteranceMeta = {
@@ -805,7 +860,8 @@ export class AudioEngine {
     const ctx = chiptune.ensureContext();
     if (!ctx) return false;
 
-    if (ctx.state === 'suspended') {
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+      chiptune._unlockWithSilentBuffer(ctx);
       ctx.resume().then(() => {
         chiptune.isUnlocked = true;
         if (!chiptune.muted && chiptune.sfxVol > 0.001) {

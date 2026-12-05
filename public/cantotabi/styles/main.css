@@ -40,6 +40,12 @@
   --z-modal: 40;
   --z-title: 50;
 
+  /* iOS / mobile safe-area insets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
   /* Shadows & Radii */
   --shadow-pixel: 0 4px 0 rgba(15, 23, 42, 0.35), 0 10px 25px rgba(0, 0, 0, 0.38);
   --radius-sm: 6px;
@@ -59,12 +65,18 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background-color: var(--ct-bg);
   color: var(--ct-ink);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -75,15 +87,17 @@ input,
 select,
 textarea {
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Main viewport-locked application shell */
 .app-shell {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: radial-gradient(circle at 50% 35%, #17253f 0%, #0b1220 75%);
 }
 
@@ -91,11 +105,15 @@ textarea {
 .game-stage {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   z-index: var(--z-stage);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #090e1a;
 }
 
@@ -106,6 +124,9 @@ textarea {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .stage-fade {

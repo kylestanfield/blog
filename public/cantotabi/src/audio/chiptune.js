@@ -729,32 +729,88 @@ export class ChiptuneEngine {
     }
   }
 
-  bindAutoUnlock() {
-    if (this.unlockBound || typeof window === 'undefined') return;
-    this.unlockBound = true;
+  _isContextInactive(ctx) {
+    return !ctx || ctx.state === 'suspended' || ctx.state === 'interrupted';
+  }
 
-    const unlock = () => {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      if (ctx.state === 'suspended') {
+  _unlockWithSilentBuffer(ctx) {
+    if (!ctx || typeof ctx.createBuffer !== 'function' || typeof ctx.createBufferSource !== 'function') {
+      return;
+    }
+    try {
+      const silentBuf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(ctx.destination);
+      if (typeof src.start === 'function') {
+        src.start(0);
+      }
+    } catch {
+      // Safe no-op on restricted or minimal contexts
+    }
+  }
+
+  /**
+   * Synchronously unlock Web Audio on iOS Safari (silent 1-sample buffer + ctx.resume()).
+   */
+  unlock() {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+
+    if (this._isContextInactive(ctx)) {
+      this._unlockWithSilentBuffer(ctx);
+      if (typeof ctx.resume === 'function') {
         ctx.resume().then(() => {
           this.isUnlocked = true;
+          this._applyVolumes();
           if (this.desiredTrackKey && !this.schedulerTimer && !this.muted) {
             this._startScheduler(this.desiredTrackKey);
           }
         }).catch(() => {});
-      } else if (ctx.state === 'running') {
-        this.isUnlocked = true;
-        if (this.desiredTrackKey && !this.schedulerTimer && !this.muted) {
-          this._startScheduler(this.desiredTrackKey);
-        }
+      }
+      return true;
+    }
+
+    if (ctx.state === 'running') {
+      this.isUnlocked = true;
+      if (this.desiredTrackKey && !this.schedulerTimer && !this.muted) {
+        this._startScheduler(this.desiredTrackKey);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  bindAutoUnlock() {
+    if (this.unlockBound || typeof window === 'undefined') return;
+    this.unlockBound = true;
+
+    const handleGestureUnlock = () => {
+      this.unlock();
+    };
+
+    const events = ['touchstart', 'touchend', 'pointerdown', 'keydown', 'click'];
+    for (const evt of events) {
+      window.addEventListener(evt, handleGestureUnlock, { passive: true });
+    }
+
+    // Re-resume cleanly when returning from iOS background / lock screen / tab switch
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        return;
+      }
+      if (!this.ctx) return;
+      if (this._isContextInactive(this.ctx)) {
+        this.unlock();
+      } else if (this.ctx.state === 'running' && this.desiredTrackKey && !this.schedulerTimer && !this.muted) {
+        this._startScheduler(this.desiredTrackKey);
       }
     };
 
-    const events = ['pointerdown', 'keydown', 'touchstart', 'click'];
-    for (const evt of events) {
-      window.addEventListener(evt, unlock, { passive: true });
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', handleVisibility);
     }
+    window.addEventListener('pageshow', handleVisibility, { passive: true });
   }
 
   _createNoiseBuffer() {
@@ -838,7 +894,8 @@ export class ChiptuneEngine {
     const ctx = this.ensureContext();
     if (!ctx) return resolved;
 
-    if (ctx.state === 'suspended') {
+    if (this._isContextInactive(ctx)) {
+      this._unlockWithSilentBuffer(ctx);
       ctx.resume().then(() => {
         this.isUnlocked = true;
         if (this.desiredTrackKey === resolved && !this.muted) {
@@ -1500,7 +1557,8 @@ export class ChiptuneEngine {
       osc.stop(t + 0.072);
     };
 
-    if (ctx.state === 'suspended') {
+    if (this._isContextInactive(ctx)) {
+      this._unlockWithSilentBuffer(ctx);
       ctx.resume().then(() => {
         this.isUnlocked = true;
         trigger();
@@ -1522,7 +1580,8 @@ export class ChiptuneEngine {
     const raw = String(name || 'select').trim().toLowerCase();
     const key = SFX_ALIASES[raw] || raw;
 
-    if (ctx.state === 'suspended') {
+    if (this._isContextInactive(ctx)) {
+      this._unlockWithSilentBuffer(ctx);
       ctx.resume().then(() => {
         this.isUnlocked = true;
         if (!this.muted && this.sfxVol > 0.001) {

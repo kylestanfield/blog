@@ -20,7 +20,12 @@ export function createHud(
   }
 
   let visible = false;
-  let showTouchPad = typeof window !== 'undefined' && window.innerWidth <= 900;
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    (Boolean(window.matchMedia?.('(pointer: coarse)')?.matches) ||
+      (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0) ||
+      window.innerWidth <= 768);
+  let showTouchPad = isTouchDevice;
   let bannerTimer = null;
 
   const hudRoot = document.createElement('div');
@@ -123,9 +128,9 @@ export function createHud(
       </div>
 
       <div class="ct-controls-hint">
-        <span><span class="ct-kbd">WASD</span> / <span class="ct-kbd">↑↓←→</span> Move</span>
-        <span><span class="ct-kbd">E</span> / <span class="ct-kbd">Space</span> Talk</span>
-        <span>Click to Walk</span>
+        <span class="ct-desktop-only-hint"><span class="ct-kbd">WASD</span> / <span class="ct-kbd">↑↓←→</span> Move</span>
+        <span class="ct-desktop-only-hint"><span class="ct-kbd">E</span> / <span class="ct-kbd">Space</span> Talk</span>
+        <span>Tap/Click to Walk</span>
         <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-toggle-dpad" style="padding:3px 7px;font-size:11px;color:#fffbeb;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);">
           🎮 ${showTouchPad ? 'Hide Pad' : 'Touch Pad'}
         </button>
@@ -166,28 +171,119 @@ export function createHud(
     audioEngine?.playSfx?.('blip');
   });
 
-  // Wire virtual D-pad buttons
-  hudRoot.querySelectorAll('[data-move]').forEach((btn) => {
-    const dir = btn.getAttribute('data-move');
-    const startMove = (e) => {
-      e.preventDefault();
-      btn.classList.add('pressed');
-      onMoveInput?.(dir);
-    };
-    const stopMove = (e) => {
-      e.preventDefault();
-      btn.classList.remove('pressed');
-      onMoveInput?.(null);
-    };
-    btn.addEventListener('pointerdown', startMove);
-    btn.addEventListener('pointerup', stopMove);
-    btn.addEventListener('pointerleave', stopMove);
-    btn.addEventListener('pointercancel', stopMove);
-  });
+  // Wire virtual D-pad with smooth thumb-slide across directions (iOS touch + pointer)
+  const dpadGrid = hudRoot.querySelector('.ct-dpad-grid');
+  const dpadBtns = Array.from(hudRoot.querySelectorAll('[data-move]'));
+  let activeDpadDir = null;
+  let activeTouchId = null;
+  let pointerSliding = false;
 
-  hudRoot.querySelector('#ct-btn-a')?.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
+  function setDpadDirection(dir) {
+    if (activeDpadDir === dir) return;
+    activeDpadDir = dir;
+    for (const b of dpadBtns) {
+      b.classList.toggle('pressed', Boolean(dir) && b.getAttribute('data-move') === dir);
+    }
+    onMoveInput?.(dir);
+  }
+
+  function dirFromPoint(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const btn = el?.closest?.('[data-move]');
+    return btn ? btn.getAttribute('data-move') : null;
+  }
+
+  if (dpadGrid) {
+    // Touch thumb-slide support for iOS Safari
+    dpadGrid.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.changedTouches.length === 0) return;
+        if (e.cancelable) e.preventDefault();
+        const t = e.changedTouches[0];
+        activeTouchId = t.identifier;
+        setDpadDirection(dirFromPoint(t.clientX, t.clientY));
+      },
+      { passive: false }
+    );
+
+    dpadGrid.addEventListener(
+      'touchmove',
+      (e) => {
+        if (activeTouchId === null) return;
+        if (e.cancelable) e.preventDefault();
+        for (const t of e.touches) {
+          if (t.identifier === activeTouchId) {
+            const d = dirFromPoint(t.clientX, t.clientY);
+            if (d) setDpadDirection(d);
+            break;
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    const endTouch = (e) => {
+      if (activeTouchId === null) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === activeTouchId) {
+          if (e.cancelable) e.preventDefault();
+          activeTouchId = null;
+          setDpadDirection(null);
+          break;
+        }
+      }
+    };
+    dpadGrid.addEventListener('touchend', endTouch, { passive: false });
+    dpadGrid.addEventListener('touchcancel', endTouch, { passive: false });
+
+    // Pointer/mouse support (desktop & non-touch pointer testing)
+    dpadGrid.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // handled by touchstart above
+      if (e.cancelable) e.preventDefault();
+      pointerSliding = true;
+      setDpadDirection(dirFromPoint(e.clientX, e.clientY));
+    });
+    dpadGrid.addEventListener('pointermove', (e) => {
+      if (!pointerSliding || e.pointerType === 'touch') return;
+      const d = dirFromPoint(e.clientX, e.clientY);
+      if (d) setDpadDirection(d);
+    });
+    const endPointer = (e) => {
+      if (e.pointerType === 'touch') return;
+      if (!pointerSliding) return;
+      pointerSliding = false;
+      setDpadDirection(null);
+    };
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
+    window.addEventListener('blur', () => {
+      activeTouchId = null;
+      pointerSliding = false;
+      setDpadDirection(null);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        activeTouchId = null;
+        pointerSliding = false;
+        setDpadDirection(null);
+      }
+    });
+  }
+
+  let lastActionTs = 0;
+  const triggerA = (e) => {
+    if (e.cancelable) e.preventDefault();
+    const now = Date.now();
+    if (now - lastActionTs < 120) return;
+    lastActionTs = now;
     onActionInput?.();
+  };
+  const aBtn = hudRoot.querySelector('#ct-btn-a');
+  aBtn?.addEventListener('touchstart', triggerA, { passive: false });
+  aBtn?.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    triggerA(e);
   });
 
   function update() {
