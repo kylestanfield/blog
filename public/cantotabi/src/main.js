@@ -4,6 +4,7 @@ import { WorldEngine } from './engine/worldEngine.js';
 import { WorldRenderer } from './graphics/renderer.js';
 import { MAPS } from './data/maps.js';
 import { LESSONS_BY_ID } from './data/lessons.js';
+import { GRAMMAR_BY_ID } from './data/grammar.js';
 import { CHOP_STAMPS_BY_ID, QUESTS_BY_ID, getCurrentMainQuest } from './data/quests.js';
 import { VOCAB_BY_ID } from './data/vocab.js';
 import { audioEngine } from './audio/audioEngine.js';
@@ -169,8 +170,12 @@ function initApp() {
         gameState,
         audioEngine,
         initialWordId: opts.initialWordId || null,
+        initialTab: opts.initialTab || 'vocab',
         onPracticeWord: (wordId) => {
           openModal('smartTest', { focusWordIds: [wordId] });
+        },
+        onPracticeGrammar: (chapter = null, grammarId = null) => {
+          openModal('smartTest', { mode: 'grammar', chapter, grammarId });
         },
         onClose,
       });
@@ -179,6 +184,10 @@ function initApp() {
         gameState,
         audioEngine,
         focusWordIds: opts.focusWordIds || null,
+        mode: opts.mode || null,
+        chapter: opts.chapter ?? null,
+        grammarId: opts.grammarId || null,
+        completedLessons: gameState.completedLessons,
         onClose,
       });
     } else if (name === 'map') {
@@ -446,6 +455,7 @@ function initApp() {
     audioEngine,
     maps: MAPS,
     vocab: VOCAB_BY_ID,
+    grammar: GRAMMAR_BY_ID,
     lessons: LESSONS_BY_ID,
     quests: QUESTS_BY_ID,
     stamps: CHOP_STAMPS_BY_ID,

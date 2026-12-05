@@ -1693,6 +1693,178 @@ ruby.ct-ruby rt {
   gap: 10px;
 }
 
+/* CantoDex Tabs & Grammar Guide (文法重點) */
+.ct-dex-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--ct-parchment-2);
+  border: 2px solid var(--ct-jade-dark);
+  margin-bottom: 12px;
+}
+
+.ct-dex-tab {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ct-ink);
+  font-family: var(--ct-font-ui);
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ct-dex-tab:hover:not(.active) {
+  background: rgba(20, 83, 45, 0.1);
+}
+
+.ct-dex-tab.active {
+  background: var(--ct-jade-dark);
+  color: #fffbeb;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.ct-grammar-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.ct-grammar-card {
+  background: #fff;
+  border: 2.5px solid var(--ct-jade-dark);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 0 rgba(20, 83, 45, 0.2);
+}
+
+.ct-formula-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #f0fdf4 0%, #fefce8 100%);
+  border: 2px solid #86efac;
+}
+
+.ct-formula-block {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 2px solid var(--ct-jade-dark);
+  line-height: 1.15;
+}
+
+.ct-formula-block.role-grammar,
+.ct-formula-block.role-key,
+.ct-formula-block.role-particle,
+.ct-formula-block.role-verb,
+.ct-formula-block.role-classifier {
+  background: #fef3c7;
+  border-color: var(--ct-gold-dark);
+}
+
+.ct-formula-block-text {
+  font-family: var(--ct-font-cjk);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ct-ink);
+}
+
+.ct-formula-block-role {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ct-jade-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+.ct-formula-plus {
+  font-weight: 900;
+  color: #b45309;
+  font-size: 14px;
+}
+
+.ct-watchout-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #fff1f2;
+  border: 1.5px solid #fda4af;
+  border-left: 4px solid var(--ct-coral);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #881337;
+  font-weight: 700;
+}
+
+.ct-heritage-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #fefce8;
+  border: 1.5px solid #fcd34d;
+  border-left: 4px solid var(--ct-gold);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #78350f;
+  font-weight: 700;
+}
+
+.ct-grammar-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 2px solid rgba(30, 41, 59, 0.25);
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.ct-grammar-list-item:hover {
+  border-color: var(--ct-jade-dark);
+  transform: translateY(-1px);
+}
+
+.ct-grammar-list-item.selected {
+  border-color: var(--ct-coral);
+  background: #fff1f2;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.2);
+}
+
+.ct-grammar-list-item.locked {
+  opacity: 0.72;
+  background: #f8fafc;
+}
+
+.ct-grammar-sentence-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f0fdf4 0%, #fffbeb 100%);
+  border: 2.5px solid var(--ct-jade-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* ==========================================================================
    6. SMART TEST (SRS QUIZ)
    ========================================================================== */
@@ -2522,6 +2694,19 @@ ruby.ct-ruby rt {
   }
 
   /* CantoDex mobile */
+  .ct-dex-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ct-dex-tab {
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+  .ct-grammar-cards {
+    grid-template-columns: 1fr;
+  }
   .ct-dex-hero {
     flex-direction: column;
   }

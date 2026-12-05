@@ -23,7 +23,7 @@ function shuffle(arr) {
 
 export function openSmartTestModal(
   container,
-  { gameState, audioEngine, focusWordIds = null, onClose }
+  { gameState, audioEngine, focusWordIds = null, mode = null, chapter = null, grammarId = null, onClose }
 ) {
   if (!container) return { close() {} };
 
@@ -94,7 +94,12 @@ export function openSmartTestModal(
 
   function startSession() {
     const learnedIds = Array.from(gameState?.learnedWords || []);
-    questions = generateSmartTest(gameState?.srs || {}, learnedIds, 8, focusWordIds);
+    questions = generateSmartTest(gameState?.srs || {}, learnedIds, 8, focusWordIds, {
+      mode,
+      chapter,
+      grammarId,
+      completedLessons: gameState?.completedLessons,
+    });
     qIndex = 0;
     score = 0;
     correctTotal = 0;
@@ -291,6 +296,56 @@ export function openSmartTestModal(
       `;
     }
 
+    if (q.type === 'grammar') {
+      const g = getQuestionStudyGender(qIndex);
+      const displayCanto = answered ? q.fullCanto || q.sentenceCanto : q.sentenceCanto;
+      const displayJp = answered ? q.fullJyutping || q.sentenceJyutping : q.sentenceJyutping;
+      const formattedCanto = escapeHtml(displayCanto || '').replace(
+        /___/g,
+        '<span style="display:inline-block;min-width:44px;padding:0 6px;border-bottom:3px solid #e11d48;color:#e11d48;text-align:center;">___</span>'
+      );
+
+      return `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="ct-quiz-type-badge">📐 文法 · Grammar Pattern</span>
+          ${q.chapter ? `<span class="tone-pill tone-bg-4">Ch.${q.chapter}</span>` : ''}
+          ${q.formula ? `<span class="tone-pill tone-bg-3">${escapeHtml(q.formula)}</span>` : ''}
+        </div>
+        <div class="ct-quiz-prompt">${escapeHtml(q.prompt)}</div>
+
+        <div class="ct-grammar-sentence-box">
+          <div>
+            <div class="ct-cjk" style="font-size:24px;font-weight:900;color:#14532d;line-height:1.3;">${formattedCanto}</div>
+            ${displayJp ? `<div style="font-size:13px;font-weight:800;color:#059669;margin-top:3px;">${escapeHtml(displayJp)}</div>` : ''}
+            ${q.english ? `<div style="font-size:13.5px;font-weight:700;color:#475569;margin-top:4px;">🇬🇧 "${escapeHtml(q.english)}"</div>` : ''}
+          </div>
+          ${
+            answered && q.fullCanto
+              ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-st-play">🔊 Hear Full Sentence (${g === 'male' ? '♂' : '♀'})</button>`
+              : ''
+          }
+        </div>
+
+        <div class="ct-quiz-options">
+          ${(q.options || [])
+            .map((opt) => {
+              let cls = '';
+              if (answered) {
+                if (opt.isCorrect) cls = 'correct';
+                else if (opt.value === selectedValue && !opt.isCorrect) cls = 'wrong';
+              }
+              return `
+                <button type="button" class="ct-quiz-option ${cls}" data-st-opt="${escapeHtml(opt.value)}" ${answered ? 'disabled' : ''}>
+                  <div class="ct-cjk" style="font-size:19px;font-weight:900;">${escapeHtml(opt.label || opt.canto)}</div>
+                  ${opt.jyutping ? `<div style="font-size:12.5px;color:#059669;font-weight:800;margin-top:2px;">${escapeHtml(opt.jyutping)}</div>` : ''}
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
     if (q.type === 'dialogue') {
       const npcStyle = q.npcStyle || q.speakerStyle || null;
       const profile = npcStyle ? audioEngine?.getCharacterVoiceProfile?.(npcStyle) : null;
@@ -448,14 +503,15 @@ export function openSmartTestModal(
     }
 
     const q = questions[qIndex];
-    const isStarterPreview = (gameState?.learnedWords?.size || 0) === 0;
+    const isStarterPreview = (gameState?.learnedWords?.size || 0) === 0 && mode !== 'grammar';
+    const isGrammarMode = mode === 'grammar';
     backdrop.innerHTML = `
       <div class="ct-modal ct-modal-lg">
         <div class="ct-modal-header">
           <div class="ct-modal-title-group">
-            <span style="font-size:22px;">🧠</span>
+            <span style="font-size:22px;">${isGrammarMode ? '📐' : '🧠'}</span>
             <div>
-              <h2 class="ct-modal-title"><span class="ct-cjk">智能測驗</span> Smart SRS Test</h2>
+              <h2 class="ct-modal-title"><span class="ct-cjk">${isGrammarMode ? '文法測驗' : '智能測驗'}</span> ${isGrammarMode ? `Grammar Practice${chapter ? ` · Ch.${chapter}` : ''}` : 'Smart SRS Test'}</h2>
               <div class="ct-modal-subtitle">Question ${qIndex + 1} of ${questions.length} · Score: ${score} XP${isStarterPreview ? ' · Starter Preview' : ''}</div>
             </div>
           </div>
@@ -466,7 +522,7 @@ export function openSmartTestModal(
           ${renderStepBar()}
           ${
             isStarterPreview && qIndex === 0
-              ? `<div class="ct-lesson-intro-banner" style="padding:8px 12px;margin-bottom:10px;font-size:12.5px;">🌱 <strong>Starter Preview:</strong> Practicing Chapter 1 greetings! Complete lessons with Guangzhou locals to tailor Smart Tests to your unlocked vocabulary.</div>`
+              ? `<div class="ct-lesson-intro-banner" style="padding:8px 12px;margin-bottom:10px;font-size:12.5px;">🌱 <strong>Starter Preview:</strong> Practicing Chapter 1 greetings &amp; grammar! Complete lessons with Guangzhou locals to tailor Smart Tests to your unlocked vocabulary.</div>`
               : ''
           }
           <div class="ct-quiz-card">
@@ -485,7 +541,7 @@ export function openSmartTestModal(
         </div>
 
         <div class="ct-modal-footer">
-          <span style="font-size:12px;font-weight:700;color:#475569;">5 Modes: Listening · 6-Tone Pitch · Sentence Builder · Guangzhou Dialogue · Pair Match</span>
+          <span style="font-size:12px;font-weight:700;color:#475569;">6 Modes: Listening · 6-Tone Pitch · Sentence Builder · Grammar · Dialogue · Pair Match</span>
           <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-st-quit">Exit Test (Esc)</button>
         </div>
       </div>
@@ -513,11 +569,21 @@ export function openSmartTestModal(
 
     // Audio controls
     backdrop.querySelector('#ct-st-play')?.addEventListener('click', () => {
-      const spoken = q.type === 'dialogue' ? (q.npcCanto || q.audioText) : (q.audioText || q.trad);
+      const spoken =
+        q.type === 'dialogue'
+          ? q.npcCanto || q.audioText
+          : q.type === 'grammar'
+            ? q.fullCanto || q.audioText
+            : q.audioText || q.trad;
       audioEngine?.speakCantonese?.(spoken, {
         character: q.type === 'dialogue' ? (q.npcStyle || q.speakerStyle || undefined) : undefined,
         gender: q.type === 'dialogue' ? undefined : getQuestionStudyGender(qIndex),
-        jyutping: q.type === 'dialogue' ? q.npcJyutping : (q.jyutping || q.npcJyutping),
+        jyutping:
+          q.type === 'dialogue'
+            ? q.npcJyutping
+            : q.type === 'grammar'
+              ? q.fullJyutping
+              : q.jyutping || q.npcJyutping,
         tones: q.tones,
       });
     });
@@ -536,7 +602,7 @@ export function openSmartTestModal(
       audioEngine?.playToneContour?.(q.correctTone);
     });
 
-    // Listening / Dialogue multiple-choice options
+    // Listening / Dialogue / Grammar multiple-choice options
     backdrop.querySelectorAll('[data-st-opt]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (answered) return;
@@ -546,8 +612,14 @@ export function openSmartTestModal(
         answered = true;
         if (wasCorrect) {
           correctTotal += 1;
-          score += 100;
+          score += q.type === 'grammar' ? 120 : 100;
           audioEngine?.playSfx?.('correct');
+          if (q.type === 'grammar' && q.fullCanto) {
+            audioEngine?.speakCantonese?.(q.fullCanto, {
+              gender: getQuestionStudyGender(qIndex),
+              jyutping: q.fullJyutping,
+            });
+          }
           recordWordQuality(q.wordId, 5);
         } else {
           audioEngine?.playSfx?.('wrong');

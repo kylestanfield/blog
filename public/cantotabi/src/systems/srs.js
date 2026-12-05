@@ -1,8 +1,9 @@
-// CantoTabi (粵旅) — SM-2 Spaced Repetition System & 5-Mode Smart Test Generator
-// Generates balanced Wagotabi-style tests: listening, tone, sentence, dialogue, and match.
+// CantoTabi (粵旅) — SM-2 Spaced Repetition System & 6-Mode Smart Test Generator
+// Generates balanced Wagotabi-style tests: listening, tone, grammar, sentence, dialogue, and match.
 
 import { TONE_META } from '../contracts.js';
-import { VOCAB, VOCAB_BY_ID } from '../data/vocab.js';
+import { VOCAB, VOCAB_BY_ID, getVocabByChapter } from '../data/vocab.js';
+import { GRAMMAR_POINTS, getGrammarByChapter, getUnlockedGrammar } from '../data/grammar.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETRY_MS = 10 * 60 * 1000;
@@ -686,13 +687,65 @@ function makeMatchQuestion(poolWords, focusWord, idx) {
   };
 }
 
+function makeGrammarQuestion(grammarChecksPool, idx) {
+  const pool = grammarChecksPool.length > 0
+    ? grammarChecksPool
+    : GRAMMAR_POINTS.filter((g) => g.chapter === 1).flatMap((gp) =>
+      gp.checks.map((chk) => ({ gp, chk })),
+    );
+  const picked = pool[idx % pool.length];
+  const { gp, chk } = picked;
+
+  const chapterVocab = getVocabByChapter(gp.chapter);
+  const fallbackWordId = chapterVocab[idx % Math.max(1, chapterVocab.length)]?.id || VOCAB[0].id;
+
+  const rawOptions = (chk.options || []).map((opt, optIdx) => ({
+    label: opt.label,
+    canto: opt.canto || opt.label,
+    jyutping: opt.jyutping || '',
+    value: optIdx === chk.correctIndex ? 'correct' : `g_${optIdx}`,
+    isCorrect: optIdx === chk.correctIndex,
+  }));
+
+  return {
+    id: `q_gram_${gp.id}_${chk.id}_${idx}`,
+    type: 'grammar',
+    wordId: fallbackWordId,
+    grammarId: gp.id,
+    chapter: gp.chapter,
+    grammarTitle: gp.title,
+    grammarCantoTitle: gp.cantoTitle,
+    formula: gp.formula,
+    prompt: chk.prompt,
+    sentenceCanto: chk.sentenceCanto,
+    sentenceJyutping: chk.sentenceJyutping,
+    fullCanto: chk.fullCanto,
+    fullJyutping: chk.fullJyutping,
+    english: chk.english,
+    audioText: chk.fullCanto,
+    options: shuffle(rawOptions),
+    correctValue: 'correct',
+    explanation: chk.explanation,
+  };
+}
+
 /**
- * Generates a balanced Smart Test covering all 5 Wagotabi-style question modes:
- * listening, tone, sentence, dialogue, and match.
+ * Generates a balanced Smart Test covering all 6 Wagotabi-style question modes:
+ * listening, tone, grammar, sentence, dialogue, and match.
+ * Supports `options = { mode: 'mixed' | 'grammar', chapter?: number, completedLessons?: Set|Array }`.
  * Safely handles small learned word pools (even 0–4 words) without ever crashing!
  */
-export function generateSmartTest(srsMap = {}, learnedWordIds = [], count = 8, focusWordIds = null) {
+export function generateSmartTest(
+  srsMap = {},
+  learnedWordIds = [],
+  count = 8,
+  focusWordIds = null,
+  options = {},
+) {
   const safeCount = Math.max(1, Math.min(20, Number(count) || 8));
+  const mode = options?.mode === 'grammar' ? 'grammar' : 'mixed';
+  const targetChapter = options?.chapter ? Number(options.chapter) : null;
+
   const learnedIds = toIdArray(learnedWordIds).filter((id) => Boolean(VOCAB_BY_ID[id]));
   const focusIds = toIdArray(focusWordIds).filter((id) => Boolean(VOCAB_BY_ID[id]));
 
@@ -706,6 +759,47 @@ export function generateSmartTest(srsMap = {}, learnedWordIds = [], count = 8, f
   const poolSet = new Set(effectiveIds);
   const focusSet = new Set(focusIds);
 
+  // Build available grammar pool based on requested chapter, completedLessons, or learned chapters
+  let eligibleGrammarPoints = [];
+  if (targetChapter && targetChapter >= 1 && targetChapter <= 6) {
+    eligibleGrammarPoints = getGrammarByChapter(targetChapter);
+  } else {
+    const unlockedByLesson = options?.completedLessons
+      ? getUnlockedGrammar(options.completedLessons)
+      : [];
+    const learnedChapters = new Set(learnedIds.map((id) => VOCAB_BY_ID[id]?.chapter).filter(Boolean));
+    const unlockedByVocab = GRAMMAR_POINTS.filter((g) => learnedChapters.has(g.chapter));
+    const mergedMap = new Map();
+    for (const gp of [...unlockedByLesson, ...unlockedByVocab]) {
+      mergedMap.set(gp.id, gp);
+    }
+    eligibleGrammarPoints = Array.from(mergedMap.values());
+  }
+  if (eligibleGrammarPoints.length === 0) {
+    eligibleGrammarPoints = getGrammarByChapter(1);
+  }
+
+  const grammarChecksPool = shuffle(
+    eligibleGrammarPoints.flatMap((gp) => gp.checks.map((chk) => ({ gp, chk }))),
+  );
+  if (options?.grammarId) {
+    const focusGid = String(options.grammarId);
+    grammarChecksPool.sort((a, b) => {
+      const aMatch = a.gp.id === focusGid ? 0 : 1;
+      const bMatch = b.gp.id === focusGid ? 0 : 1;
+      return aMatch - bMatch;
+    });
+  }
+
+  // Focused Grammar Practice mode (e.g. launched from CantoDex Grammar tab)
+  if (mode === 'grammar') {
+    const questions = [];
+    for (let i = 0; i < safeCount; i += 1) {
+      questions.push(makeGrammarQuestion(grammarChecksPool, i));
+    }
+    return questions;
+  }
+
   // Order target words: explicit focus first -> SRS due words -> lowest mastery -> shuffled rest
   const dueIds = getDueWordIds(srsMap, effectiveIds);
   const priorityOrder = Array.from(
@@ -718,8 +812,8 @@ export function generateSmartTest(srsMap = {}, learnedWordIds = [], count = 8, f
     .map((id) => VOCAB_BY_ID[id])
     .filter(Boolean);
 
-  // Balanced rotation across all 5 question types
-  const typeCycle = ['listening', 'tone', 'dialogue', 'sentence', 'match', 'listening', 'tone', 'sentence'];
+  // Balanced rotation across all 6 question types (all 6 appear in any 6+ question Smart Test!)
+  const typeCycle = ['listening', 'tone', 'grammar', 'dialogue', 'sentence', 'match', 'listening', 'grammar'];
   const questions = [];
 
   for (let i = 0; i < safeCount; i += 1) {
@@ -730,6 +824,8 @@ export function generateSmartTest(srsMap = {}, learnedWordIds = [], count = 8, f
       questions.push(makeListeningQuestion(targetWord, poolWords, i));
     } else if (qType === 'tone') {
       questions.push(makeToneQuestion(targetWord, i));
+    } else if (qType === 'grammar') {
+      questions.push(makeGrammarQuestion(grammarChecksPool, i));
     } else if (qType === 'sentence') {
       questions.push(makeSentenceQuestion(poolSet, poolWords, i, focusSet));
     } else if (qType === 'dialogue') {

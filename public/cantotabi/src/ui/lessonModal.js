@@ -1,4 +1,5 @@
 import { TONE_META } from '../contracts.js';
+import { GRAMMAR_BY_ID, getGrammarByChapter } from '../data/grammar.js';
 import { VOCAB_BY_ID } from '../data/vocab.js';
 import { getImmersionPercentage, renderToneCurveSVG } from '../systems/immersion.js';
 
@@ -10,6 +11,20 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function renderFormulaBlocksHTML(blocks = []) {
+  return blocks
+    .map((blk, i) => {
+      const plus = i > 0 ? `<span class="ct-formula-plus">+</span>` : '';
+      const roleCls = blk.role ? `role-${escapeHtml(blk.role)}` : '';
+      return `${plus}<div class="ct-formula-block ${roleCls}">
+        <span class="ct-formula-block-text">${escapeHtml(blk.text)}</span>
+        ${blk.jyutping ? `<span style="font-size:11px;font-weight:800;color:#059669;">${escapeHtml(blk.jyutping)}</span>` : ''}
+        ${blk.role ? `<span class="ct-formula-block-role">${escapeHtml(blk.role)}</span>` : ''}
+      </div>`;
+    })
+    .join('');
+}
+
 export function openLessonModal(
   container,
   { lesson, gameState, audioEngine, onComplete, onClose }
@@ -19,10 +34,23 @@ export function openLessonModal(
   const groups = Array.isArray(lesson.groups) && lesson.groups.length > 0
     ? lesson.groups
     : [{ title: lesson.title, wordIds: lesson.wordIds || [], tip: lesson.subtitle || '' }];
+  const grammarPoints = (lesson.grammarIds || [])
+    .map((id) => GRAMMAR_BY_ID[id])
+    .filter(Boolean);
+  const resolvedGrammar =
+    grammarPoints.length > 0 ? grammarPoints : getGrammarByChapter(lesson.chapter);
+  const hasGrammarStep = resolvedGrammar.length > 0;
   const checks = Array.isArray(lesson.checks) ? lesson.checks : [];
 
-  // Steps: 0..groups.length-1 = intro groups, groups.length..groups.length+checks.length-1 = checks, last = complete
-  const totalSteps = groups.length + checks.length + 1;
+  // Steps:
+  //   0 .. groups.length - 1                     => Vocab Groups
+  //   groups.length (if hasGrammarStep)          => Grammar Spotlight (文法重點)
+  //   checksStart .. checksStart + checks.length => Quick Checks
+  //   last                                       => Lesson Complete celebration
+  const grammarStepIndex = hasGrammarStep ? groups.length : -1;
+  const checksStartIndex = groups.length + (hasGrammarStep ? 1 : 0);
+  const totalSteps = checksStartIndex + checks.length + 1;
+
   let stepIndex = 0;
   let checkAnswered = false;
   let checkSelectedVal = null;
@@ -121,7 +149,7 @@ export function openLessonModal(
             <span style="font-size:24px;">🎓</span>
             <div>
               <h2 class="ct-modal-title">Chapter ${lesson.chapter}: <span class="ct-cjk">${escapeHtml(lesson.cantoTitle || lesson.title)}</span></h2>
-              <div class="ct-modal-subtitle">Part ${groupIdx + 1} of ${groups.length} — ${escapeHtml(group.title)}</div>
+              <div class="ct-modal-subtitle">Vocab Part ${groupIdx + 1} of ${groups.length} — ${escapeHtml(group.title)}</div>
             </div>
           </div>
           <button type="button" class="ct-modal-close" id="ct-les-close" aria-label="Close lesson">✕</button>
@@ -167,7 +195,94 @@ export function openLessonModal(
           <button type="button" class="ct-btn ct-btn-ghost" id="ct-les-prev" ${groupIdx === 0 ? 'disabled' : ''}>← Previous</button>
           <span style="font-size:12.5px;font-weight:700;color:#475569;">Tap 🔊 Listen on each card to train your ear!</span>
           <button type="button" class="ct-btn ct-btn-primary" id="ct-les-next">
-            ${groupIdx + 1 < groups.length ? 'Next Group →' : checks.length > 0 ? 'Quick Check! →' : 'Complete Lesson →'}
+            ${
+              groupIdx + 1 < groups.length
+                ? 'Next Group →'
+                : hasGrammarStep
+                  ? '📐 Grammar Spotlight →'
+                  : checks.length > 0
+                    ? 'Quick Check! →'
+                    : 'Complete Lesson →'
+            }
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGrammarStep() {
+    const cardsHtml = resolvedGrammar
+      .map((gp, gpIdx) => {
+        const examplesHtml = (gp.examples || [])
+          .map(
+            (ex, exIdx) => `
+              <div class="ct-dex-example">
+                <div>
+                  <div class="ct-cjk" style="font-size:16px;font-weight:900;color:#1e293b;">${escapeHtml(ex.canto)}</div>
+                  <div style="font-size:12px;color:#059669;font-weight:800;">${escapeHtml(ex.jyutping)}</div>
+                  <div style="font-size:12.5px;color:#334155;font-weight:700;">${escapeHtml(ex.english)}</div>
+                  ${ex.literal ? `<div style="font-size:11.5px;color:#64748b;font-weight:700;">Literal: ${escapeHtml(ex.literal)}</div>` : ''}
+                </div>
+                <button type="button" class="ct-btn ct-btn-sm ct-btn-gold" data-grammar-ex="${gpIdx}:${exIdx}" title="Hear example in teacher's voice">🔊</button>
+              </div>
+            `
+          )
+          .join('');
+
+        return `
+          <div class="ct-grammar-card">
+            <div>
+              <span class="tone-pill tone-bg-3">📐 Pattern ${gpIdx + 1} · Ch.${gp.chapter}</span>
+              <h3 style="margin:6px 0 2px;font-size:18px;color:#14532d;">
+                <span class="ct-cjk">${escapeHtml(gp.cantoTitle)}</span>
+              </h3>
+              <div style="font-size:12px;font-weight:800;color:#059669;">${escapeHtml(gp.jyutpingTitle)}</div>
+              <div style="font-size:14.5px;font-weight:900;color:#1e293b;margin-top:2px;">${escapeHtml(gp.title)}</div>
+            </div>
+
+            <div class="ct-formula-strip" aria-label="Grammar formula: ${escapeHtml(gp.formula)}">
+              ${renderFormulaBlocksHTML(gp.formulaBlocks)}
+            </div>
+
+            <div style="font-size:13.5px;line-height:1.5;color:#334155;font-weight:700;">
+              ${escapeHtml(gp.summary)}
+            </div>
+
+            ${gp.watchOut ? `<div class="ct-watchout-box">⚠️ <strong>Watch Out!</strong> ${escapeHtml(gp.watchOut)}</div>` : ''}
+            ${gp.heritageTip ? `<div class="ct-heritage-box">🏮 <strong>626 Heritage Tip:</strong> ${escapeHtml(gp.heritageTip)}</div>` : ''}
+
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div class="ct-field-label">Spoken Guangzhou Examples</div>
+              ${examplesHtml}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="ct-modal ct-modal-lg">
+        <div class="ct-modal-header">
+          <div class="ct-modal-title-group">
+            <span style="font-size:24px;">📐</span>
+            <div>
+              <h2 class="ct-modal-title"><span class="ct-cjk">文法重點</span> Grammar Spotlight · Chapter ${lesson.chapter}</h2>
+              <div class="ct-modal-subtitle">How Guangzhou speakers actually build sentences with your new words!</div>
+            </div>
+          </div>
+          <button type="button" class="ct-modal-close" id="ct-les-close" aria-label="Close lesson">✕</button>
+        </div>
+
+        <div class="ct-modal-body">
+          ${renderStepBar()}
+          <div class="ct-grammar-cards">${cardsHtml}</div>
+        </div>
+
+        <div class="ct-modal-footer">
+          <button type="button" class="ct-btn ct-btn-ghost" id="ct-les-prev">← Back to Vocab</button>
+          <span style="font-size:12.5px;font-weight:700;color:#475569;">These grammar notes unlock permanently in 粵字冊 CantoDex → 文法 Grammar!</span>
+          <button type="button" class="ct-btn ct-btn-primary" id="ct-les-next">
+            ${checks.length > 0 ? 'Quick Checks! →' : 'Complete Lesson →'}
           </button>
         </div>
       </div>
@@ -178,6 +293,7 @@ export function openLessonModal(
     const check = checks[checkIdx];
     const targetVocab = check.targetWordId ? VOCAB_BY_ID[check.targetWordId] : null;
     const isListening = check.type === 'listening';
+    const isGrammarCheck = Boolean(check.grammarId);
 
     const selectedOpt = (check.options || []).find((o) => o.value === checkSelectedVal);
     const isRight = Boolean(selectedOpt?.correct);
@@ -186,7 +302,7 @@ export function openLessonModal(
       <div class="ct-modal ct-modal-md">
         <div class="ct-modal-header">
           <div class="ct-modal-title-group">
-            <span style="font-size:24px;">⚡</span>
+            <span style="font-size:24px;">${isGrammarCheck ? '📐' : '⚡'}</span>
             <div>
               <h2 class="ct-modal-title">Quick Check ${checkIdx + 1} of ${checks.length}</h2>
               <div class="ct-modal-subtitle">${escapeHtml(lesson.title)}</div>
@@ -198,7 +314,7 @@ export function openLessonModal(
         <div class="ct-modal-body">
           ${renderStepBar()}
           <div class="ct-quiz-card">
-            <span class="ct-quiz-type-badge">${isListening ? '🔊 Listening Check' : '💬 Cantonese Check'}</span>
+            <span class="ct-quiz-type-badge">${isGrammarCheck ? '📐 文法 Grammar Check' : isListening ? '🔊 Listening Check' : '💬 Cantonese Check'}</span>
             <div class="ct-quiz-prompt">${escapeHtml(check.prompt)}</div>
 
             ${
@@ -277,7 +393,7 @@ export function openLessonModal(
           ${renderStepBar()}
           <div class="ct-lesson-complete">
             <div style="font-size:52px;line-height:1;">🏮</div>
-            <h3 style="margin:0;font-size:24px;color:#14532d;">${unlockedWords.length} Cantonese Words Unlocked!</h3>
+            <h3 style="margin:0;font-size:24px;color:#14532d;">${unlockedWords.length} Words &amp; ${resolvedGrammar.length} Grammar Patterns Unlocked!</h3>
             <p style="margin:0;font-size:14.5px;color:#475569;font-weight:700;max-width:520px;line-height:1.5;">
               ${escapeHtml(lesson.completionMessage || 'Watch how NPC dialogue and signs across Guangzhou transform into real Cantonese!')}
             </p>
@@ -315,7 +431,7 @@ export function openLessonModal(
         </div>
 
         <div class="ct-modal-footer">
-          <span style="font-size:12.5px;font-weight:700;color:#475569;">All unlocked words are now in your 粵字冊 CantoDex & Smart Test!</span>
+          <span style="font-size:12.5px;font-weight:700;color:#475569;">All words &amp; grammar patterns are now in 粵字冊 CantoDex &amp; Smart Test!</span>
           <button type="button" class="ct-btn ct-btn-primary ct-btn-lg" id="ct-les-complete-btn">
             ✨ Back to 廣州!
           </button>
@@ -364,6 +480,19 @@ export function openLessonModal(
         audioEngine?.playToneContour?.(Number(btn.getAttribute('data-lesson-tone')));
       });
     });
+
+    backdrop.querySelectorAll('[data-grammar-ex]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [gpIdx, exIdx] = btn.getAttribute('data-grammar-ex').split(':').map(Number);
+        const ex = resolvedGrammar[gpIdx]?.examples?.[exIdx];
+        if (ex) {
+          audioEngine?.speakCantonese?.(ex.canto, {
+            character: teacherChar,
+            jyutping: ex.jyutping,
+          });
+        }
+      });
+    });
   }
 
   function render() {
@@ -389,7 +518,27 @@ export function openLessonModal(
       return;
     }
 
-    const checkIdx = stepIndex - groups.length;
+    if (hasGrammarStep && stepIndex === grammarStepIndex) {
+      backdrop.innerHTML = renderGrammarStep();
+      wireAudioButtons();
+
+      backdrop.querySelector('#ct-les-close')?.addEventListener('click', close);
+      backdrop.querySelector('#ct-les-prev')?.addEventListener('click', () => {
+        stepIndex = groups.length - 1;
+        audioEngine?.playSfx?.('blip');
+        render();
+      });
+      backdrop.querySelector('#ct-les-next')?.addEventListener('click', () => {
+        stepIndex += 1;
+        checkAnswered = false;
+        checkSelectedVal = null;
+        audioEngine?.playSfx?.('select');
+        render();
+      });
+      return;
+    }
+
+    const checkIdx = stepIndex - checksStartIndex;
     if (checkIdx < checks.length) {
       const check = checks[checkIdx];
       const targetVocab = check.targetWordId ? VOCAB_BY_ID[check.targetWordId] : null;
