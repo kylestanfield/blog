@@ -104,6 +104,12 @@ export function openSmartTestModal(
     render();
   }
 
+  function getQuestionStudyGender(idx) {
+    const mode = gameState?.settings?.studyVoice || 'mix';
+    if (mode === 'female' || mode === 'male') return mode;
+    return idx % 2 === 0 ? 'female' : 'male';
+  }
+
   function initQuestionState() {
     answered = false;
     selectedValue = null;
@@ -119,9 +125,11 @@ export function openSmartTestModal(
       matchRightOrder = shuffle((q.pairs || []).map((p) => p.id));
     }
     if (q && (q.type === 'listening' || q.type === 'tone')) {
+      const gender = getQuestionStudyGender(qIndex);
       window.setTimeout(() => {
         if (!closed && questions[qIndex]?.id === q.id) {
           audioEngine?.speakCantonese?.(q.audioText || q.trad, {
+            gender,
             jyutping: q.jyutping,
             tones: q.tones,
           });
@@ -145,8 +153,12 @@ export function openSmartTestModal(
 
   function renderQuestionBody(q) {
     if (q.type === 'listening') {
+      const g = getQuestionStudyGender(qIndex);
       return `
-        <span class="ct-quiz-type-badge">🔊 Listening Comprehension</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="ct-quiz-type-badge">🔊 Listening Comprehension</span>
+          <span class="ct-voice-pill ${g}">${g === 'male' ? '♂ Male Voice' : '♀ Female Voice'}</span>
+        </div>
         <div class="ct-quiz-prompt">${escapeHtml(q.prompt)}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;padding:12px;background:#fef3c7;border-radius:12px;border:2px solid #f59e0b;">
           <button type="button" class="ct-btn ct-btn-gold" id="ct-st-play">🔊 Play Audio</button>
@@ -174,6 +186,7 @@ export function openSmartTestModal(
     }
 
     if (q.type === 'tone') {
+      const g = getQuestionStudyGender(qIndex);
       const syls = q.syllables || [];
       const wordHtml = syls
         .map((s, idx) =>
@@ -185,7 +198,10 @@ export function openSmartTestModal(
       const maskedJp = (q.targetJp || '').replace(/[1-6]$/, '?');
 
       return `
-        <span class="ct-quiz-type-badge">🎵 6-Tone Recognition</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="ct-quiz-type-badge">🎵 6-Tone Recognition</span>
+          <span class="ct-voice-pill ${g}">${g === 'male' ? '♂ Male Voice' : '♀ Female Voice'}</span>
+        </div>
         <div class="ct-quiz-prompt">${escapeHtml(q.prompt)}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;background:#0f172a;color:#fffbeb;border-radius:12px;border:2.5px solid #f59e0b;">
           <div>
@@ -276,13 +292,19 @@ export function openSmartTestModal(
     }
 
     if (q.type === 'dialogue') {
+      const npcStyle = q.npcStyle || q.speakerStyle || null;
+      const profile = npcStyle ? audioEngine?.getCharacterVoiceProfile?.(npcStyle) : null;
+      const g = profile?.gender || (['auntie_mei', 'hawker_fan', 'barista_sisi', 'student_lok'].includes(npcStyle) ? 'female' : 'male');
       return `
         <span class="ct-quiz-type-badge">💬 Guangzhou Dialogue Challenge</span>
         <div class="ct-sk-counter" style="margin-bottom:4px;">
           <canvas id="ct-st-portrait" class="ct-dialogue-portrait" width="64" height="64"></canvas>
           <div class="ct-sk-bubble">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:13px;color:#14532d;">${escapeHtml(q.speakerName || 'Guangzhou Local')}</strong>
+              <strong style="font-size:13px;color:#14532d;display:inline-flex;align-items:center;gap:6px;">
+                ${escapeHtml(q.speakerName || 'Guangzhou Local')}
+                <span class="ct-voice-pill ${g}">${g === 'male' ? '♂' : '♀'}</span>
+              </strong>
               ${q.npcCanto ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-st-play">🔊 Hear Prompt</button>` : ''}
             </div>
             <div style="font-size:13px;color:#475569;font-weight:700;margin:3px 0;">${escapeHtml(q.situation || '')}</div>
@@ -467,14 +489,15 @@ export function openSmartTestModal(
     backdrop.querySelector('#ct-st-quit')?.addEventListener('click', close);
 
     // Draw dialogue NPC portrait if present
-    if (q.type === 'dialogue' && q.speakerStyle) {
+    const dlgStyle = q.npcStyle || q.speakerStyle;
+    if (q.type === 'dialogue' && dlgStyle) {
       const pCanvas = backdrop.querySelector('#ct-st-portrait');
       if (pCanvas) {
         const ctx = pCanvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
         try {
-          const portrait = getNpcPortrait(q.speakerStyle);
+          const portrait = getNpcPortrait(dlgStyle);
           if (portrait) ctx.drawImage(portrait, 0, 0, pCanvas.width, pCanvas.height);
         } catch {
           // Ignore portrait fallback
@@ -486,12 +509,15 @@ export function openSmartTestModal(
     backdrop.querySelector('#ct-st-play')?.addEventListener('click', () => {
       const spoken = q.type === 'dialogue' ? (q.npcCanto || q.audioText) : (q.audioText || q.trad);
       audioEngine?.speakCantonese?.(spoken, {
+        character: q.type === 'dialogue' ? (q.npcStyle || q.speakerStyle || undefined) : undefined,
+        gender: q.type === 'dialogue' ? undefined : getQuestionStudyGender(qIndex),
         jyutping: q.type === 'dialogue' ? q.npcJyutping : (q.jyutping || q.npcJyutping),
         tones: q.tones,
       });
     });
     backdrop.querySelector('#ct-st-slow')?.addEventListener('click', () => {
       audioEngine?.speakCantonese?.(q.audioText || q.trad, {
+        gender: getQuestionStudyGender(qIndex),
         jyutping: q.jyutping,
         tones: q.tones,
         slow: true,

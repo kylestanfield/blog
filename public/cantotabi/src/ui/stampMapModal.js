@@ -326,7 +326,7 @@ export function openSettingsModal(
   let closed = false;
   let confirmingReset = false;
   let savedBanner = false;
-  let testedVoice = false;
+  let testedSample = null; // null | 'male' | 'female'
 
   const backdrop = document.createElement('div');
   backdrop.className = 'ct-modal-backdrop';
@@ -356,7 +356,15 @@ export function openSettingsModal(
   function render() {
     const s = gameState?.settings || {};
     const jpMode = s.jyutpingMode === 'off' ? 'hidden' : s.jyutpingMode || 'always';
+    const studyVoice = s.studyVoice || 'mix';
     const voiceState = audioEngine?.getState?.() || {};
+    const voicesInfo = audioEngine?.getAvailableVoicesInfo?.() || null;
+    const detectedLabel =
+      voicesInfo && voicesInfo.total > 0
+        ? `Detected ${voicesInfo.total} Cantonese voice${voicesInfo.total > 1 ? 's' : ''} (${voicesInfo.femaleCount}♀ / ${voicesInfo.maleCount}♂)`
+        : voiceState.hasCantoneseVoice
+          ? `Voice: ${voiceState.voiceName || 'Cantonese'}`
+          : 'Using Web Audio 6-Tone Pitch Synthesizer fallback';
 
     backdrop.innerHTML = `
       <div class="ct-modal ct-modal-md">
@@ -397,19 +405,34 @@ export function openSettingsModal(
 
             <div class="ct-setting-row">
               <div>
+                <div style="font-weight:900;font-size:14.5px;">Study Voice (讀音聲線)</div>
+                <div style="font-size:12px;color:#475569;font-weight:700;">Preferred voice gender for CantoDex &amp; Smart Tests (NPCs always keep their own character voices!)</div>
+              </div>
+              <div class="ct-segmented" role="group" aria-label="Study Voice Gender">
+                <button type="button" data-study-voice="mix" class="${studyVoice === 'mix' ? 'active' : ''}">Mix ♀/♂</button>
+                <button type="button" data-study-voice="female" class="${studyVoice === 'female' ? 'active' : ''}">Female ♀</button>
+                <button type="button" data-study-voice="male" class="${studyVoice === 'male' ? 'active' : ''}">Male ♂</button>
+              </div>
+            </div>
+
+            <div class="ct-setting-row">
+              <div>
                 <div style="font-weight:900;font-size:14.5px;">Cantonese Voice Speed (${Number(s.voiceRate || 0.92).toFixed(2)}x)</div>
                 <div style="font-size:12px;color:#475569;font-weight:700;">
-                  ${voiceState.hasCantoneseVoice ? `Voice: ${escapeHtml(voiceState.voiceName || 'Cantonese')}` : 'Using Web Audio 6-Tone Pitch Synthesizer fallback'}
+                  ${escapeHtml(detectedLabel)}
                 </div>
                 ${
-                  testedVoice
-                    ? `<div style="font-size:12px;color:#14532d;font-weight:800;margin-top:4px;">🗣️ <span class="ct-cjk">你好，歡迎嚟到廣州！</span> (nei5 hou2, fun1 jing4 lai4 dou3 gwong2 zau1!) — "Hello, welcome to Guangzhou!"</div>`
-                    : ''
+                  testedSample === 'male'
+                    ? `<div style="font-size:12px;color:#1d4ed8;font-weight:800;margin-top:4px;">🗣️ 榮叔 (♂): <span class="ct-cjk">你好，歡迎嚟到廣州！</span> (nei5 hou2, fun1 jing4 lai4 dou3 gwong2 zau1!) — "Hello, welcome to Guangzhou!"</div>`
+                    : testedSample === 'female'
+                      ? `<div style="font-size:12px;color:#be123c;font-weight:800;margin-top:4px;">🗣️ 梅姨 (♀): <span class="ct-cjk">早晨，食咗早餐未呀？</span> (zou2 san4, sik6 zo2 zou2 caan1 mei6 aa3?) — "Good morning, have you eaten breakfast yet?"</div>`
+                      : ''
                 }
               </div>
-              <div style="display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <input type="range" class="ct-range" id="ct-set-rate" min="0.6" max="1.3" step="0.04" value="${s.voiceRate ?? 0.92}" />
-                <button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-set-test-voice">🔊 Test</button>
+                <button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-set-test-male">🔊 Male (榮叔)</button>
+                <button type="button" class="ct-btn ct-btn-sm ct-btn-primary" id="ct-set-test-female">🔊 Female (梅姨)</button>
               </div>
             </div>
 
@@ -474,6 +497,16 @@ export function openSettingsModal(
       render();
     });
 
+    backdrop.querySelectorAll('[data-study-voice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-study-voice');
+        gameState?.updateSettings?.({ studyVoice: mode });
+        audioEngine?.setStudyVoice?.(mode);
+        audioEngine?.playSfx?.('blip');
+        render();
+      });
+    });
+
     backdrop.querySelector('#ct-set-rate')?.addEventListener('input', (e) => {
       const rate = Number(e.target.value);
       gameState?.updateSettings?.({ voiceRate: rate });
@@ -481,12 +514,25 @@ export function openSettingsModal(
       render();
     });
 
-    backdrop.querySelector('#ct-set-test-voice')?.addEventListener('click', () => {
-      testedVoice = true;
+    backdrop.querySelector('#ct-set-test-male')?.addEventListener('click', () => {
+      testedSample = 'male';
       render();
       audioEngine?.speakCantonese?.('你好，歡迎嚟到廣州！', {
+        character: 'uncle_wing',
+        gender: 'male',
         jyutping: 'nei5 hou2, fun1 jing4 lai4 dou3 gwong2 zau1!',
         tones: [5, 2, 1, 4, 4, 3, 2, 1],
+      });
+    });
+
+    backdrop.querySelector('#ct-set-test-female')?.addEventListener('click', () => {
+      testedSample = 'female';
+      render();
+      audioEngine?.speakCantonese?.('早晨，食咗早餐未呀？', {
+        character: 'auntie_mei',
+        gender: 'female',
+        jyutping: 'zou2 san4, sik6 zo2 zou2 caan1 mei6 aa3?',
+        tones: [2, 4, 6, 2, 2, 1, 6, 3],
       });
     });
 

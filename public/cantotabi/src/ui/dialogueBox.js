@@ -48,6 +48,32 @@ function getSpeakPayloadFromLine(line) {
   return { text: line.text || '', jyutping: '', tones: [] };
 }
 
+const CHARACTER_GENDER_FALLBACK = {
+  uncle_wing: { gender: 'male', label: 'Warm Elder' },
+  chef_keung: { gender: 'male', label: 'Hearty Chef' },
+  master_wong: { gender: 'male', label: 'Grandmaster' },
+  musician_fai: { gender: 'male', label: 'Upbeat Musician' },
+  metro_clerk: { gender: 'male', label: 'Metro Staff' },
+  tram_driver: { gender: 'male', label: 'Driver' },
+  tea_waiter: { gender: 'male', label: 'Tea Waiter' },
+  tourist_sam: { gender: 'male', label: 'Traveller' },
+  auntie_mei: { gender: 'female', label: 'Bistro Auntie' },
+  hawker_fan: { gender: 'female', label: 'Market Vendor' },
+  barista_sisi: { gender: 'female', label: 'Bright Barista' },
+  student_lok: { gender: 'female', label: 'Local Student' },
+  player: { gender: 'female', label: 'Chloe' },
+  chloe: { gender: 'female', label: 'Chloe' },
+};
+
+function resolveVoiceMeta(audioEngine, characterId) {
+  if (!characterId) return null;
+  const fromEngine = audioEngine?.getCharacterVoiceProfile?.(characterId);
+  if (fromEngine && fromEngine.gender) {
+    return { gender: fromEngine.gender, label: fromEngine.label || fromEngine.name || '' };
+  }
+  return CHARACTER_GENDER_FALLBACK[characterId] || null;
+}
+
 export function createDialogueBox(
   container,
   { gameState, audioEngine, onWordInspect, onAction, onClose }
@@ -167,6 +193,23 @@ export function createDialogueBox(
     }
   }
 
+  function playLineBlip() {
+    if (!currentPayload) return;
+    const lines = currentPayload.lines || [];
+    const line = lines[lineIndex];
+    const charId =
+      (typeof line === 'object' && (line?.portraitStyle || line?.portrait)) ||
+      currentPayload.portraitStyle ||
+      currentPayload.portrait ||
+      currentPayload.npc?.style ||
+      null;
+    if (charId && typeof audioEngine?.playCharacterBlip === 'function') {
+      audioEngine.playCharacterBlip(charId);
+    } else {
+      audioEngine?.playSfx?.('blip');
+    }
+  }
+
   function advance() {
     if (!openState || !currentPayload) return;
     closePopover();
@@ -180,7 +223,7 @@ export function createDialogueBox(
       lineIndex += 1;
       showTranslation = false;
       showSpokenCaption = false;
-      audioEngine?.playSfx?.('blip');
+      playLineBlip();
       render();
     } else {
       audioEngine?.playSfx?.('confirm');
@@ -206,7 +249,17 @@ export function createDialogueBox(
     const cantoSpeaker =
       (typeof line === 'object' && line.cantoSpeaker) || currentPayload.cantoSpeaker || speaker;
     const portraitStyle =
-      (typeof line === 'object' && line.portrait !== undefined ? line.portrait : currentPayload.portrait) || null;
+      (typeof line === 'object' && (line.portraitStyle || (line.portrait !== undefined ? line.portrait : undefined))) ??
+      currentPayload.portraitStyle ??
+      currentPayload.portrait ??
+      currentPayload.npc?.style ??
+      null;
+    const characterId =
+      (typeof line === 'object' && line.character) ||
+      currentPayload.character ||
+      portraitStyle ||
+      null;
+    const voiceMeta = portraitStyle ? resolveVoiceMeta(audioEngine, characterId) : null;
 
     const jpMode = gameState?.settings?.jyutpingMode || 'always';
     const showEnHint = Boolean(gameState?.settings?.showEnglishHint);
@@ -246,11 +299,16 @@ export function createDialogueBox(
               <div class="ct-dialogue-speaker">
                 <span class="ct-cjk">${escapeHtml(cantoSpeaker)}</span>
                 ${cantoSpeaker !== speaker ? `<span class="ct-dialogue-speaker-en">${escapeHtml(speaker)}</span>` : ''}
+                ${
+                  voiceMeta
+                    ? `<span class="ct-voice-pill ${voiceMeta.gender === 'male' ? 'male' : 'female'}" title="Character voice: ${escapeHtml(voiceMeta.label || voiceMeta.gender)}">${voiceMeta.gender === 'male' ? '♂' : '♀'}</span>`
+                    : ''
+                }
               </div>
               <div class="ct-dialogue-tools">
                 ${
                   speakInfo.text
-                    ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-dlg-listen" title="Listen in Cantonese">🔊 Listen</button>`
+                    ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-dlg-listen" title="Listen in ${voiceMeta ? `${voiceMeta.gender} character voice (${voiceMeta.label || portraitStyle})` : 'Cantonese'}">🔊 Listen${voiceMeta ? ` ${voiceMeta.gender === 'male' ? '♂' : '♀'}` : ''}</button>`
                     : ''
                 }
                 ${
@@ -344,6 +402,7 @@ export function createDialogueBox(
         render();
       }
       audioEngine?.speakCantonese?.(spokenText, {
+        character: characterId || undefined,
         jyutping: speakInfo.jyutping,
         tones: speakInfo.tones,
       });
@@ -453,6 +512,7 @@ export function createDialogueBox(
     showSpokenCaption = false;
     openState = true;
     bindKeys();
+    playLineBlip();
     render();
   }
 

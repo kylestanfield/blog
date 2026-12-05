@@ -484,6 +484,8 @@ export class WorldEngine {
           cantoSpeaker: npc.cantoName || npc.name,
           jyutpingSpeaker: npc.jyutpingName || '',
           portrait: npc.style,
+          portraitStyle: npc.style,
+          character: npc.style,
           lines: branch.lines,
           onComplete: () => {
             this.executeActions(branch.onComplete);
@@ -504,6 +506,8 @@ export class WorldEngine {
         speaker: sign.title || 'Notice Board',
         cantoSpeaker: sign.cantoTitle || '告示牌',
         portrait: null,
+        portraitStyle: null,
+        character: 'narrator',
         lines: sign.lines,
         onComplete: () => {
           this.executeActions(sign.onComplete);

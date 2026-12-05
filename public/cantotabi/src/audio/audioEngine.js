@@ -1,5 +1,5 @@
-// Guangzhou Cantonese Audio, Speech Synthesis & 6-Tone Pitch Contour Engine for CantoTabi (粵旅)
-// Zero external dependencies; resilient across macOS Safari/Chrome (Sinji), Windows/Edge, mobile, and headless browsers.
+// Guangzhou Cantonese Audio, Multi-Voice Character Speech Synthesis & 6-Tone Pitch Contour Engine
+// Zero external dependencies; resilient across macOS Safari/Chrome, Windows/Edge, mobile, and headless browsers.
 // Note: OS TTS engines package standard Cantonese voices under BCP-47 tags `yue` / `zh-HK`.
 
 import { DEFAULT_SETTINGS } from '../contracts.js';
@@ -15,23 +15,313 @@ export const TONE_CONTOURS = {
   6: { num: 6, chao: '22', label: 'Low Level', start: 262, mid: 262, end: 262 },
 };
 
-// Preferred Cantonese TTS voices in priority order (macOS, Windows, ChromeOS, iOS, Android)
-const PREFERRED_VOICE_NAMES = [
+// Distinct character voice profiles for all 14 Guangzhou NPCs, Chloe/player, and narrator defaults.
+// Natural pitch shifts (0.74–1.16) preserve relative Cantonese 6-tone contours even on single-voice OSes,
+// while deterministic `voiceSlot` indices distribute distinct OS male/female voices when multiple exist.
+export const CHARACTER_VOICES = {
+  // --- Male Characters ---
+  uncle_wing: {
+    id: 'uncle_wing',
+    gender: 'male',
+    label: 'Warm Elder',
+    cantoLabel: '榮叔',
+    pitch: 0.80,
+    rate: 0.88,
+    voiceSlot: 0,
+    blipFreq: 310,
+    blipWave: 'triangle',
+  },
+  chef_keung: {
+    id: 'chef_keung',
+    gender: 'male',
+    label: 'Hearty Chef',
+    cantoLabel: '強哥',
+    pitch: 0.86,
+    rate: 0.98,
+    voiceSlot: 1,
+    blipFreq: 365,
+    blipWave: 'triangle',
+  },
+  master_wong: {
+    id: 'master_wong',
+    gender: 'male',
+    label: 'Deep Grandmaster',
+    cantoLabel: '黃師父',
+    pitch: 0.74,
+    rate: 0.83,
+    voiceSlot: 2,
+    blipFreq: 255,
+    blipWave: 'sine',
+  },
+  musician_fai: {
+    id: 'musician_fai',
+    gender: 'male',
+    label: 'Upbeat Musician',
+    cantoLabel: '輝仔',
+    pitch: 0.93,
+    rate: 1.03,
+    voiceSlot: 3,
+    blipFreq: 420,
+    blipWave: 'triangle',
+  },
+  metro_clerk: {
+    id: 'metro_clerk',
+    gender: 'male',
+    label: 'Crisp Staff',
+    cantoLabel: '站務員',
+    pitch: 0.88,
+    rate: 0.96,
+    voiceSlot: 4,
+    blipFreq: 385,
+    blipWave: 'sine',
+  },
+  tram_driver: {
+    id: 'tram_driver',
+    gender: 'male',
+    label: 'Steady Driver',
+    cantoLabel: '司機',
+    pitch: 0.82,
+    rate: 0.92,
+    voiceSlot: 5,
+    blipFreq: 330,
+    blipWave: 'triangle',
+  },
+  tea_waiter: {
+    id: 'tea_waiter',
+    gender: 'male',
+    label: 'Lively Waiter',
+    cantoLabel: '夥計',
+    pitch: 0.91,
+    rate: 1.00,
+    voiceSlot: 6,
+    blipFreq: 400,
+    blipWave: 'triangle',
+  },
+  tourist_sam: {
+    id: 'tourist_sam',
+    gender: 'male',
+    label: 'Friendly Traveller',
+    cantoLabel: '山姆',
+    pitch: 0.95,
+    rate: 0.95,
+    voiceSlot: 7,
+    blipFreq: 440,
+    blipWave: 'sine',
+  },
+  diner_uncle: {
+    id: 'diner_uncle',
+    gender: 'male',
+    label: 'Regular Uncle',
+    cantoLabel: '老街坊',
+    pitch: 0.78,
+    rate: 0.90,
+    voiceSlot: 8,
+    blipFreq: 292,
+    blipWave: 'triangle',
+  },
+
+  // --- Female Characters ---
+  auntie_mei: {
+    id: 'auntie_mei',
+    gender: 'female',
+    label: 'Lively Auntie',
+    cantoLabel: '梅姨',
+    pitch: 1.03,
+    rate: 0.98,
+    voiceSlot: 0,
+    blipFreq: 555,
+    blipWave: 'triangle',
+  },
+  hawker_fan: {
+    id: 'hawker_fan',
+    gender: 'female',
+    label: 'Energetic Vendor',
+    cantoLabel: '芬姐',
+    pitch: 1.08,
+    rate: 1.04,
+    voiceSlot: 1,
+    blipFreq: 615,
+    blipWave: 'triangle',
+  },
+  barista_sisi: {
+    id: 'barista_sisi',
+    gender: 'female',
+    label: 'Bright Barista',
+    cantoLabel: '思思',
+    pitch: 1.16,
+    rate: 1.00,
+    voiceSlot: 2,
+    blipFreq: 695,
+    blipWave: 'sine',
+  },
+  student_lok: {
+    id: 'student_lok',
+    gender: 'female',
+    label: 'Local Student',
+    cantoLabel: '阿樂',
+    pitch: 1.11,
+    rate: 0.99,
+    voiceSlot: 3,
+    blipFreq: 645,
+    blipWave: 'sine',
+  },
+  granny_ling: {
+    id: 'granny_ling',
+    gender: 'female',
+    label: 'Gentle Granny',
+    cantoLabel: '玲婆婆',
+    pitch: 0.97,
+    rate: 0.87,
+    voiceSlot: 4,
+    blipFreq: 495,
+    blipWave: 'sine',
+  },
+  player: {
+    id: 'player',
+    gender: 'female',
+    label: 'Chloe',
+    cantoLabel: 'Chloe',
+    pitch: 1.06,
+    rate: 0.95,
+    voiceSlot: 5,
+    blipFreq: 595,
+    blipWave: 'sine',
+  },
+  chloe: {
+    id: 'chloe',
+    gender: 'female',
+    label: 'Chloe',
+    cantoLabel: 'Chloe',
+    pitch: 1.06,
+    rate: 0.95,
+    voiceSlot: 5,
+    blipFreq: 595,
+    blipWave: 'sine',
+  },
+
+  // --- Study / Narrator Defaults ---
+  default_male: {
+    id: 'default_male',
+    gender: 'male',
+    label: 'Male Voice',
+    cantoLabel: '男聲',
+    pitch: 0.84,
+    rate: 0.94,
+    voiceSlot: 0,
+    blipFreq: 350,
+    blipWave: 'triangle',
+  },
+  default_female: {
+    id: 'default_female',
+    gender: 'female',
+    label: 'Female Voice',
+    cantoLabel: '女聲',
+    pitch: 1.04,
+    rate: 0.98,
+    voiceSlot: 0,
+    blipFreq: 580,
+    blipWave: 'sine',
+  },
+  narrator: {
+    id: 'narrator',
+    gender: 'female',
+    label: 'Narrator',
+    cantoLabel: '旁白',
+    pitch: 1.00,
+    rate: 0.96,
+    voiceSlot: 0,
+    blipFreq: 520,
+    blipWave: 'sine',
+  },
+};
+
+// Known OS Cantonese voice names classified by gender (macOS, iOS, Windows/Edge, ChromeOS, Android)
+const MALE_VOICE_KEYWORDS = [
+  'wanlung',
+  'danny',
+  'eddy',
+  'reed',
+  'grandpa',
+  'rocko',
+  'ahleung',
+  'kaiming',
+  '雲龍',
+  '云龙',
+  'male',
+  'man',
+  'boy',
+];
+
+const FEMALE_VOICE_KEYWORDS = [
   'sinji',
   'hiumaan',
   'hiugaai',
-  'wanlung',
   'tracy',
+  'siuling',
+  'shelley',
+  'sandy',
+  'flo',
+  'grandma',
+  'shanshan',
+  '善怡',
+  '曉曼',
+  '曉佳',
+  '晓曼',
+  '晓佳',
+  'female',
+  'woman',
+  'girl',
+];
+
+const PREFERRED_VOICE_NAMES = [
+  'sinji',
+  'wanlung',
+  'hiumaan',
+  'hiugaai',
   'danny',
+  'tracy',
+  'eddy',
+  'reed',
+  'shelley',
+  'sandy',
+  'grandpa',
+  'grandma',
+  'rocko',
+  'flo',
   'siuling',
   'cantonese',
 ];
+
+export function getCharacterVoiceProfile(characterId) {
+  if (!characterId || typeof characterId !== 'string') {
+    return CHARACTER_VOICES.narrator;
+  }
+  const key = characterId.trim().toLowerCase();
+  if (CHARACTER_VOICES[key]) return CHARACTER_VOICES[key];
+  if (key === 'male') return CHARACTER_VOICES.default_male;
+  if (key === 'female') return CHARACTER_VOICES.default_female;
+  return CHARACTER_VOICES.narrator;
+}
 
 export function extractTonesFromJyutping(jyutping) {
   if (!jyutping || typeof jyutping !== 'string') return [];
   const matches = jyutping.match(/[1-6]/g);
   if (!matches) return [];
   return matches.map((d) => parseInt(d, 10));
+}
+
+function classifyVoiceGender(voice) {
+  const name = String(voice?.name || '').toLowerCase();
+  const uri = String(voice?.voiceURI || '').toLowerCase();
+  const hay = `${name} ${uri}`;
+
+  for (const kw of FEMALE_VOICE_KEYWORDS) {
+    if (hay.includes(kw)) return 'female';
+  }
+  for (const kw of MALE_VOICE_KEYWORDS) {
+    if (hay.includes(kw)) return 'male';
+  }
+  return 'neutral';
 }
 
 function scoreCantoneseVoice(voice) {
@@ -59,6 +349,8 @@ function scoreCantoneseVoice(voice) {
     name.includes('hiumaan') ||
     name.includes('hiugaai') ||
     name.includes('wanlung') ||
+    name.includes('tracy') ||
+    name.includes('danny') ||
     uri.includes('zh-hk') ||
     uri.includes('zh_hk') ||
     uri.includes('yue');
@@ -70,14 +362,14 @@ function scoreCantoneseVoice(voice) {
 
   for (let i = 0; i < PREFERRED_VOICE_NAMES.length; i++) {
     if (name.includes(PREFERRED_VOICE_NAMES[i])) {
-      score += 50 - i * 3;
+      score += 50 - i * 2;
       break;
     }
   }
 
   // Prefer higher quality / enhanced / natural voices when multiple Cantonese voices exist
-  if (name.includes('enhanced') || name.includes('premium') || name.includes('natural')) {
-    score += 15;
+  if (name.includes('enhanced') || name.includes('premium') || name.includes('natural') || name.includes('online')) {
+    score += 18;
   }
   if (voice.localService) {
     score += 8;
@@ -91,10 +383,20 @@ export class AudioEngine {
     this.initialized = false;
     this.voiceRate =
       typeof DEFAULT_SETTINGS.voiceRate === 'number' ? DEFAULT_SETTINGS.voiceRate : 0.92;
+    this.studyVoice =
+      typeof DEFAULT_SETTINGS.studyVoice === 'string' ? DEFAULT_SETTINGS.studyVoice : 'mix';
+
     this.cantoneseVoice = null;
+    this.cantoneseVoices = [];
+    this.maleVoices = [];
+    this.femaleVoices = [];
+    this.neutralVoices = [];
     this.voicesLoaded = false;
+
     this._voicesBound = false;
     this._activeUtterance = null;
+    this._mixCounter = 0;
+    this.lastUtteranceMeta = null;
   }
 
   init() {
@@ -135,6 +437,10 @@ export class AudioEngine {
   _refreshVoices() {
     if (typeof window === 'undefined' || !window.speechSynthesis) {
       this.cantoneseVoice = null;
+      this.cantoneseVoices = [];
+      this.maleVoices = [];
+      this.femaleVoices = [];
+      this.neutralVoices = [];
       return null;
     }
 
@@ -145,28 +451,72 @@ export class AudioEngine {
       }
       this.voicesLoaded = true;
 
-      let bestVoice = null;
-      let bestScore = -1;
+      const scored = [];
       for (const v of voices) {
         const s = scoreCantoneseVoice(v);
-        if (s > bestScore) {
-          bestScore = s;
-          bestVoice = v;
+        if (s > 0) {
+          scored.push({ voice: v, score: s, gender: classifyVoiceGender(v) });
         }
       }
-      this.cantoneseVoice = bestVoice;
-      return bestVoice;
+      scored.sort((a, b) => b.score - a.score);
+
+      this.cantoneseVoices = scored.map((item) => item.voice);
+      this.maleVoices = scored.filter((item) => item.gender === 'male').map((item) => item.voice);
+      this.femaleVoices = scored.filter((item) => item.gender === 'female').map((item) => item.voice);
+      this.neutralVoices = scored.filter((item) => item.gender === 'neutral').map((item) => item.voice);
+      this.cantoneseVoice = this.cantoneseVoices[0] || null;
+
+      return this.cantoneseVoice;
     } catch {
       this.cantoneseVoice = null;
+      this.cantoneseVoices = [];
+      this.maleVoices = [];
+      this.femaleVoices = [];
+      this.neutralVoices = [];
       return null;
     }
   }
 
   hasCantoneseVoice() {
-    if (!this.cantoneseVoice) {
-      this._refreshVoices();
+    this._refreshVoices();
+    return this.cantoneseVoices.length > 0;
+  }
+
+  getAvailableVoicesInfo() {
+    this._refreshVoices();
+    return {
+      total: this.cantoneseVoices.length,
+      maleCount: this.maleVoices.length,
+      femaleCount: this.femaleVoices.length,
+      neutralCount: this.neutralVoices.length,
+      maleNames: this.maleVoices.map((v) => v.name),
+      femaleNames: this.femaleVoices.map((v) => v.name),
+      allNames: this.cantoneseVoices.map((v) => v.name),
+    };
+  }
+
+  setStudyVoice(mode) {
+    const normalized = String(mode || 'mix').trim().toLowerCase();
+    if (normalized === 'male' || normalized === 'female' || normalized === 'mix') {
+      this.studyVoice = normalized;
+    } else {
+      this.studyVoice = 'mix';
     }
-    return Boolean(this.cantoneseVoice);
+    return this.studyVoice;
+  }
+
+  getCharacterVoiceProfile(characterId) {
+    return getCharacterVoiceProfile(characterId);
+  }
+
+  playCharacterBlip(characterId) {
+    if (!this.initialized) this.init();
+    const profile = getCharacterVoiceProfile(characterId);
+    chiptune.playCharacterBlip({
+      freq: profile.blipFreq,
+      wave: profile.blipWave,
+      gender: profile.gender,
+    });
   }
 
   stopSpeaking() {
@@ -180,34 +530,117 @@ export class AudioEngine {
     }
   }
 
+  _resolveVoiceConfig(opts = {}) {
+    const { character, gender, rate, pitch, slow } = opts;
+
+    let profile = null;
+    let slot = 0;
+
+    if (character && typeof character === 'string') {
+      const key = character.trim().toLowerCase();
+      if (CHARACTER_VOICES[key]) {
+        profile = CHARACTER_VOICES[key];
+        slot = profile.voiceSlot || 0;
+      }
+    }
+
+    if (!profile) {
+      let targetGender = null;
+      if (gender === 'male' || gender === 'female') {
+        targetGender = gender;
+      } else if (this.studyVoice === 'male' || this.studyVoice === 'female') {
+        targetGender = this.studyVoice;
+      } else {
+        // 'mix': alternate cleanly between female & male voices across study sessions
+        targetGender = this._mixCounter % 2 === 0 ? 'female' : 'male';
+        this._mixCounter += 1;
+      }
+      profile =
+        targetGender === 'male' ? CHARACTER_VOICES.default_male : CHARACTER_VOICES.default_female;
+      slot = Math.floor(this._mixCounter / 2);
+    }
+
+    const resolvedGender = gender === 'male' || gender === 'female' ? gender : profile.gender;
+    const resolvedPitchBase =
+      typeof pitch === 'number' && !Number.isNaN(pitch)
+        ? pitch
+        : gender && gender !== profile.gender
+          ? (gender === 'male' ? CHARACTER_VOICES.default_male.pitch : CHARACTER_VOICES.default_female.pitch)
+          : profile.pitch;
+    const effectivePitch = Number(Math.max(0.65, Math.min(1.35, resolvedPitchBase)).toFixed(3));
+
+    const baseRate =
+      typeof rate === 'number' && !Number.isNaN(rate)
+        ? rate
+        : this.voiceRate * (profile.rate || 1.0);
+    const slowAdjusted = slow ? Math.max(0.52, baseRate * 0.74) : baseRate;
+    const effectiveRate = Number(Math.max(0.5, Math.min(1.55, slowAdjusted)).toFixed(3));
+
+    // Pick matching-gender OS voice when available; otherwise fall back cleanly to any Cantonese voice
+    let selectedVoice = null;
+    const genderPool = resolvedGender === 'male' ? this.maleVoices : this.femaleVoices;
+    if (genderPool.length > 0) {
+      selectedVoice = genderPool[slot % genderPool.length];
+    } else if (this.cantoneseVoices.length > 0) {
+      selectedVoice = this.cantoneseVoices[slot % this.cantoneseVoices.length];
+    }
+
+    return {
+      character: profile.id,
+      gender: resolvedGender,
+      pitch: effectivePitch,
+      rate: effectiveRate,
+      voice: selectedVoice,
+      profile,
+    };
+  }
+
   /**
-   * Speak Cantonese text using Web Speech API (prioritizing zh-HK / yue voices like Sinji).
+   * Speak Cantonese text using Web Speech API with character-specific & male/female voices.
    * Cleanly falls back to musical 6-tone pitch contour preview when no Cantonese voice exists.
    */
   speakCantonese(text, opts = {}) {
     if (!this.initialized) this.init();
 
     const {
-      rate,
       tones,
       jyutping,
-      slow = false,
       fallbackToTones = true,
     } = opts || {};
 
-    if (chiptune.muted) {
-      return { ok: true, method: 'muted', voice: this.cantoneseVoice?.name || null };
-    }
+    this._refreshVoices();
 
     const cleanText = typeof text === 'string' ? text.trim() : '';
-    const resolvedTones = Array.isArray(tones) && tones.length > 0
-      ? tones
-      : extractTonesFromJyutping(jyutping);
+    const cfg = this._resolveVoiceConfig(opts);
 
-    const voice = this._refreshVoices();
+    if (chiptune.muted) {
+      const meta = {
+        text: cleanText,
+        character: cfg.character,
+        gender: cfg.gender,
+        voiceName: cfg.voice?.name || null,
+        pitch: cfg.pitch,
+        rate: cfg.rate,
+        method: 'muted',
+      };
+      this.lastUtteranceMeta = meta;
+      return {
+        ok: true,
+        method: 'muted',
+        voice: meta.voiceName,
+        character: cfg.character,
+        gender: cfg.gender,
+        pitch: cfg.pitch,
+        rate: cfg.rate,
+      };
+    }
+
+    const resolvedTones =
+      Array.isArray(tones) && tones.length > 0 ? tones : extractTonesFromJyutping(jyutping);
+
     const canSpeak =
       Boolean(cleanText) &&
-      Boolean(voice) &&
+      Boolean(cfg.voice) &&
       typeof window !== 'undefined' &&
       Boolean(window.speechSynthesis) &&
       typeof window.SpeechSynthesisUtterance === 'function';
@@ -218,13 +651,10 @@ export class AudioEngine {
         synth.cancel();
 
         const utterance = new window.SpeechSynthesisUtterance(cleanText);
-        utterance.voice = voice;
-        utterance.lang = voice.lang || 'zh-HK';
-
-        const baseRate = typeof rate === 'number' && !Number.isNaN(rate) ? rate : this.voiceRate;
-        const effectiveRate = slow ? Math.max(0.55, baseRate * 0.72) : baseRate;
-        utterance.rate = Math.max(0.5, Math.min(1.6, effectiveRate));
-        utterance.pitch = 1.0;
+        utterance.voice = cfg.voice;
+        utterance.lang = cfg.voice.lang || 'zh-HK';
+        utterance.rate = cfg.rate;
+        utterance.pitch = cfg.pitch;
         utterance.volume = Math.max(0.25, Math.min(1, chiptune.sfxVol));
 
         utterance.onerror = () => {
@@ -232,7 +662,7 @@ export class AudioEngine {
             this._activeUtterance = null;
           }
           if (fallbackToTones && !chiptune.muted) {
-            this._playFallbackContour(resolvedTones);
+            this._playFallbackContour(resolvedTones, cfg.gender);
           }
         };
         utterance.onend = () => {
@@ -244,7 +674,26 @@ export class AudioEngine {
         this._activeUtterance = utterance;
         synth.speak(utterance);
 
-        return { ok: true, method: 'speech', voice: voice.name || 'zh-HK' };
+        const voiceName = cfg.voice.name || 'zh-HK';
+        this.lastUtteranceMeta = {
+          text: cleanText,
+          character: cfg.character,
+          gender: cfg.gender,
+          voiceName,
+          pitch: cfg.pitch,
+          rate: cfg.rate,
+          method: 'speech',
+        };
+
+        return {
+          ok: true,
+          method: 'speech',
+          voice: voiceName,
+          character: cfg.character,
+          gender: cfg.gender,
+          pitch: cfg.pitch,
+          rate: cfg.rate,
+        };
       } catch {
         // Fall through cleanly to pitch contour preview
       }
@@ -252,20 +701,55 @@ export class AudioEngine {
 
     // Headless or non-Cantonese-voice fallback: play musical 6-tone pitch contour preview
     if (fallbackToTones) {
-      this._playFallbackContour(resolvedTones);
-      return { ok: true, method: 'contour', voice: null };
+      this._playFallbackContour(resolvedTones, cfg.gender);
+      this.lastUtteranceMeta = {
+        text: cleanText,
+        character: cfg.character,
+        gender: cfg.gender,
+        voiceName: null,
+        pitch: cfg.pitch,
+        rate: cfg.rate,
+        method: 'contour',
+      };
+      return {
+        ok: true,
+        method: 'contour',
+        voice: null,
+        character: cfg.character,
+        gender: cfg.gender,
+        pitch: cfg.pitch,
+        rate: cfg.rate,
+      };
     }
 
-    return { ok: false, method: 'none', voice: null };
+    this.lastUtteranceMeta = {
+      text: cleanText,
+      character: cfg.character,
+      gender: cfg.gender,
+      voiceName: null,
+      pitch: cfg.pitch,
+      rate: cfg.rate,
+      method: 'none',
+    };
+    return {
+      ok: false,
+      method: 'none',
+      voice: null,
+      character: cfg.character,
+      gender: cfg.gender,
+      pitch: cfg.pitch,
+      rate: cfg.rate,
+    };
   }
 
-  _playFallbackContour(tones) {
+  _playFallbackContour(tones, gender = 'female') {
+    const pitchScale = gender === 'male' ? 0.84 : 1.0;
     if (Array.isArray(tones) && tones.length > 0) {
-      this.playWordTones(tones.slice(0, 8));
+      this.playWordTones(tones.slice(0, 8), { pitchScale });
     } else {
       // Gentle two-note warm preview when no tones array was passed
-      this.playToneContour(3, { duration: 0.2, startOffset: 0 });
-      this.playToneContour(1, { duration: 0.22, startOffset: 0.22 });
+      this.playToneContour(3, { duration: 0.2, startOffset: 0, pitchScale });
+      this.playToneContour(1, { duration: 0.22, startOffset: 0.22, pitchScale });
     }
   }
 
@@ -299,6 +783,11 @@ export class AudioEngine {
   _scheduleToneContour(ctx, num, contour, opts = {}) {
     const duration = typeof opts.duration === 'number' ? Math.max(0.16, opts.duration) : 0.42;
     const startOffset = typeof opts.startOffset === 'number' ? Math.max(0, opts.startOffset) : 0;
+    const scale =
+      typeof opts.pitchScale === 'number' && opts.pitchScale > 0.5 && opts.pitchScale < 1.5
+        ? opts.pitchScale
+        : 1.0;
+
     const t0 = ctx.currentTime + 0.015 + startOffset;
     const tMid = t0 + duration * 0.42;
     const tGlideEnd = t0 + duration * 0.88;
@@ -318,19 +807,18 @@ export class AudioEngine {
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(1450, t0);
 
+    const fStart = contour.start * scale;
+    const fMid = contour.mid * scale;
+    const fEnd = contour.end * scale;
+
     const schedulePitch = (param) => {
-      param.setValueAtTime(contour.start, t0);
-      if (num === 2 || num === 5) {
-        // Rising Cantonese tones dip/hold briefly before sweeping up cleanly
-        param.exponentialRampToValueAtTime(contour.mid, tMid);
-        param.exponentialRampToValueAtTime(contour.end, tGlideEnd);
-      } else if (num === 4) {
-        // Tone 4 (21) falls smoothly from low to lowest
-        param.exponentialRampToValueAtTime(contour.mid, tMid);
-        param.exponentialRampToValueAtTime(contour.end, tGlideEnd);
+      param.setValueAtTime(fStart, t0);
+      if (num === 2 || num === 5 || num === 4) {
+        param.exponentialRampToValueAtTime(fMid, tMid);
+        param.exponentialRampToValueAtTime(fEnd, tGlideEnd);
       } else {
         // Level tones (1: 55, 3: 33, 6: 22) hold rock-steady pitch
-        param.setValueAtTime(contour.start, tGlideEnd);
+        param.setValueAtTime(fStart, tGlideEnd);
       }
     };
 
@@ -374,12 +862,14 @@ export class AudioEngine {
 
     const duration = typeof opts.duration === 'number' ? opts.duration : 0.34;
     const gap = typeof opts.gap === 'number' ? opts.gap : 0.085;
+    const pitchScale = typeof opts.pitchScale === 'number' ? opts.pitchScale : 1.0;
     let played = false;
 
     toneList.forEach((toneNum, idx) => {
       const ok = this.playToneContour(toneNum, {
         duration,
         startOffset: idx * (duration + gap),
+        pitchScale,
       });
       if (ok) played = true;
     });
@@ -417,6 +907,9 @@ export class AudioEngine {
     if (typeof opts.voiceRate === 'number' && !Number.isNaN(opts.voiceRate)) {
       this.voiceRate = Math.max(0.5, Math.min(1.5, opts.voiceRate));
     }
+    if (typeof opts.studyVoice === 'string') {
+      this.setStudyVoice(opts.studyVoice);
+    }
   }
 
   getState() {
@@ -427,9 +920,12 @@ export class AudioEngine {
       bgmVol: chiptune.bgmVol,
       sfxVol: chiptune.sfxVol,
       voiceRate: this.voiceRate,
+      studyVoice: this.studyVoice,
       currentBgm: chiptune.currentTrackKey || chiptune.desiredTrackKey,
       hasCantoneseVoice: this.hasCantoneseVoice(),
       voiceName: this.cantoneseVoice ? this.cantoneseVoice.name : null,
+      voicesInfo: this.getAvailableVoicesInfo(),
+      lastUtteranceMeta: this.lastUtteranceMeta,
     };
   }
 }

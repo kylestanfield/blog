@@ -133,10 +133,12 @@ export function openCantoDexModal(
           <div class="ct-dex-hero-trad">${escapeHtml(vocab.trad)}</div>
           <div style="font-size:18px;font-weight:900;margin-top:4px;">${coloredJp}</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="ct-dex-audio-grid">
           <button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-dex-speak">🔊 Listen</button>
           <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-dex-slow">🐢 Slow</button>
-          <button type="button" class="ct-btn ct-btn-sm ct-btn-jade" id="ct-dex-tones">🎵 Tones</button>
+          <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-dex-female" title="Listen in Female Cantonese voice" style="color:#be123c;border-color:#fb7185;">♀ Female</button>
+          <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-dex-male" title="Listen in Male Cantonese voice" style="color:#1d4ed8;border-color:#60a5fa;">♂ Male</button>
+          <button type="button" class="ct-btn ct-btn-sm ct-btn-jade" id="ct-dex-tones" style="grid-column:1/-1;">🎵 Tone Contours</button>
         </div>
       </div>
 
@@ -246,6 +248,24 @@ export function openCantoDexModal(
             jyutping: selectedVocab.jyutping,
             tones: selectedVocab.tones,
             slow: true,
+            wordId: selectedVocab.id,
+          });
+        });
+
+        detailEl.querySelector('#ct-dex-female')?.addEventListener('click', () => {
+          audioEngine?.speakCantonese?.(selectedVocab.trad, {
+            gender: 'female',
+            jyutping: selectedVocab.jyutping,
+            tones: selectedVocab.tones,
+            wordId: selectedVocab.id,
+          });
+        });
+
+        detailEl.querySelector('#ct-dex-male')?.addEventListener('click', () => {
+          audioEngine?.speakCantonese?.(selectedVocab.trad, {
+            gender: 'male',
+            jyutping: selectedVocab.jyutping,
+            tones: selectedVocab.tones,
             wordId: selectedVocab.id,
           });
         });

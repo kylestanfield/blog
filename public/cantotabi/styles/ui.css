@@ -91,6 +91,34 @@
   line-height: 1.2;
 }
 
+.ct-voice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+  border: 1.5px solid currentColor;
+}
+
+.ct-voice-pill.male {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ct-voice-pill.female {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.ct-dex-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px;
+}
+
 /* ---------- Tactile Buttons ---------- */
 .ct-btn {
   display: inline-flex;

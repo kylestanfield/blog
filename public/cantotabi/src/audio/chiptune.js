@@ -1444,6 +1444,54 @@ export class ChiptuneEngine {
   }
 
   /**
+   * Subtle, character-specific RPG dialogue voice blip (pitch & timbre tailored per NPC).
+   */
+  playCharacterBlip({ freq = 520, wave = 'triangle', gender = 'female' } = {}) {
+    if (this.muted || this.sfxVol <= 0.001) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const trigger = () => {
+      if (this.muted || this.sfxVol <= 0.001) return;
+      const t = ctx.currentTime + 0.004;
+      const base = Math.max(180, Math.min(920, Number(freq) || 520));
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const env = ctx.createGain();
+
+      osc.type = wave === 'sine' ? 'sine' : 'triangle';
+      // Slight natural speech inflection (warm settle for male, gentle lilt for female)
+      const endFreq = gender === 'male' ? base * 0.95 : base * 1.05;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t + 0.048);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(gender === 'male' ? 1400 : 2400, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(0.11, t + 0.006);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.062);
+
+      osc.connect(filter);
+      filter.connect(env);
+      env.connect(this.sfxGain);
+
+      osc.start(t);
+      osc.stop(t + 0.072);
+    };
+
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        this.isUnlocked = true;
+        trigger();
+      }).catch(() => {});
+      return;
+    }
+    if (ctx.state !== 'running') return;
+    trigger();
+  }
+
+  /**
    * Warm, crisp procedural RPG sound effects
    */
   playSfx(name) {

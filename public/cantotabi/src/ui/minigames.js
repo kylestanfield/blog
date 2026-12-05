@@ -32,12 +32,14 @@ const SK_FOODS = [
 ];
 
 const SK_CUSTOMERS = [
-  { name: 'Uncle Wing', style: 'uncle_wing' },
-  { name: 'Student Lok', style: 'student_lok' },
-  { name: 'Tourist Sam', style: 'tourist_sam' },
-  { name: 'Musician Fai', style: 'musician_fai' },
-  { name: 'Tea Waiter', style: 'tea_waiter' },
-  { name: 'Barista Sisi', style: 'barista_sisi' },
+  { name: 'Uncle Wing', style: 'uncle_wing', gender: 'male' },
+  { name: 'Auntie Mei', style: 'auntie_mei', gender: 'female' },
+  { name: 'Chef Keung', style: 'chef_keung', gender: 'male' },
+  { name: 'Hawker Fan', style: 'hawker_fan', gender: 'female' },
+  { name: 'Musician Fai', style: 'musician_fai', gender: 'male' },
+  { name: 'Barista Sisi', style: 'barista_sisi', gender: 'female' },
+  { name: 'Metro Clerk', style: 'metro_clerk', gender: 'male' },
+  { name: 'Student Lok', style: 'student_lok', gender: 'female' },
 ];
 
 function generateSaiKwanOrder(difficulty = 0) {
@@ -492,7 +494,11 @@ export function openMinigameModal(
     let showEnglish = false;
 
     function speakOrder() {
-      audioEngine?.speakCantonese?.(currentOrder.canto, { jyutping: currentOrder.jyutping });
+      audioEngine?.speakCantonese?.(currentOrder.canto, {
+        character: currentOrder.customer.style,
+        gender: currentOrder.customer.gender,
+        jyutping: currentOrder.jyutping,
+      });
     }
 
     function addDrinkToTray(drink) {
@@ -624,7 +630,10 @@ export function openMinigameModal(
               <canvas id="ct-sk-portrait" class="ct-dialogue-portrait" width="64" height="64"></canvas>
               <div class="ct-sk-bubble">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-                  <strong style="color:#14532d;font-size:13px;">${escapeHtml(currentOrder.customer.name)} orders:</strong>
+                  <strong style="color:#14532d;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+                    ${escapeHtml(currentOrder.customer.name)} orders:
+                    <span class="ct-voice-pill ${currentOrder.customer.gender === 'male' ? 'male' : 'female'}">${currentOrder.customer.gender === 'male' ? '♂ Male' : '♀ Female'}</span>
+                  </strong>
                   <div style="display:flex;gap:6px;">
                     <button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-sk-speak">🔊 Listen</button>
                     <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-sk-peek">${showEnglish ? 'Hide EN' : '譯 Peek EN'}</button>

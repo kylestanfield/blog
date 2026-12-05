@@ -35,6 +35,7 @@ function initApp() {
 
   audioEngine.init();
   audioEngine.setMuted(Boolean(gameState.settings.muted));
+  audioEngine.setStudyVoice?.(gameState.settings.studyVoice || 'mix');
   audioEngine.setVolumes({
     bgm: gameState.settings.bgmVol,
     sfx: gameState.settings.sfxVol,
@@ -323,8 +324,9 @@ function initApp() {
   });
 
   gameState.subscribe((_state, reason, payload) => {
-    if (reason === 'settings') {
+    if (reason === 'settings' || reason === 'load' || reason === 'reset') {
       audioEngine.setMuted(Boolean(gameState.settings.muted));
+      audioEngine.setStudyVoice?.(gameState.settings.studyVoice || 'mix');
       audioEngine.setVolumes({
         bgm: gameState.settings.bgmVol,
         sfx: gameState.settings.sfxVol,

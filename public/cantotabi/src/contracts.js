@@ -101,6 +101,7 @@ export const DEFAULT_AVATAR = {
 export const DEFAULT_SETTINGS = {
   jyutpingMode: 'always', // 'always' | 'hover' | 'hidden'
   showEnglishHint: false,
+  studyVoice: 'mix', // 'mix' | 'female' | 'male'
   muted: false,
   bgmVol: 0.35,
   sfxVol: 0.7,

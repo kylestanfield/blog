@@ -324,10 +324,15 @@ export function openLessonModal(
     `;
   }
 
+  const teacherChar = lesson.teacherId || undefined;
+
   function wireAudioButtons() {
     backdrop.querySelector('#ct-les-quote-play')?.addEventListener('click', () => {
       if (lesson.introQuote) {
-        audioEngine?.speakCantonese?.(lesson.introQuote.canto, { jyutping: lesson.introQuote.jyutping });
+        audioEngine?.speakCantonese?.(lesson.introQuote.canto, {
+          character: teacherChar,
+          jyutping: lesson.introQuote.jyutping,
+        });
       }
     });
 
@@ -335,7 +340,12 @@ export function openLessonModal(
       btn.addEventListener('click', () => {
         const w = VOCAB_BY_ID[btn.getAttribute('data-lesson-speak')];
         if (w) {
-          audioEngine?.speakCantonese?.(w.trad, { jyutping: w.jyutping, tones: w.tones, wordId: w.id });
+          audioEngine?.speakCantonese?.(w.trad, {
+            character: teacherChar,
+            jyutping: w.jyutping,
+            tones: w.tones,
+            wordId: w.id,
+          });
         }
       });
     });
@@ -390,6 +400,7 @@ export function openLessonModal(
       const playCheckAudio = (slow = false) => {
         const text = check.cantoPrompt || targetVocab?.trad || '';
         audioEngine?.speakCantonese?.(text, {
+          character: teacherChar,
           jyutping: targetVocab?.jyutping,
           tones: targetVocab?.tones,
           slow,
