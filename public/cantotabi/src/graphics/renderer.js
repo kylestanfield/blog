@@ -18,6 +18,12 @@ const MAP_BG_COLORS = {
   guangzhou_metro: '#1e293b',
   liwan_teahouse: '#331212',
   yuexiu_park: '#173828',
+  beijing_road: '#231f2e',
+  chen_clan: '#2a3038',
+  lychee_bay: '#123e3b',
+  herbal_alley: '#241e18',
+  baiyun_mountain: '#203832',
+  canton_tower: '#0c1428',
 };
 
 const NEON_TILE_GLOWS = {
@@ -53,14 +59,16 @@ export class WorldRenderer {
     this._particles = [];
     const worldW = map.width * TILE_SIZE;
     const worldH = map.height * TILE_SIZE;
-    const count = map.id === 'yuexiu_park' ? 28 : map.id === 'shangxiajiu' ? 24 : 18;
+    const count = (map.id === 'yuexiu_park' || map.id === 'lychee_bay' || map.id === 'canton_tower')
+      ? 26
+      : (map.id === 'shangxiajiu' || map.id === 'baiyun_mountain' ? 22 : 16);
 
     for (let i = 0; i < count; i++) {
       this._particles.push({
         x: Math.random() * worldW,
         y: Math.random() * worldH,
-        vx: (Math.random() - 0.5) * 10,
-        vy: map.id === 'yuexiu_park' ? (6 + Math.random() * 8) : (-4 - Math.random() * 6),
+        vx: map.id === 'baiyun_mountain' ? (8 + Math.random() * 8) : (Math.random() - 0.5) * 10,
+        vy: (map.id === 'yuexiu_park' || map.id === 'lychee_bay') ? (6 + Math.random() * 8) : (-4 - Math.random() * 6),
         size: Math.random() > 0.5 ? 2 : 3,
         phase: Math.random() * Math.PI * 2,
         hue: i % 3,
@@ -426,8 +434,11 @@ export class WorldRenderer {
     if (map.id === 'shangxiajiu') {
       ctx.fillStyle = 'rgba(20, 12, 46, 0.22)';
       ctx.fillRect(0, 0, map.width * TILE_SIZE, map.height * TILE_SIZE);
-    } else if (map.id === 'yuexiu_park') {
-      ctx.fillStyle = 'rgba(254, 243, 199, 0.06)';
+    } else if (map.id === 'canton_tower') {
+      ctx.fillStyle = 'rgba(10, 16, 40, 0.18)';
+      ctx.fillRect(0, 0, map.width * TILE_SIZE, map.height * TILE_SIZE);
+    } else if (map.id === 'yuexiu_park' || map.id === 'chen_clan') {
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.05)';
       ctx.fillRect(0, 0, map.width * TILE_SIZE, map.height * TILE_SIZE);
     }
 
@@ -440,22 +451,30 @@ export class WorldRenderer {
       const py = ((p.y + p.vy * t) % worldH + worldH) % worldH;
 
       if (map.id === 'shamian_pier') {
-        // Pearl River breeze sparkles
         const a = 0.25 + 0.35 * Math.abs(Math.sin(t * 2 + p.phase));
         ctx.fillStyle = `rgba(153, 246, 228, ${a})`;
         ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
-      } else if (map.id === 'shangxiajiu') {
-        // Glowing Qilou neon street motes
-        const cols = ['rgba(249,115,22,0.45)', 'rgba(34,211,238,0.45)', 'rgba(236,72,153,0.45)'];
+      } else if (map.id === 'shangxiajiu' || map.id === 'canton_tower') {
+        const cols = ['rgba(249,115,22,0.45)', 'rgba(34,211,238,0.48)', 'rgba(236,72,153,0.45)'];
         ctx.fillStyle = cols[p.hue];
         ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
       } else if (map.id === 'yuexiu_park') {
-        // Floating crimson-orange Guangzhou Kapok petals (木棉花)!
         ctx.fillStyle = p.hue === 0 ? 'rgba(239, 68, 68, 0.78)' : 'rgba(251, 146, 60, 0.76)';
         ctx.fillRect(Math.round(px), Math.round(py), 3, 2);
         ctx.fillRect(Math.round(px + 1), Math.round(py - 1), 2, 3);
-      } else if (map.id === 'sai_kwan_bistro' || map.id === 'liwan_teahouse') {
-        // Warm rising dim sum & Cheung Fun steam wisps
+      } else if (map.id === 'lychee_bay') {
+        // Drifting pink peach-blossom petals over Lychee Bay Canal
+        ctx.fillStyle = p.hue === 0 ? 'rgba(244, 114, 182, 0.72)' : 'rgba(251, 207, 232, 0.72)';
+        ctx.fillRect(Math.round(px), Math.round(py), 3, 2);
+      } else if (map.id === 'baiyun_mountain') {
+        // Soft drifting White Cloud mountain mist
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.22)';
+        ctx.fillRect(Math.round(px), Math.round(py), 12, 4);
+      } else if (map.id === 'beijing_road' || map.id === 'chen_clan') {
+        const a = 0.2 + 0.2 * Math.sin(t * 1.6 + p.phase);
+        ctx.fillStyle = `rgba(253, 224, 71, ${a})`;
+        ctx.fillRect(Math.round(px), Math.round(py), 2, 2);
+      } else if (map.id === 'sai_kwan_bistro' || map.id === 'liwan_teahouse' || map.id === 'herbal_alley') {
         const a = 0.14 + 0.14 * Math.sin(t * 1.8 + p.phase);
         ctx.fillStyle = `rgba(255, 251, 235, ${a})`;
         ctx.fillRect(Math.round(px), Math.round(py), 3, 2);

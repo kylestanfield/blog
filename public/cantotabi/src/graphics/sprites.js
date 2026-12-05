@@ -34,6 +34,14 @@ export const TILE_TYPES = {
   WALL_TEAHOUSE: 'wall_teahouse',
   ZHENHAI_WALL: 'zhenhai_wall',
   ROOF_ZHENHAI: 'roof_zhenhai',
+  GREY_BRICK: 'grey_brick',
+
+  // Expansion Ch.7-12 terrain & floors
+  ANCIENT_ROAD: 'ancient_road',
+  CANAL_WATER: 'canal_water',
+  STONE_BRIDGE: 'stone_bridge',
+  CLOUD_FLOOR: 'cloud_floor',
+  PLAZA_LED: 'plaza_led',
 
   // Warps & gates
   WARP_MAT: 'warp_mat',
@@ -81,10 +89,20 @@ export const TILE_TYPES = {
   PARK_SIGN: 'park_sign',
   GONG_STAND: 'gong_stand',
   BENCH: 'bench',
+
+  // Expansion Ch.7-12 Lingnan decor props
+  BOOKSHELF: 'bookshelf',
+  CARVED_SCREEN: 'carved_screen',
+  FLOWER_STALL: 'flower_stall',
+  HERBAL_GOURD: 'herbal_gourd',
+  HERB_CABINET: 'herb_cabinet',
+  BAMBOO_TREE: 'bamboo_tree',
 };
 
 const ANIMATED_TILES = new Set([
   TILE_TYPES.WATER,
+  TILE_TYPES.CANAL_WATER,
+  TILE_TYPES.PLAZA_LED,
   TILE_TYPES.PIER_EDGE,
   TILE_TYPES.NEON_ZHOU,
   TILE_TYPES.NEON_CHANG,
@@ -1040,6 +1058,201 @@ function buildTile(type, frame = 0) {
       break;
     }
 
+    // --- EXPANSION CHAPTERS 7-12 CALM LINGNAN & GUANGZHOU TILES ---
+
+    case TILE_TYPES.ANCIENT_ROAD: {
+      // Beijing Road Millennium Ancient Road (千年古道) glass-covered Song/Ming flagstones
+      px(ctx, 0, 0, 32, 32, '#5c4d3e');
+      // Ancient weathered sandstone blocks beneath museum glass
+      px(ctx, 2, 2, 13, 12, '#9e8b74');
+      px(ctx, 17, 2, 13, 12, '#8c7a65');
+      px(ctx, 2, 16, 17, 14, '#8f7d67');
+      px(ctx, 21, 16, 9, 14, '#a6937b');
+      // Subtle warm glass display frame & gentle diagonal sheen
+      px(ctx, 0, 0, 32, 2, '#94a3b8');
+      px(ctx, 0, 30, 32, 2, '#64748b');
+      px(ctx, 4, 4, 8, 1, 'rgba(254, 243, 199, 0.45)');
+      px(ctx, 18, 20, 8, 1, 'rgba(254, 243, 199, 0.35)');
+      break;
+    }
+
+    case TILE_TYPES.GREY_BRICK: {
+      // Classic Lingnan Blue-Grey Courtyard Brick Wall (青磚牆 — Chen Clan & Herbal Alley)
+      px(ctx, 0, 0, 32, 32, '#54616e');
+      const cols = ['#6b7a8a', '#637180', '#738291', '#5e6b78'];
+      for (let row = 0; row < 4; row++) {
+        const y = row * 8;
+        const off = (row % 2) * 8;
+        for (let col = -1; col < 3; col++) {
+          const x = col * 16 + off;
+          const c = cols[(row + col + 4) % cols.length];
+          const sx = Math.max(0, x + 1);
+          const sw = Math.min(14, 32 - sx);
+          if (sw > 0) {
+            px(ctx, sx, y + 1, sw, 6, c);
+            px(ctx, sx, y + 1, sw, 1, '#8494a4');
+          }
+        }
+      }
+      // Subtle dark carved granite cornice at top & base
+      px(ctx, 0, 0, 32, 2, '#3d4752');
+      px(ctx, 0, 29, 32, 3, '#3d4752');
+      break;
+    }
+
+    case TILE_TYPES.CANAL_WATER: {
+      // Serene emerald-jade Lychee Bay Canal (荔枝灣涌) water with gentle lotus shimmer
+      px(ctx, 0, 0, 32, 32, '#1b6e68');
+      for (let y = 0; y < 32; y += 8) px(ctx, 0, y, 32, 2, '#165e59');
+      const shift = f * 8;
+      const ripples = [[3, 5, 8], [18, 9, 7], [6, 17, 9], [20, 24, 7]];
+      for (const [rx, ry, rw] of ripples) {
+        const x = (rx + shift) % 32;
+        px(ctx, x, ry, rw, 2, '#2d8f87');
+        if (x + rw > 32) px(ctx, 0, ry, (x + rw) - 32, 2, '#2d8f87');
+        px(ctx, (x + 2) % 32, ry, 2, 1, '#99f6e4');
+      }
+      // Tiny calm green lotus pad accent
+      px(ctx, 22, 14, 5, 4, '#228b54');
+      px(ctx, 23, 15, 2, 2, '#4ade80');
+      break;
+    }
+
+    case TILE_TYPES.STONE_BRIDGE: {
+      // Arched Lingnan white-granite canal bridge planks & carved stone curbs
+      px(ctx, 0, 0, 32, 32, '#dfd8cc');
+      for (let x = 0; x < 32; x += 8) {
+        px(ctx, x, 2, 7, 28, x % 16 === 0 ? '#e9e3d8' : '#dfd8cc');
+        px(ctx, x + 7, 2, 1, 28, '#bfb6a6');
+      }
+      // Carved stone side curbs
+      px(ctx, 0, 0, 32, 3, '#a89f91');
+      px(ctx, 0, 29, 32, 3, '#a89f91');
+      px(ctx, 0, 1, 32, 1, '#f5f1ea');
+      px(ctx, 0, 30, 32, 1, '#8c8375');
+      break;
+    }
+
+    case TILE_TYPES.CLOUD_FLOOR: {
+      // Calm misty sky-stone Baiyun Mountain summit terrace
+      px(ctx, 0, 0, 32, 32, '#dde6ed');
+      px(ctx, 1, 1, 14, 14, '#e7eef4');
+      px(ctx, 17, 17, 14, 14, '#e7eef4');
+      px(ctx, 17, 1, 14, 14, '#d8e3ec');
+      px(ctx, 1, 17, 14, 14, '#d8e3ec');
+      px(ctx, 0, 15, 32, 1, '#c4d2de');
+      px(ctx, 15, 0, 1, 32, '#c4d2de');
+      break;
+    }
+
+    case TILE_TYPES.PLAZA_LED: {
+      // Sleek Haixinsha / Canton Tower evening plaza granite with subtle animated rainbow light accent
+      px(ctx, 0, 0, 32, 32, '#243047');
+      px(ctx, 1, 1, 30, 30, '#2c3a54');
+      px(ctx, 0, 31, 32, 1, '#1a2336');
+      px(ctx, 31, 0, 1, 32, '#1a2336');
+      const ledColors = ['#38bdf8', '#a855f7', '#f472b6', '#fbbf24'];
+      const col = ledColors[f % ledColors.length];
+      px(ctx, 4, 27, 24, 2, col);
+      px(ctx, 10, 27, 12, 1, '#ffffff');
+      break;
+    }
+
+    case TILE_TYPES.BOOKSHELF: {
+      // Warm mahogany Lingnan heritage bookstore shelf filled with stitched books & scrolls
+      px(ctx, 2, 2, 28, 28, '#4a2e1a');
+      px(ctx, 4, 4, 24, 24, '#6e472b');
+      // 3 shelf bays with calm heritage book spines
+      for (const sy of [5, 13, 21]) {
+        px(ctx, 5, sy, 22, 6, '#3b2414');
+        const spines = ['#9b4e4c', '#4d6e94', '#4c826b', '#c69648', '#7c5c8a', '#b56c45'];
+        for (let i = 0; i < 6; i++) {
+          px(ctx, 6 + i * 3 + (i > 2 ? 2 : 0), sy + 1, 2, 5, spines[(i + sy) % spines.length]);
+        }
+      }
+      break;
+    }
+
+    case TILE_TYPES.CARVED_SCREEN: {
+      // Ornate Chen Clan Ancestral Hall Lingnan gilded wood-carving screen (嶺南木雕屏風)
+      px(ctx, 2, 26, 28, 4, 'rgba(0,0,0,0.22)');
+      px(ctx, 3, 3, 26, 25, '#5c3a21');
+      px(ctx, 5, 5, 22, 20, '#8a5d3b');
+      // Gilded Lingnan filigree medallion
+      px(ctx, 8, 7, 16, 15, '#b88a44');
+      px(ctx, 10, 9, 12, 11, '#5c3a21');
+      px(ctx, 12, 11, 8, 7, '#d9aa52');
+      px(ctx, 14, 13, 4, 3, '#4c826b');
+      break;
+    }
+
+    case TILE_TYPES.FLOWER_STALL: {
+      // Guangzhou Flower Market Stall (迎春花市檔) with peach blossoms, orchids & golden kumquats
+      px(ctx, 2, 22, 28, 8, '#78350f');
+      px(ctx, 2, 9, 28, 14, '#92400e');
+      px(ctx, 4, 11, 24, 10, '#3f6b47');
+      // Pink peach blossoms (桃花)
+      px(ctx, 5, 8, 7, 7, '#ec4899'); px(ctx, 6, 9, 4, 4, '#fbcfe8');
+      // Golden potted kumquats (年桔)
+      px(ctx, 13, 9, 6, 7, '#15803d');
+      px(ctx, 14, 10, 2, 2, '#f97316'); px(ctx, 17, 12, 2, 2, '#fbbf24');
+      // Ivory/gold orchids
+      px(ctx, 20, 8, 7, 7, '#fde047'); px(ctx, 22, 10, 3, 3, '#fffbeb');
+      // Festive crimson price banner
+      px(ctx, 10, 2, 12, 6, '#b91c1c');
+      px(ctx, 12, 4, 8, 2, '#fde047');
+      break;
+    }
+
+    case TILE_TYPES.HERBAL_GOURD: {
+      // Iconic gleaming brass Old Canton Herbal Tea Gourd (涼茶銅葫蘆) on wooden counter!
+      px(ctx, 4, 24, 24, 6, '#5c3a21');
+      px(ctx, 6, 22, 20, 3, '#8a5d3b');
+      // Lower gourd bulb
+      px(ctx, 9, 12, 14, 11, '#b47d2b');
+      px(ctx, 10, 13, 12, 9, '#d9a441');
+      px(ctx, 11, 14, 4, 6, '#f6d57a');
+      // Waist ribbon (red)
+      px(ctx, 12, 11, 8, 2, '#b91c1c');
+      // Upper gourd bulb + lid
+      px(ctx, 11, 5, 10, 6, '#b47d2b');
+      px(ctx, 12, 6, 8, 4, '#d9a441');
+      px(ctx, 13, 6, 3, 3, '#f6d57a');
+      px(ctx, 14, 2, 4, 3, '#854d0e');
+      break;
+    }
+
+    case TILE_TYPES.HERB_CABINET: {
+      // Traditional Cantonese apothecary multi-drawer cabinet (百子櫃)
+      px(ctx, 2, 2, 28, 28, '#4a2e1a');
+      px(ctx, 3, 3, 26, 26, '#6e472b');
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 3; col++) {
+          const dx = 5 + col * 8;
+          const dy = 5 + row * 6;
+          px(ctx, dx, dy, 6, 4, '#8a5d3b');
+          px(ctx, dx + 2, dy + 2, 2, 1, '#e6b85c'); // brass ring pull
+        }
+      }
+      break;
+    }
+
+    case TILE_TYPES.BAMBOO_TREE: {
+      // Graceful Baiyun Mountain emerald bamboo grove (翠竹)
+      px(ctx, 6, 25, 20, 5, 'rgba(0,0,0,0.22)');
+      // Three slender segmented stalks
+      for (const sx of [9, 15, 21]) {
+        px(ctx, sx, 6, 3, 22, '#2d7a47');
+        px(ctx, sx + 1, 6, 1, 22, '#4ea86b');
+        for (let ny = 10; ny < 26; ny += 5) px(ctx, sx, ny, 3, 1, '#1c522e');
+      }
+      // Soft leafy bamboo canopy tufts
+      px(ctx, 4, 3, 24, 9, '#2f854d');
+      px(ctx, 7, 2, 18, 7, '#4caf6c');
+      px(ctx, 10, 4, 10, 4, '#80d49a');
+      break;
+    }
+
     default: {
       px(ctx, 0, 0, 32, 32, '#cbd5e1');
       break;
@@ -1398,6 +1611,76 @@ export const NPC_STYLES = {
     accentColor: '#fde68a',
     pantsColor: '#3f3f46',
     bgColor: '#831843',
+  },
+  // --- Chapters 7-12 District Masters ---
+  scholar_chan: {
+    label: 'Scholar Chan (陳師傅)',
+    skin: '#ebc09b',
+    hairStyle: 'short',
+    hairColor: '#475569',
+    outfitColor: '#31496e',
+    accentColor: '#d9a441',
+    pantsColor: '#1e293b',
+    accessory: 'tangzhuang',
+    glasses: true,
+    bgColor: '#1e293b',
+  },
+  artisan_lan: {
+    label: 'Artisan Lan (蘭師傅)',
+    skin: '#f4cbb0',
+    hairStyle: 'bun',
+    hairColor: '#1f2937',
+    outfitColor: '#3a7a63',
+    accentColor: '#e07a5f',
+    pantsColor: '#292524',
+    accessory: 'apron',
+    bgColor: '#1f4a3c',
+  },
+  florist_wah: {
+    label: 'Uncle Wah (華叔)',
+    skin: '#e5b288',
+    hairStyle: 'short',
+    hairColor: '#52525b',
+    outfitColor: '#0f766e',
+    accentColor: '#f59e0b',
+    pantsColor: '#334155',
+    hat: 'sunhat',
+    accessory: 'apron',
+    bgColor: '#134e4a',
+  },
+  herbalist_fong: {
+    label: 'Dr. Fong (方醫師)',
+    skin: '#f6d2b6',
+    hairStyle: 'long',
+    hairColor: '#292524',
+    outfitColor: '#f5f0e6',
+    accentColor: '#3b7a57',
+    pantsColor: '#334155',
+    accessory: 'tangzhuang',
+    bgColor: '#1e3f2f',
+  },
+  elder_chung: {
+    label: 'Elder Chung (松叔)',
+    skin: '#e8b994',
+    hairStyle: 'short',
+    hairColor: '#e2e8f0',
+    outfitColor: '#e7e2d5',
+    accentColor: '#4d6e94',
+    pantsColor: '#334155',
+    accessory: 'tangzhuang',
+    beard: true,
+    bgColor: '#2c4a63',
+  },
+  host_yuet: {
+    label: 'Auntie Yuet (粵姨)',
+    skin: '#f5cdb0',
+    hairStyle: 'bun',
+    hairColor: '#1f2937',
+    outfitColor: '#be123c',
+    accentColor: '#fbbf24',
+    pantsColor: '#4c0519',
+    accessory: 'tangzhuang',
+    bgColor: '#4c0519',
   },
 };
 

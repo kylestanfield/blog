@@ -9,14 +9,24 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Stylized Guangzhou & Pearl River pin coordinates (% inside 16:10 map box)
+// Stylized 12-District Guangzhou & Pearl River pin coordinates (% inside 16:10 map box)
 const MAP_COORDS = {
-  yuexiu_park: { x: 52, y: 15, stampId: 'yuexiu_master', chapter: 6, region: 'Yuexiu Hill, Old Guangzhou' },
-  liwan_teahouse: { x: 24, y: 26, stampId: 'liwan_yumcha', chapter: 5, region: 'Liwan Lake · Xiguan' },
-  guangzhou_metro: { x: 70, y: 34, stampId: 'gz_metro_explorer', chapter: 4, region: 'Gongyuanqian · Yuexiu' },
-  shangxiajiu: { x: 34, y: 45, stampId: 'shangxiajiu_market', chapter: 3, region: 'Shangxiajiu Qilou Street' },
-  sai_kwan_bistro: { x: 56, y: 55, stampId: 'sai_kwan_bistro', chapter: 2, region: 'Sai Kwan Old Quarter' },
-  shamian_pier: { x: 32, y: 69, stampId: 'shamian_pearl', chapter: 1, region: 'Shamian Island · Pearl River' },
+  // Row 1 — Northern Hills & Historic North
+  chen_clan: { x: 20, y: 15, shortLabel: '陳家祠', stampId: 'chen_clan_seal', chapter: 8, region: 'Liwan Ancestral Quarter' },
+  yuexiu_park: { x: 50, y: 13, shortLabel: '越秀山', stampId: 'yuexiu_master', chapter: 6, region: 'Yuexiu Hill, Old Guangzhou' },
+  baiyun_mountain: { x: 81, y: 14, shortLabel: '白雲山', stampId: 'baiyun_peak_seal', chapter: 11, region: 'Baiyun Mountain Ridge' },
+  // Row 2 — Upper Old City & Canal
+  lychee_bay: { x: 15, y: 33, shortLabel: '荔枝灣', stampId: 'lychee_bay_seal', chapter: 9, region: 'Lychee Bay Canal · Xiguan' },
+  liwan_teahouse: { x: 38, y: 31, shortLabel: '荔灣茶樓', stampId: 'liwan_yumcha', chapter: 5, region: 'Liwan Lake · Xiguan' },
+  guangzhou_metro: { x: 61, y: 31, shortLabel: '公園前', stampId: 'gz_metro_explorer', chapter: 4, region: 'Gongyuanqian · Yuexiu' },
+  beijing_road: { x: 85, y: 33, shortLabel: '北京路', stampId: 'beijing_road_seal', chapter: 7, region: 'Beijing Road Ancient Axis' },
+  // Row 3 — Sai Kwan Old Quarter
+  shangxiajiu: { x: 22, y: 51, shortLabel: '上下九', stampId: 'shangxiajiu_market', chapter: 3, region: 'Shangxiajiu Qilou Street' },
+  herbal_alley: { x: 50, y: 50, shortLabel: '涼茶舖', stampId: 'herbal_alley_seal', chapter: 10, region: 'Sai Kwan Herbal Tea Alley' },
+  sai_kwan_bistro: { x: 78, y: 51, shortLabel: '西關食肆', stampId: 'sai_kwan_bistro', chapter: 2, region: 'Sai Kwan Old Quarter' },
+  // Row 4 — Pearl River & Haizhu South Bank
+  shamian_pier: { x: 26, y: 71, shortLabel: '沙面碼頭', stampId: 'shamian_pearl', chapter: 1, region: 'Shamian Island · Pearl River' },
+  canton_tower: { x: 76, y: 83, shortLabel: '廣州塔', stampId: 'canton_tower_seal', chapter: 12, region: 'Haizhu · Haixinsha Plaza' },
 };
 
 // =========================================================================
@@ -76,11 +86,12 @@ export function openMapModal(container, { gameState, maps, audioEngine, onFastTr
         <button
           type="button"
           class="ct-map-node ${sel ? 'selected' : ''} ${cur ? 'current' : ''}"
-          style="left:${pos.x}%;top:${pos.y}%;${visited ? '' : 'opacity:0.78;'}"
+          style="left:${pos.x}%;top:${pos.y}%;${visited ? '' : 'opacity:0.82;'}"
           data-map-node="${id}"
+          title="Ch.${pos.chapter} ${escapeHtml(m.cantoName || m.name)} — ${escapeHtml(m.name)}"
         >
           <span>${cur ? '📍' : stamped ? '🟥' : visited ? '🏮' : '🔒'}</span>
-          <span class="ct-cjk">${escapeHtml(m.cantoName || m.name)}</span>
+          <span class="ct-cjk">${escapeHtml(pos.shortLabel || m.cantoName || m.name)}</span>
         </button>
       `;
     }).join('');
@@ -92,7 +103,7 @@ export function openMapModal(container, { gameState, maps, audioEngine, onFastTr
             <span style="font-size:24px;">🗺️</span>
             <div>
               <h2 class="ct-modal-title"><span class="ct-cjk">廣州地圖</span> Guangzhou Roots Map</h2>
-              <div class="ct-modal-subtitle">Follow Po-Po's footsteps across 6 Guangzhou districts · Fast-travel via Pearl River Ferry &amp; Guangzhou Metro!</div>
+              <div class="ct-modal-subtitle">Follow Po-Po's footsteps across all ${MAP_IDS.length} Guangzhou districts · Fast-travel via Pearl River Ferry &amp; Guangzhou Metro!</div>
             </div>
           </div>
           <button type="button" class="ct-modal-close" id="ct-map-close" aria-label="Close map">✕</button>
@@ -106,44 +117,48 @@ export function openMapModal(container, { gameState, maps, audioEngine, onFastTr
                 <rect width="640" height="400" fill="#38bdf8" />
                 <path d="M0 265 Q180 245 340 278 T640 268 L640 318 Q470 330 310 312 T0 322 Z" fill="#0284c7" opacity="0.34" />
 
-                <!-- North Bank: Old Guangzhou (越秀 · 荔灣 老城區) -->
+                <!-- North Bank: Old Guangzhou (越秀 · 荔灣 · 白雲) -->
                 <path d="M0 0 L640 0 L640 244 Q520 262 415 248 Q300 236 225 256 Q130 276 0 248 Z" fill="#86efac" stroke="#14532d" stroke-width="5" />
-                <!-- Yuexiu Hill lush greenery -->
-                <ellipse cx="332" cy="64" rx="108" ry="38" fill="#4ade80" opacity="0.72" />
-                <text x="40" y="34" font-size="14" font-weight="900" fill="#14532d" opacity="0.72">越秀 · 荔灣 OLD GUANGZHOU</text>
+                <!-- Yuexiu Hill & Baiyun Mountain lush greenery -->
+                <ellipse cx="320" cy="54" rx="95" ry="34" fill="#4ade80" opacity="0.7" />
+                <ellipse cx="520" cy="54" rx="88" ry="36" fill="#22c55e" opacity="0.45" />
+                <text x="20" y="24" font-size="11.5" font-weight="900" fill="#14532d" opacity="0.72">廣州老城區 OLD GUANGZHOU</text>
 
                 <!-- Shamian Island (沙面島) nestled on the north Pearl River channel -->
-                <ellipse cx="205" cy="276" rx="64" ry="20" fill="#bbf7d0" stroke="#14532d" stroke-width="3.5" />
-                <text x="174" y="308" font-size="11.5" font-weight="900" fill="#e0f2fe">沙面島 SHAMIAN</text>
+                <ellipse cx="168" cy="284" rx="62" ry="19" fill="#bbf7d0" stroke="#14532d" stroke-width="3.5" />
+                <text x="134" y="314" font-size="11" font-weight="900" fill="#e0f2fe">沙面島 SHAMIAN</text>
 
                 <!-- Pearl River label -->
-                <text x="328" y="294" font-size="14" font-weight="900" fill="#e0f2fe" letter-spacing="1.5">珠江 PEARL RIVER</text>
+                <text x="296" y="294" font-size="13" font-weight="900" fill="#e0f2fe" letter-spacing="1.5">珠江 PEARL RIVER</text>
 
                 <!-- South Bank: Haizhu (海珠) with Canton Tower (廣州塔) -->
                 <path d="M0 334 Q180 320 340 328 Q490 334 640 314 L640 400 L0 400 Z" fill="#4ade80" stroke="#14532d" stroke-width="5" />
-                <text x="48" y="376" font-size="14" font-weight="900" fill="#14532d" opacity="0.72">海珠 HAIZHU</text>
+                <text x="36" y="376" font-size="13" font-weight="900" fill="#14532d" opacity="0.72">海珠 HAIZHU</text>
 
-                <!-- Cute Canton Tower (廣州塔 / 小蠻腰) landmark on Haizhu bank -->
-                <g transform="translate(534, 246)">
-                  <!-- Glow halo -->
+                <!-- Glowing Canton Tower (廣州塔 / 小蠻腰) landmark on Haizhu bank -->
+                <g transform="translate(556, 250)">
                   <ellipse cx="16" cy="48" rx="22" ry="44" fill="#f43f5e" opacity="0.18" />
-                  <!-- Spire -->
                   <line x1="16" y1="2" x2="16" y2="26" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" />
                   <circle cx="16" cy="2" r="3" fill="#fef08a" />
-                  <!-- Hourglass waist lattice body -->
                   <path d="M8 26 Q14 58 11 72 Q6 92 2 108 L30 108 Q26 92 21 72 Q18 58 24 26 Z" fill="#e11d48" stroke="#1e293b" stroke-width="2" />
                   <path d="M10 38 L22 46 M22 38 L10 46 M11 54 L21 62 M21 54 L11 62 M9 74 L23 84 M23 74 L9 84 M6 92 L26 102 M26 92 L6 102" stroke="#fde68a" stroke-width="1.3" opacity="0.88" />
-                  <text x="16" y="124" text-anchor="middle" font-size="11.5" font-weight="900" fill="#881337">廣州塔 Canton Tower</text>
                 </g>
 
-                <!-- Dashed Transit Routes (Pearl River Ferry & Guangzhou Metro) -->
-                <g stroke="#fffbeb" stroke-width="3" stroke-dasharray="7 6" fill="none" opacity="0.92">
-                  <line x1="205" y1="276" x2="358" y2="220" />
-                  <line x1="205" y1="276" x2="218" y2="180" />
-                  <line x1="218" y1="180" x2="448" y2="136" />
-                  <line x1="218" y1="180" x2="154" y2="104" />
-                  <line x1="448" y1="136" x2="333" y2="60" />
-                  <line x1="154" y1="104" x2="333" y2="60" />
+                <!-- Dashed Transit Routes connecting all 12 Guangzhou Districts -->
+                <g stroke="#fffbeb" stroke-width="2.5" stroke-dasharray="6 5" fill="none" opacity="0.88">
+                  <line x1="166" y1="284" x2="141" y2="204" />
+                  <line x1="166" y1="284" x2="499" y2="204" />
+                  <line x1="141" y1="204" x2="320" y2="200" />
+                  <line x1="320" y1="200" x2="499" y2="204" />
+                  <line x1="141" y1="204" x2="96" y2="132" />
+                  <line x1="96" y1="132" x2="128" y2="60" />
+                  <line x1="96" y1="132" x2="243" y2="124" />
+                  <line x1="243" y1="124" x2="390" y2="124" />
+                  <line x1="390" y1="124" x2="544" y2="132" />
+                  <line x1="390" y1="124" x2="320" y2="52" />
+                  <line x1="320" y1="52" x2="518" y2="56" />
+                  <line x1="390" y1="124" x2="486" y2="332" />
+                  <line x1="544" y1="132" x2="486" y2="332" />
                 </g>
               </svg>
               ${nodesHtml}
@@ -189,7 +204,7 @@ export function openMapModal(container, { gameState, maps, audioEngine, onFastTr
         </div>
 
         <div class="ct-modal-footer">
-          <span style="font-size:12px;font-weight:700;color:#475569;">Visited: ${gameState?.visitedMaps?.size || 1}/${MAP_IDS.length} districts · Stamps: ${gameState?.stamps?.size || 0}/6</span>
+          <span style="font-size:12px;font-weight:700;color:#475569;">Visited: ${gameState?.visitedMaps?.size || 1}/${MAP_IDS.length} districts · Stamps: ${gameState?.stamps?.size || 0}/${CHOP_STAMPS.length}</span>
           <button type="button" class="ct-btn ct-btn-sm" id="ct-map-done">Close (Esc)</button>
         </div>
       </div>
@@ -281,7 +296,7 @@ export function openStampsModal(container, { gameState, audioEngine, onClose }) 
           <span style="font-size:24px;">🏮</span>
           <div>
             <h2 class="ct-modal-title"><span class="ct-cjk">尋根印章冊</span> Guangzhou Roots Chop Book</h2>
-            <div class="ct-modal-subtitle">Collect all 6 ancestral Guangzhou red-ink seals to bring home to Po-Po in the 626! (${earnedCount}/${CHOP_STAMPS.length})</div>
+            <div class="ct-modal-subtitle">Collect all ${CHOP_STAMPS.length} ancestral Guangzhou red-ink seals to bring home to Po-Po in the 626! (${earnedCount}/${CHOP_STAMPS.length})</div>
           </div>
         </div>
         <button type="button" class="ct-modal-close" id="ct-stamps-close" aria-label="Close Stamp Book">✕</button>
@@ -302,7 +317,7 @@ export function openStampsModal(container, { gameState, audioEngine, onClose }) 
       </div>
 
       <div class="ct-modal-footer">
-        <span style="font-size:12.5px;font-weight:700;color:#475569;">飲水思源 — Bring all 6 Guangzhou district seals home to Po-Po in the San Gabriel Valley!</span>
+        <span style="font-size:12.5px;font-weight:700;color:#475569;">飲水思源 — Bring all ${CHOP_STAMPS.length} Guangzhou district seals home to Po-Po in the San Gabriel Valley!</span>
         <button type="button" class="ct-btn ct-btn-sm" id="ct-stamps-done">Close (Esc)</button>
       </div>
     </div>

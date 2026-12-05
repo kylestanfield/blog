@@ -34,11 +34,10 @@ export function openLessonModal(
   const groups = Array.isArray(lesson.groups) && lesson.groups.length > 0
     ? lesson.groups
     : [{ title: lesson.title, wordIds: lesson.wordIds || [], tip: lesson.subtitle || '' }];
-  const grammarPoints = (lesson.grammarIds || [])
-    .map((id) => GRAMMAR_BY_ID[id])
-    .filter(Boolean);
-  const resolvedGrammar =
-    grammarPoints.length > 0 ? grammarPoints : getGrammarByChapter(lesson.chapter);
+  const hasExplicitGrammar = Array.isArray(lesson.grammarIds);
+  const resolvedGrammar = hasExplicitGrammar
+    ? lesson.grammarIds.map((id) => GRAMMAR_BY_ID[id]).filter(Boolean)
+    : getGrammarByChapter(lesson.chapter);
   const hasGrammarStep = resolvedGrammar.length > 0;
   const checks = Array.isArray(lesson.checks) ? lesson.checks : [];
 
@@ -149,7 +148,7 @@ export function openLessonModal(
             <span style="font-size:24px;">🎓</span>
             <div>
               <h2 class="ct-modal-title">Chapter ${lesson.chapter}: <span class="ct-cjk">${escapeHtml(lesson.cantoTitle || lesson.title)}</span></h2>
-              <div class="ct-modal-subtitle">Vocab Part ${groupIdx + 1} of ${groups.length} — ${escapeHtml(group.title)}</div>
+              <div class="ct-modal-subtitle">${groups.length === 1 ? `Micro-Lesson (${words.length} Words) — ${escapeHtml(group.title)}` : `Vocab Part ${groupIdx + 1} of ${groups.length} — ${escapeHtml(group.title)}`}</div>
             </div>
           </div>
           <button type="button" class="ct-modal-close" id="ct-les-close" aria-label="Close lesson">✕</button>
@@ -393,7 +392,13 @@ export function openLessonModal(
           ${renderStepBar()}
           <div class="ct-lesson-complete">
             <div style="font-size:52px;line-height:1;">🏮</div>
-            <h3 style="margin:0;font-size:24px;color:#14532d;">${unlockedWords.length} Words &amp; ${resolvedGrammar.length} Grammar Patterns Unlocked!</h3>
+            <h3 style="margin:0;font-size:24px;color:#14532d;">
+              ${
+                resolvedGrammar.length > 0
+                  ? `${unlockedWords.length} Words &amp; ${resolvedGrammar.length} Grammar Pattern${resolvedGrammar.length > 1 ? 's' : ''} Unlocked!`
+                  : `${unlockedWords.length} Cantonese Words Unlocked!`
+              }
+            </h3>
             <p style="margin:0;font-size:14.5px;color:#475569;font-weight:700;max-width:520px;line-height:1.5;">
               ${escapeHtml(lesson.completionMessage || 'Watch how NPC dialogue and signs across Guangzhou transform into real Cantonese!')}
             </p>

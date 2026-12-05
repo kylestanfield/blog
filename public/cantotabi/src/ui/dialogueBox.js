@@ -61,6 +61,12 @@ const CHARACTER_GENDER_FALLBACK = {
   hawker_fan: { gender: 'female', label: 'Market Vendor' },
   barista_sisi: { gender: 'female', label: 'Bright Barista' },
   student_lok: { gender: 'female', label: 'Local Student' },
+  scholar_chan: { gender: 'male', label: 'Ancient Scholar' },
+  artisan_lan: { gender: 'female', label: 'Lingnan Artisan' },
+  florist_wah: { gender: 'male', label: 'Flower Florist' },
+  herbalist_fong: { gender: 'female', label: 'Herbalist' },
+  elder_chung: { gender: 'male', label: 'Mountain Elder' },
+  host_yuet: { gender: 'female', label: 'Canton Host' },
   player: { gender: 'female', label: 'Chloe' },
   chloe: { gender: 'female', label: 'Chloe' },
 };
@@ -87,6 +93,8 @@ export function createDialogueBox(
   let lineIndex = 0;
   let showTranslation = false;
   let showSpokenCaption = false;
+  let wrongHint = null; // { speaker, cantoSpeaker, portraitStyle, segments, fullCanto, englishFull, jyutping }
+  let triedWrongIndices = new Set();
   let activePopover = null;
   let keyHandler = null;
 
@@ -231,6 +239,8 @@ export function createDialogueBox(
       lineIndex += 1;
       showTranslation = false;
       showSpokenCaption = false;
+      wrongHint = null;
+      triedWrongIndices = new Set();
       playLineBlip();
       render();
     } else {
@@ -340,6 +350,41 @@ export function createDialogueBox(
             }
 
             ${
+              wrongHint
+                ? `<div class="ct-dialogue-hint ${modeClass}" id="ct-dlg-wrong-hint" role="alert">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <strong>💡 ${escapeHtml(wrongHint.cantoSpeaker || wrongHint.speaker || cantoSpeaker)} (Try again!):</strong>
+                      ${
+                        wrongHint.fullCanto
+                          ? `<button type="button" class="ct-btn ct-btn-sm ct-btn-gold" id="ct-dlg-hint-listen">🔊 Listen</button>`
+                          : ''
+                      }
+                    </div>
+                    <div style="font-size:15px;line-height:1.7;">
+                      ${
+                        Array.isArray(wrongHint.segments)
+                          ? renderImmersionHTML(wrongHint.segments, gameState?.learnedWords || new Set(), {
+                              jyutpingMode: jpMode,
+                              showEnglishHint: showEnHint,
+                            })
+                          : escapeHtml(wrongHint.englishFull || wrongHint.text || 'Not quite — try another answer!')
+                      }
+                    </div>
+                    ${
+                      wrongHint.fullCanto
+                        ? `<div class="ct-cjk" style="font-size:13.5px;color:#14532d;font-weight:900;">🗣️ ${escapeHtml(wrongHint.fullCanto)}</div>`
+                        : ''
+                    }
+                    ${
+                      wrongHint.englishFull && Array.isArray(wrongHint.segments)
+                        ? `<div style="font-size:12.5px;color:#78350f;">🇬🇧 ${escapeHtml(wrongHint.englishFull)}</div>`
+                        : ''
+                    }
+                  </div>`
+                : ''
+            }
+
+            ${
               choices.length > 0
                 ? `<div class="ct-dialogue-choices" id="ct-dlg-choices">
                     ${choices
@@ -349,9 +394,12 @@ export function createDialogueBox(
                               jyutpingMode: jpMode,
                               showEnglishHint: showEnHint,
                             })
+                              .replace(/<button\b([^>]*)>/g, (_m, attrs) => `<span${attrs.replace(/\s*type="button"/g, '')}>`)
+                              .replace(/<\/button>/g, '</span>')
                           : escapeHtml(ch.label || ch.cantoLabel || `Option ${idx + 1}`);
-                        return `<button type="button" class="ct-choice-btn ${modeClass}" data-choice-idx="${idx}">
-                          <span>▸ ${labelHtml}</span>
+                        const isTriedWrong = triedWrongIndices.has(idx);
+                        return `<button type="button" class="ct-choice-btn ${modeClass} ${isTriedWrong ? 'tried-wrong' : ''}" data-choice-idx="${idx}">
+                          <span>${isTriedWrong ? '✕ ' : '▸ '}${labelHtml}</span>
                           <span class="ct-kbd">${idx + 1}</span>
                         </button>`;
                       })
@@ -393,14 +441,16 @@ export function createDialogueBox(
       }
     }
 
-    // Wire learned Cantonese token click -> Word Inspector popover
-    container.querySelectorAll('.canto-token.learned[data-word-id]').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const wid = el.getAttribute('data-word-id');
-        if (wid) showWordPopover(wid, el);
+    // Wire learned Cantonese token click in dialogue/hint text -> Word Inspector popover (never hijack choice buttons)
+    container
+      .querySelectorAll('#ct-dlg-text .canto-token.learned[data-word-id], #ct-dlg-wrong-hint .canto-token.learned[data-word-id]')
+      .forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wid = el.getAttribute('data-word-id');
+          if (wid) showWordPopover(wid, el);
+        });
       });
-    });
 
     container.querySelector('#ct-dlg-listen')?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -434,13 +484,48 @@ export function createDialogueBox(
       advance();
     });
 
+    container.querySelector('#ct-dlg-hint-listen')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (wrongHint?.fullCanto) {
+        audioEngine?.speakCantonese?.(wrongHint.fullCanto, {
+          character: wrongHint.portraitStyle || characterId || undefined,
+          jyutping: wrongHint.jyutping || '',
+        });
+      }
+    });
+
     container.querySelectorAll('[data-choice-idx]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const idx = Number(btn.getAttribute('data-choice-idx'));
         const choice = choices[idx];
         if (!choice) return;
+
+        // Retryable comprehension choice: give gentle in-character hint and let player retry!
+        if (choice.isWrong) {
+          audioEngine?.playSfx?.('wrong');
+          triedWrongIndices.add(idx);
+          const fb = choice.wrongFeedback;
+          if (fb && typeof fb === 'object') {
+            wrongHint = fb;
+          } else if (typeof fb === 'string') {
+            wrongHint = { englishFull: fb };
+          } else {
+            wrongHint = { englishFull: 'Not quite — check the signs or try another Cantonese reply!' };
+          }
+          if (wrongHint.fullCanto) {
+            audioEngine?.speakCantonese?.(wrongHint.fullCanto, {
+              character: wrongHint.portraitStyle || characterId || undefined,
+              jyutping: wrongHint.jyutping || '',
+            });
+          }
+          render();
+          return;
+        }
+
         audioEngine?.playSfx?.('confirm');
+        wrongHint = null;
+        triedWrongIndices = new Set();
 
         const actionToRun = choice.action;
         if (typeof choice.nextLineIndex === 'number' && lines[choice.nextLineIndex]) {
@@ -464,7 +549,7 @@ export function createDialogueBox(
           return;
         }
 
-        // If the choice ends dialogue or triggers an action (e.g., startLesson / openMinigame)
+        // If the choice ends dialogue or triggers an action (e.g., startLesson / openMinigame / startChopTrial)
         const payload = currentPayload;
         close(false);
         if (actionToRun) {
@@ -518,6 +603,8 @@ export function createDialogueBox(
     lineIndex = 0;
     showTranslation = false;
     showSpokenCaption = false;
+    wrongHint = null;
+    triedWrongIndices = new Set();
     openState = true;
     bindKeys();
     playLineBlip();

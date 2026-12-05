@@ -1,5 +1,5 @@
 import { STAMP_IDS } from '../contracts.js';
-import { getCurrentMainQuest } from '../data/quests.js';
+import { getCurrentMainQuest, getCurrentStep } from '../data/quests.js';
 import { getImmersionPercentage } from '../systems/immersion.js';
 import { getDueWordIds } from '../systems/srs.js';
 
@@ -53,7 +53,7 @@ export function createHud(
             <div class="ct-district-sub" id="ct-district-sub">saa1 min2 maa5 tau4 · Shamian Pearl River Pier</div>
           </div>
         </div>
-        <button type="button" class="ct-quest-pill" id="ct-hud-quest" title="View Guangzhou Roots Map & Quest Progress">
+        <button type="button" class="ct-quest-pill" id="ct-hud-quest" title="Open Quest Journal (J)">
           <span class="ct-quest-dot"></span>
           <span id="ct-quest-text">Touch down at Shamian Pier &amp; meet Uncle Wing!</span>
         </button>
@@ -84,6 +84,12 @@ export function createHud(
             <span class="ct-tool-label">Test</span>
             <span class="ct-kbd">T</span>
             <span class="ct-due-badge ct-hidden" id="ct-due-badge">0</span>
+          </button>
+          <button type="button" class="ct-tool-btn" data-modal="bag" title="Travel Bag & Key Items (I)">
+            <span class="ct-tool-cjk">背囊</span>
+            <span class="ct-tool-label">Bag</span>
+            <span class="ct-kbd">I</span>
+            <span class="ct-due-badge" id="ct-bag-badge" style="background:#059669;">1</span>
           </button>
           <button type="button" class="ct-tool-btn" data-modal="map" title="Guangzhou Map & Fast Travel (M)">
             <span class="ct-tool-cjk">地圖</span>
@@ -148,7 +154,7 @@ export function createHud(
 
   hudRoot.querySelector('#ct-stat-words')?.addEventListener('click', () => onOpenModal?.('cantoDex'));
   hudRoot.querySelector('#ct-stat-stamps')?.addEventListener('click', () => onOpenModal?.('stamps'));
-  hudRoot.querySelector('#ct-hud-quest')?.addEventListener('click', () => onOpenModal?.('map'));
+  hudRoot.querySelector('#ct-hud-quest')?.addEventListener('click', () => onOpenModal?.('quests'));
 
   // Audio mute button
   hudRoot.querySelector('#ct-btn-mute')?.addEventListener('click', () => {
@@ -300,19 +306,32 @@ export function createHud(
       if (badgeEl) badgeEl.title = `${currentMap.cantoName || currentMap.name} — ${subText}`;
     }
 
-    // Active quest objective
+    // Active quest sub-step objective
     const questEl = hudRoot.querySelector('#ct-quest-text');
     try {
       const quest = getCurrentMainQuest ? getCurrentMainQuest(gameState) : null;
       if (questEl) {
         if (quest) {
-          questEl.innerHTML = `<span class="ct-cjk" style="color:#14532d;">${escapeHtml(quest.cantoTitle || '')}</span> ${escapeHtml(quest.title)}${quest.hint ? ` — ${escapeHtml(quest.hint)}` : ''}`;
+          const curStep = getCurrentStep ? getCurrentStep(quest, gameState) : null;
+          if (curStep) {
+            questEl.innerHTML = `<strong style="color:#14532d;">Ch.${quest.chapter} · Step ${curStep.stepNumber}/${curStep.totalSteps}:</strong> ${escapeHtml(curStep.title || curStep.text)}`;
+          } else {
+            questEl.innerHTML = `<span class="ct-cjk" style="color:#14532d;">${escapeHtml(quest.cantoTitle || '')}</span> ${escapeHtml(quest.title)}`;
+          }
         } else {
-          questEl.textContent = '🎉 All 6 Guangzhou Roots Seals Earned! Po-Po in the 626 will be so proud!';
+          questEl.textContent = `🎉 All ${STAMP_IDS.length} Guangzhou Roots Seals Earned! Po-Po in the 626 will be so proud!`;
         }
       }
     } catch {
       if (questEl) questEl.textContent = 'Explore Guangzhou & talk to locals!';
+    }
+
+    // Travel Bag item count badge
+    const bagBadge = hudRoot.querySelector('#ct-bag-badge');
+    if (bagBadge) {
+      const itemCount = gameState.inventory?.size || 0;
+      bagBadge.textContent = String(itemCount);
+      bagBadge.classList.toggle('ct-hidden', itemCount === 0);
     }
 
     // Words & Immersion %
@@ -416,15 +435,19 @@ export function createHud(
     }, 2400);
   }
 
+  function hideAreaBanner() {
+    if (bannerTimer) {
+      window.clearTimeout(bannerTimer);
+      bannerTimer = null;
+    }
+    bannerHost.innerHTML = '';
+  }
+
   function setVisible(val) {
     visible = Boolean(val);
     hudRoot.classList.toggle('ct-hidden', !visible);
     if (!visible) {
-      if (bannerTimer) {
-        window.clearTimeout(bannerTimer);
-        bannerTimer = null;
-      }
-      bannerHost.innerHTML = '';
+      hideAreaBanner();
     } else {
       update();
     }
@@ -436,6 +459,7 @@ export function createHud(
     update,
     showToast,
     showAreaBanner,
+    hideAreaBanner,
     setVisible,
   };
 }

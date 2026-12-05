@@ -112,7 +112,15 @@ export class InputManager {
       e.preventDefault();
       this.clearMovement();
       this.onShortcut('minigames');
-    } else if (e.code === 'KeyC' || e.code === 'KeyI' || (e.code === 'KeyD' && e.shiftKey)) {
+    } else if (e.code === 'KeyI') {
+      e.preventDefault();
+      this.clearMovement();
+      this.onShortcut('bag');
+    } else if (e.code === 'KeyJ') {
+      e.preventDefault();
+      this.clearMovement();
+      this.onShortcut('quests');
+    } else if (e.code === 'KeyC' || (e.code === 'KeyD' && e.shiftKey)) {
       e.preventDefault();
       this.clearMovement();
       this.onShortcut('cantoDex');

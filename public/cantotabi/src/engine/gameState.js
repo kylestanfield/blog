@@ -4,6 +4,7 @@ import {
   MAP_IDS,
   SAVE_STORAGE_KEY,
   STAMP_IDS,
+  STARTER_ITEM_IDS,
 } from '../contracts.js';
 
 const VALID_DIRS = new Set(['up', 'down', 'left', 'right']);
@@ -11,6 +12,7 @@ const VALID_HAIR_STYLES = new Set(['short', 'long', 'bun', 'spiky']);
 const VALID_JP_MODES = new Set(['always', 'hover', 'hidden']);
 const VALID_STUDY_VOICES = new Set(['mix', 'female', 'male']);
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -18,6 +20,10 @@ function clone(obj) {
 
 function isPlainObject(val) {
   return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function isSafeId(val) {
+  return typeof val === 'string' && SAFE_ID_RE.test(val.trim());
 }
 
 function clampNum(val, min, max, fallback) {
@@ -152,6 +158,8 @@ export class GameState {
     this.srs = {};
     this.completedLessons = new Set();
     this.completedQuests = new Set();
+    this.completedTrials = new Set();
+    this.inventory = new Set(STARTER_ITEM_IDS);
     this.activeQuestId = null;
     this.questFlags = {};
     this.stamps = new Set();
@@ -183,12 +191,14 @@ export class GameState {
 
   toJSON() {
     return {
-      version: 2,
+      version: 4,
       savedAt: Date.now(),
       learnedWords: Array.from(this.learnedWords),
       srs: this.srs,
       completedLessons: Array.from(this.completedLessons),
       completedQuests: Array.from(this.completedQuests),
+      completedTrials: Array.from(this.completedTrials),
+      inventory: Array.from(this.inventory),
       activeQuestId: this.activeQuestId,
       questFlags: this.questFlags,
       stamps: Array.from(this.stamps),
@@ -207,30 +217,30 @@ export class GameState {
     if (!isPlainObject(data)) return;
 
     if (Array.isArray(data.learnedWords)) {
-      this.learnedWords = new Set(
-        data.learnedWords.filter((id) => typeof id === 'string' && id.trim().length > 0)
-      );
+      this.learnedWords = new Set(data.learnedWords.filter(isSafeId).map((s) => s.trim()));
     }
     if (isPlainObject(data.srs)) {
       const cleanSrs = {};
       for (const [wid, entry] of Object.entries(data.srs)) {
-        if (typeof wid === 'string' && wid.trim().length > 0) {
-          cleanSrs[wid] = sanitizeSrsEntry(wid, entry);
+        if (isSafeId(wid)) {
+          cleanSrs[wid.trim()] = sanitizeSrsEntry(wid.trim(), entry);
         }
       }
       this.srs = cleanSrs;
     }
     if (Array.isArray(data.completedLessons)) {
-      this.completedLessons = new Set(
-        data.completedLessons.filter((id) => typeof id === 'string' && id.trim().length > 0)
-      );
+      this.completedLessons = new Set(data.completedLessons.filter(isSafeId).map((s) => s.trim()));
     }
     if (Array.isArray(data.completedQuests)) {
-      this.completedQuests = new Set(
-        data.completedQuests.filter((id) => typeof id === 'string' && id.trim().length > 0)
-      );
+      this.completedQuests = new Set(data.completedQuests.filter(isSafeId).map((s) => s.trim()));
     }
-    if (typeof data.activeQuestId === 'string' || data.activeQuestId === null) {
+    if (Array.isArray(data.completedTrials)) {
+      this.completedTrials = new Set(data.completedTrials.filter(isSafeId).map((s) => s.trim()));
+    }
+    if (Array.isArray(data.inventory)) {
+      this.inventory = new Set(data.inventory.filter(isSafeId).map((s) => s.trim()));
+    }
+    if (isSafeId(data.activeQuestId) || data.activeQuestId === null) {
       this.activeQuestId = data.activeQuestId;
     }
     if (isPlainObject(data.questFlags)) {
@@ -245,8 +255,8 @@ export class GameState {
     if (isPlainObject(data.minigameBest)) {
       const cleanBest = {};
       for (const [gid, score] of Object.entries(data.minigameBest)) {
-        if (typeof gid === 'string' && Number.isFinite(score) && score >= 0) {
-          cleanBest[gid] = Math.round(score);
+        if (isSafeId(gid) && Number.isFinite(score) && score >= 0) {
+          cleanBest[gid.trim()] = Math.round(score);
         }
       }
       this.minigameBest = cleanBest;
@@ -307,6 +317,8 @@ export class GameState {
         learnedCount: Array.isArray(data.learnedWords) ? data.learnedWords.length : 0,
         stampCount: validStamps.length,
         lessonCount: Array.isArray(data.completedLessons) ? data.completedLessons.length : 0,
+        trialCount: Array.isArray(data.completedTrials) ? data.completedTrials.length : 0,
+        itemCount: Array.isArray(data.inventory) ? data.inventory.length : STARTER_ITEM_IDS.length,
         playTimeSec: Number.isFinite(data.playTimeSec) ? Math.max(0, data.playTimeSec) : 0,
         savedAt: Number.isFinite(data.savedAt) ? data.savedAt : null,
       };
@@ -380,13 +392,14 @@ export class GameState {
     const list = Array.isArray(ids) ? ids : [ids];
     const newlyLearned = [];
     for (const id of list) {
-      if (!id || typeof id !== 'string') continue;
-      if (!this.learnedWords.has(id)) {
-        this.learnedWords.add(id);
-        newlyLearned.push(id);
+      if (!isSafeId(id)) continue;
+      const cleanId = id.trim();
+      if (!this.learnedWords.has(cleanId)) {
+        this.learnedWords.add(cleanId);
+        newlyLearned.push(cleanId);
       }
-      if (!this.srs[id]) {
-        this.srs[id] = defaultSrsEntry(id);
+      if (!this.srs[cleanId]) {
+        this.srs[cleanId] = defaultSrsEntry(cleanId);
       }
     }
     if (newlyLearned.length > 0) {
@@ -397,9 +410,10 @@ export class GameState {
   }
 
   completeLesson(lessonId, wordIds = []) {
-    if (!lessonId) return false;
-    const isNew = !this.completedLessons.has(lessonId);
-    this.completedLessons.add(lessonId);
+    if (!isSafeId(lessonId)) return false;
+    const cleanId = lessonId.trim();
+    const isNew = !this.completedLessons.has(cleanId);
+    this.completedLessons.add(cleanId);
     const newlyLearned = this.learnWords(wordIds);
     // Give newly completed lesson words an initial boost if still at 0 reps
     for (const id of wordIds) {
@@ -408,7 +422,48 @@ export class GameState {
       }
     }
     this.save();
-    this._emit('completeLesson', { lessonId, isNew, wordIds, newlyLearned });
+    this._emit('completeLesson', { lessonId: cleanId, isNew, wordIds, newlyLearned });
+    return isNew;
+  }
+
+  addItem(itemId) {
+    if (!isSafeId(itemId)) return false;
+    const cleanId = itemId.trim();
+    const isNew = !this.inventory.has(cleanId);
+    this.inventory.add(cleanId);
+    if (isNew) {
+      this.save();
+      this._emit('addItem', { itemId: cleanId });
+    }
+    return isNew;
+  }
+
+  removeItem(itemId) {
+    if (!isSafeId(itemId)) return false;
+    const cleanId = itemId.trim();
+    const existed = this.inventory.delete(cleanId);
+    if (existed) {
+      this.save();
+      this._emit('removeItem', { itemId: cleanId });
+    }
+    return existed;
+  }
+
+  hasItem(itemId) {
+    return typeof itemId === 'string' && this.inventory.has(itemId);
+  }
+
+  completeTrial(trialId, stampId = null) {
+    if (!isSafeId(trialId)) return false;
+    const cleanId = trialId.trim();
+    const isNew = !this.completedTrials.has(cleanId);
+    this.completedTrials.add(cleanId);
+    let earnedNewStamp = false;
+    if (stampId && STAMP_IDS.includes(stampId)) {
+      earnedNewStamp = this.earnStamp(stampId);
+    }
+    this.save();
+    this._emit('completeTrial', { trialId: cleanId, isNew, stampId, earnedNewStamp });
     return isNew;
   }
 
@@ -424,15 +479,16 @@ export class GameState {
   }
 
   recordSrsResult(wordId, quality) {
-    if (!wordId) return null;
-    if (!this.learnedWords.has(wordId)) {
-      this.learnedWords.add(wordId);
+    if (!isSafeId(wordId)) return null;
+    const cleanId = wordId.trim();
+    if (!this.learnedWords.has(cleanId)) {
+      this.learnedWords.add(cleanId);
     }
-    const existing = this.srs[wordId] || defaultSrsEntry(wordId);
+    const existing = this.srs[cleanId] || defaultSrsEntry(cleanId);
     const updated = applySm2(existing, quality);
-    this.srs[wordId] = updated;
+    this.srs[cleanId] = updated;
     this.save();
-    this._emit('srs', { wordId, quality, entry: updated });
+    this._emit('srs', { wordId: cleanId, quality, entry: updated });
     return updated;
   }
 
@@ -455,14 +511,15 @@ export class GameState {
   }
 
   completeQuest(questId) {
-    if (!questId) return false;
-    const isNew = !this.completedQuests.has(questId);
-    this.completedQuests.add(questId);
-    if (this.activeQuestId === questId) {
+    if (!isSafeId(questId)) return false;
+    const cleanId = questId.trim();
+    const isNew = !this.completedQuests.has(cleanId);
+    this.completedQuests.add(cleanId);
+    if (this.activeQuestId === cleanId) {
       this.activeQuestId = null;
     }
     this.save();
-    this._emit('completeQuest', { questId, isNew });
+    this._emit('completeQuest', { questId: cleanId, isNew });
     return isNew;
   }
 
@@ -490,18 +547,19 @@ export class GameState {
   }
 
   recordMinigameScore(gameId, score) {
-    if (!gameId || !Number.isFinite(score) || score < 0) return false;
-    const prev = this.minigameBest[gameId] || 0;
+    if (!isSafeId(gameId) || !Number.isFinite(score) || score < 0) return false;
+    const cleanId = gameId.trim();
+    const prev = this.minigameBest[cleanId] || 0;
     const rounded = Math.round(score);
     const isBest = rounded > prev;
     if (isBest) {
-      this.minigameBest[gameId] = rounded;
+      this.minigameBest[cleanId] = rounded;
       this.save();
     }
     this._emit('minigameScore', {
-      gameId,
+      gameId: cleanId,
       score: rounded,
-      best: this.minigameBest[gameId] || rounded,
+      best: this.minigameBest[cleanId] || rounded,
       isBest,
     });
     return isBest;

@@ -782,7 +782,7 @@ ruby.ct-ruby rt {
   flex-direction: column;
   gap: 7px;
   pointer-events: auto;
-  max-width: min(380px, 44vw);
+  max-width: min(360px, 34vw);
   min-width: 0;
 }
 
@@ -791,7 +791,7 @@ ruby.ct-ruby rt {
   align-items: center;
   gap: 10px;
   padding: 7px 14px;
-  max-width: 380px;
+  max-width: 360px;
   min-width: 0;
   background: rgba(15, 23, 42, 0.88);
   color: #fffbeb;
@@ -858,6 +858,7 @@ ruby.ct-ruby rt {
   align-items: flex-end;
   gap: 7px;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .ct-hud-stats {
@@ -896,24 +897,32 @@ ruby.ct-ruby rt {
 .ct-toolbar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+@media (min-width: 1080px) {
+  .ct-toolbar {
+    flex-wrap: nowrap;
+  }
 }
 
 .ct-tool-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
+  gap: 4px;
+  padding: 5px 8px;
   background: rgba(15, 23, 42, 0.88);
   color: #fffbeb;
   border: 2px solid rgba(253, 230, 138, 0.65);
   border-radius: 9px;
   font-family: var(--ct-font-ui);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.35);
   transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
@@ -928,7 +937,13 @@ ruby.ct-ruby rt {
 .ct-tool-btn .ct-tool-cjk {
   font-family: var(--ct-font-cjk);
   color: #fbbf24;
-  font-size: 13px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 1120px) and (min-width: 821px) {
+  .ct-tool-btn .ct-tool-label {
+    display: none;
+  }
 }
 
 .ct-tool-btn .ct-kbd {
@@ -1281,6 +1296,28 @@ ruby.ct-ruby rt {
   border-color: var(--ct-jade);
   transform: translateX(4px);
   outline: none;
+}
+
+.ct-choice-btn.tried-wrong {
+  background: #fff1f2;
+  border-color: #fda4af;
+  color: #881337;
+  opacity: 0.78;
+}
+
+.ct-dialogue-hint {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff1f2;
+  border: 2px solid #fb7185;
+  border-left: 5px solid var(--ct-coral);
+  font-size: 13.5px;
+  color: #881337;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: ctPopIn 0.16s ease-out;
 }
 
 .ct-dialogue-footer {
@@ -2113,18 +2150,18 @@ ruby.ct-ruby rt {
 .ct-map-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 2.5px solid var(--ct-ink);
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 2px solid var(--ct-ink);
   background: var(--ct-parchment);
   color: var(--ct-ink);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.55);
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.55);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
   transition: transform 0.12s ease, background 0.12s ease;
 }
@@ -2157,10 +2194,10 @@ ruby.ct-ruby rt {
   background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 48%, #e2d5b5 50%, #fffbeb 52%, #fef3c7 100%);
   border: 3px solid #92400e;
   border-radius: 14px;
-  padding: 18px;
+  padding: 16px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 13px;
 }
 
 .ct-stamp-slot {
@@ -2430,6 +2467,152 @@ ruby.ct-ruby rt {
 .ct-sk-item-btn.selected-mod.hot {
   background: #fee2e2;
   border-color: #dc2626;
+}
+
+/* ==========================================================================
+   9. CHOP TRIAL MODAL & BAG / QUEST JOURNAL MODAL
+   ========================================================================== */
+.ct-trial-banner {
+  background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #991b1b 100%);
+  color: #fffbeb;
+  border: 3px solid #f59e0b;
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(127, 29, 29, 0.28);
+}
+
+.ct-stamp-slam-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 8px;
+  text-align: center;
+}
+
+.ct-stamp-slam-seal {
+  width: 118px;
+  height: 118px;
+  border-radius: 18px;
+  border: 5px solid #dc2626;
+  color: #dc2626;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.08) 0%, rgba(220, 38, 38, 0.2) 100%);
+  box-shadow: inset 0 0 0 4px #fffbeb, inset 0 0 0 7px #dc2626, 0 10px 28px rgba(185, 28, 28, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ct-font-cjk);
+  font-weight: 900;
+  animation: ctStampSlam 0.45s cubic-bezier(0.2, 1.25, 0.4, 1) forwards;
+}
+
+/* Bag & Quest Journal */
+.ct-bag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 12px;
+}
+
+.ct-item-card {
+  background: #fff;
+  border: 2.5px solid var(--ct-jade-dark);
+  border-radius: 13px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 4px 0 rgba(20, 83, 45, 0.18);
+}
+
+.ct-item-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ct-item-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid #b45309;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.ct-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-quest-card {
+  background: #fff;
+  border: 2.5px solid rgba(20, 83, 45, 0.35);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ct-quest-card.active {
+  border-color: var(--ct-coral);
+  background: linear-gradient(180deg, #fffbeb 0%, #fff 100%);
+  box-shadow: 0 4px 0 rgba(225, 29, 72, 0.22);
+}
+
+.ct-quest-card.done {
+  border-color: var(--ct-jade);
+  background: #f0fdf4;
+}
+
+.ct-quest-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.ct-quest-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.ct-quest-step.done {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.ct-quest-step.current {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #78350f;
+  font-weight: 800;
+}
+
+@keyframes ctStampSlam {
+  0% { opacity: 0; transform: scale(2.2) rotate(-22deg); }
+  65% { opacity: 1; transform: scale(0.92) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-7deg); }
 }
 
 /* ==========================================================================
@@ -2720,9 +2903,10 @@ ruby.ct-ruby rt {
 
   /* Guangzhou Map mobile */
   .ct-map-node {
-    font-size: 10px;
-    padding: 4px 6px;
-    gap: 3px;
+    font-size: 9px;
+    padding: 2px 5px;
+    gap: 2px;
+    border-width: 1.5px;
   }
 
   /* Minigames & Smart Test mobile */
@@ -2783,6 +2967,13 @@ ruby.ct-ruby rt {
     padding: 12px;
     gap: 10px;
     grid-template-columns: 1fr;
+  }
+  .ct-bag-grid {
+    grid-template-columns: 1fr;
+  }
+  .ct-trial-banner {
+    padding: 10px 12px;
+    gap: 10px;
   }
 }
 

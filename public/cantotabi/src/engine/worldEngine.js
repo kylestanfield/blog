@@ -27,6 +27,7 @@ export class WorldEngine {
     maps,
     audioEngine = null,
     getCurrentQuest = null,
+    getCurrentQuestStep = null,
     onDialogue = () => {},
     onAction = () => {},
     onAreaChange = () => {},
@@ -37,6 +38,7 @@ export class WorldEngine {
     this.maps = maps;
     this.audioEngine = audioEngine;
     this.getCurrentQuest = getCurrentQuest;
+    this.getCurrentQuestStep = getCurrentQuestStep;
     this.onDialogue = onDialogue;
     this.onAction = onAction;
     this.onAreaChange = onAreaChange;
@@ -548,6 +550,25 @@ export class WorldEngine {
     if (cond.lessonDone !== undefined) {
       if (!checkList(cond.lessonDone, (id) => gs.completedLessons.has(id))) return false;
     }
+    if (cond.allLessonsDone !== undefined) {
+      if (!checkList(cond.allLessonsDone, (id) => gs.completedLessons.has(id))) return false;
+    }
+    if (cond.anyLessonDone !== undefined) {
+      const list = Array.isArray(cond.anyLessonDone) ? cond.anyLessonDone : [cond.anyLessonDone];
+      if (!list.some((id) => gs.completedLessons.has(id))) return false;
+    }
+    if (cond.trialDone !== undefined) {
+      if (!checkList(cond.trialDone, (id) => gs.completedTrials?.has(id))) return false;
+    }
+    if (cond.trialNotDone !== undefined) {
+      if (!checkList(cond.trialNotDone, (id) => !gs.completedTrials?.has(id))) return false;
+    }
+    if (cond.hasItem !== undefined) {
+      if (!checkList(cond.hasItem, (id) => gs.hasItem(id))) return false;
+    }
+    if (cond.notHasItem !== undefined) {
+      if (!checkList(cond.notHasItem, (id) => !gs.hasItem(id))) return false;
+    }
     if (cond.questCompleted !== undefined) {
       if (!checkList(cond.questCompleted, (id) => gs.completedQuests.has(id))) return false;
     }
@@ -572,6 +593,13 @@ export class WorldEngine {
     }
     if (cond.flagNotSet !== undefined) {
       if (!checkList(cond.flagNotSet, (k) => !gs.getFlag(k))) return false;
+    }
+    if (cond.allFlagsSet !== undefined) {
+      if (!checkList(cond.allFlagsSet, (k) => Boolean(gs.getFlag(k)))) return false;
+    }
+    if (cond.anyFlagSet !== undefined) {
+      const list = Array.isArray(cond.anyFlagSet) ? cond.anyFlagSet : [cond.anyFlagSet];
+      if (!list.some((k) => Boolean(gs.getFlag(k)))) return false;
     }
     if (cond.wordLearned !== undefined) {
       if (!checkList(cond.wordLearned, (id) => gs.learnedWords.has(id))) return false;
@@ -607,23 +635,33 @@ export class WorldEngine {
     for (const line of branch.lines || []) {
       if (Array.isArray(line.choices)) {
         for (const ch of line.choices) {
-          actions.push(...normalizeActions(ch.action));
+          if (!ch?.isWrong) {
+            actions.push(...normalizeActions(ch.action));
+          }
         }
       }
     }
 
     const hasAction = (type) => actions.some((a) => a && a.type === type);
 
-    // Ready to turn in quest or award stamp
-    const earnStampAct = actions.find((a) => a?.type === 'earnStamp' && !this.gameState.stamps.has(a.stampId));
+    // 1. Ready for Chop Trial, item delivery, quest turn-in, or Chop Stamp award ('?')
+    const chopTrialAct = actions.find(
+      (a) => a?.type === 'startChopTrial' && !this.gameState.completedTrials?.has(a.trialId)
+    );
+    const earnStampAct = actions.find(
+      (a) => a?.type === 'earnStamp' && !this.gameState.stamps.has(a.stampId)
+    );
     const completeQuestAct = actions.find(
       (a) => a?.type === 'completeQuest' && !this.gameState.completedQuests.has(a.questId)
     );
-    if (earnStampAct || completeQuestAct) {
+    const deliveryAct = actions.find(
+      (a) => a?.type === 'takeItem' && this.gameState.hasItem(a.itemId)
+    );
+    if (chopTrialAct || earnStampAct || completeQuestAct || deliveryAct) {
       return '?';
     }
 
-    // Has an uncompleted lesson to teach
+    // 2. Has an uncompleted micro-lesson to teach ('!')
     const lessonAct = actions.find(
       (a) => a?.type === 'startLesson' && !this.gameState.completedLessons.has(a.lessonId)
     );
@@ -631,13 +669,29 @@ export class WorldEngine {
       return '!';
     }
 
-    // Active quest target NPC
+    // 3. Active quest step explicitly targets this NPC on the current map ('!' or '?')
     const currentQuest = this.getCurrentQuest ? this.getCurrentQuest(this.gameState) : null;
-    if (currentQuest && currentQuest.giverNpcId === npc.id && !this.gameState.completedQuests.has(currentQuest.id)) {
+    if (currentQuest && !this.gameState.completedQuests.has(currentQuest.id)) {
+      const activeStep = this.getCurrentQuestStep
+        ? this.getCurrentQuestStep(currentQuest, this.gameState)
+        : null;
+      if (activeStep && activeStep.targetNpcId === npc.id) {
+        return activeStep.marker || (activeStep.isTurnIn ? '?' : '!');
+      }
+      if (!activeStep && currentQuest.giverNpcId === npc.id) {
+        return '!';
+      }
+    }
+
+    // 4. Offers a new key item not yet owned ('!')
+    const giveItemAct = actions.find(
+      (a) => a?.type === 'giveItem' && !this.gameState.hasItem(a.itemId)
+    );
+    if (giveItemAct) {
       return '!';
     }
 
-    // Minigame or Smart Test host
+    // 5. Minigame or Smart Test host ('★' -> rendered as ♪)
     if (hasAction('openMinigame') || hasAction('openSmartTest')) {
       return '★';
     }
@@ -655,6 +709,20 @@ export class WorldEngine {
           if (added.length > 0) {
             this.audioEngine?.playSfx('lesson');
             this.onToast('New Cantonese Unlocked!', `Learned ${added.length} word${added.length > 1 ? 's' : ''}`, '📖');
+          }
+          break;
+        }
+        case 'giveItem': {
+          const isNew = this.gameState.addItem(action.itemId);
+          if (isNew) {
+            this.audioEngine?.playSfx('confirm');
+          }
+          break;
+        }
+        case 'takeItem': {
+          const removed = this.gameState.removeItem(action.itemId);
+          if (removed) {
+            this.audioEngine?.playSfx('select');
           }
           break;
         }
@@ -690,11 +758,14 @@ export class WorldEngine {
           break;
         }
         case 'startLesson':
+        case 'startChopTrial':
         case 'openMinigame':
         case 'openSmartTest':
         case 'openCantoDex':
         case 'openStamps':
-        case 'openMap': {
+        case 'openMap':
+        case 'openBag':
+        case 'openQuests': {
           this.onAction(action);
           break;
         }

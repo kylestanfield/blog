@@ -1,6 +1,8 @@
 // CantoTabi (粵旅) — Wagotabi-style Guangzhou Cantonese Grammar Curriculum
-// 12 core spoken Guangzhou Cantonese grammar patterns across Chapters 1–6 (2 per chapter).
+// 24 core spoken Guangzhou Cantonese grammar patterns across Chapters 1–12 (2 per chapter).
 // Strict 1-to-1 CJK/Jyutping syllable parity and literal English translations.
+
+import { GRAMMAR_POINTS_EXP } from './grammar_exp.js';
 
 export const GRAMMAR_POINTS = [
   // =========================================================================
@@ -9,7 +11,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_hai_neg',
     chapter: 1,
-    lessonId: 'lesson_1',
+    lessonId: 'lesson_1b',
     title: 'Identity (係) & Negation (唔)',
     cantoTitle: '身份「係」與否定「唔」',
     jyutpingTitle: 'san1 fan2 hai6 jyu5 fau2 ding6 m4',
@@ -77,7 +79,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_ge_poss',
     chapter: 1,
-    lessonId: 'lesson_1',
+    lessonId: 'lesson_1d',
     title: 'Possession (嘅 ge3)',
     cantoTitle: '領屬助詞「嘅」',
     jyutpingTitle: 'ling5 suk6 zo6 ci4 ge3',
@@ -148,7 +150,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_classifiers',
     chapter: 2,
-    lessonId: 'lesson_2',
+    lessonId: 'lesson_2b',
     title: 'Measure Words / Classifiers (量詞)',
     cantoTitle: '數量結構與量詞',
     jyutpingTitle: 'sou3 loeng6 git3 gau3 jyu5 loeng6 ci4',
@@ -216,7 +218,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_adj_noun_want',
     chapter: 2,
-    lessonId: 'lesson_2',
+    lessonId: 'lesson_2d',
     title: 'Ordering (要 / 唔要) & Modifiers First',
     cantoTitle: '點餐「要／唔要」與形容詞前置',
     jyutpingTitle: 'dim2 caan1 jiu3 m4 jiu3 jyu5 jing4 jung4 ci4 cin4 zi3',
@@ -289,7 +291,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_no_hai_adj',
     chapter: 3,
-    lessonId: 'lesson_3',
+    lessonId: 'lesson_3b',
     title: 'No 係 Before Adjectives! (好 + Adj)',
     cantoTitle: '形容詞謂語：「好」代「係」',
     jyutpingTitle: 'jing4 jung4 ci4 wai6 jyu5: hou2 doi6 hai6',
@@ -357,7 +359,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_insitu_q',
     chapter: 3,
-    lessonId: 'lesson_3',
+    lessonId: 'lesson_3d',
     title: 'Demonstratives (呢個/嗰個) & In-Situ Questions (幾多錢)',
     cantoTitle: '指示代詞與原位疑問「幾多錢」',
     jyutpingTitle: 'zi2 si6 doi6 ci4 jyu5 jyun4 wai6 ji4 man6 gei2 do1 cin2',
@@ -427,7 +429,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_heoi_place',
     chapter: 4,
-    lessonId: 'lesson_4',
+    lessonId: 'lesson_4b',
     title: 'Going Places (去 + Place) & In-Situ 邊度',
     cantoTitle: '趨向「去＋地點」與「邊度」',
     jyutpingTitle: 'ceoi1 hoeng3 heoi3 dei6 dim2 jyu5 bin1 dou6',
@@ -495,7 +497,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_hai2_loc',
     chapter: 4,
-    lessonId: 'lesson_4',
+    lessonId: 'lesson_4d',
     title: 'Location with 喺 (hai2) & Directions',
     cantoTitle: '方位「喺」與指路',
     jyutpingTitle: 'fong1 wai2 hai2 jyu5 zi2 lou6',
@@ -566,7 +568,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_anota',
     chapter: 5,
-    lessonId: 'lesson_5',
+    lessonId: 'lesson_5b',
     title: 'A-not-A Yes/No Questions (V 唔 V)',
     cantoTitle: '正反問句「A 唔 A」',
     jyutpingTitle: 'zing3 faan2 man6 geoi3 A m4 A',
@@ -634,7 +636,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_sfp_zo',
     chapter: 5,
-    lessonId: 'lesson_5',
+    lessonId: 'lesson_5d',
     title: 'Completed Action (咗 zo2) & Particles (呀/啦/嗎)',
     cantoTitle: '完成體「咗」與句末語氣詞',
     jyutpingTitle: 'jyun4 sing4 tai2 zo2 jyu5 geoi3 mut6 jyu5 hei3 ci4',
@@ -705,7 +707,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_time_first',
     chapter: 6,
-    lessonId: 'lesson_6',
+    lessonId: 'lesson_6b',
     title: 'Time-First Word Order (Time + Subject + Verb)',
     cantoTitle: '時間詞前置語序',
     jyutpingTitle: 'si4 gaan3 ci4 cin4 zi3 jyu5 zeoi6',
@@ -773,7 +775,7 @@ export const GRAMMAR_POINTS = [
   {
     id: 'gr_sik_ability',
     chapter: 6,
-    lessonId: 'lesson_6',
+    lessonId: 'lesson_6d',
     title: 'Learned Ability (識 / 唔識) & 乜嘢 Questions',
     cantoTitle: '能力「識／唔識」與「乜嘢」疑問',
     jyutpingTitle: 'nang4 lik6 sik1 m4 sik1 jyu5 mat1 je5 ji4 man6',
@@ -837,6 +839,7 @@ export const GRAMMAR_POINTS = [
       },
     ],
   },
+  ...GRAMMAR_POINTS_EXP,
 ];
 
 export const GRAMMAR_BY_ID = Object.fromEntries(GRAMMAR_POINTS.map((g) => [g.id, g]));
@@ -857,5 +860,7 @@ export function getUnlockedGrammar(completedLessons) {
   } else {
     doneSet = new Set();
   }
-  return GRAMMAR_POINTS.filter((g) => doneSet.has(g.lessonId));
+  return GRAMMAR_POINTS.filter(
+    (g) => doneSet.has(g.lessonId) || doneSet.has(`lesson_${g.chapter}`),
+  );
 }

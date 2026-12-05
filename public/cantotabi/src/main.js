@@ -1,3 +1,4 @@
+import { CHAPTER_BY_NUMBER, CHAPTER_REGISTRY } from './contracts.js';
 import { GameState } from './engine/gameState.js';
 import { InputManager } from './engine/input.js';
 import { WorldEngine } from './engine/worldEngine.js';
@@ -5,7 +6,14 @@ import { WorldRenderer } from './graphics/renderer.js';
 import { MAPS } from './data/maps.js';
 import { LESSONS_BY_ID } from './data/lessons.js';
 import { GRAMMAR_BY_ID } from './data/grammar.js';
-import { CHOP_STAMPS_BY_ID, QUESTS_BY_ID, getCurrentMainQuest } from './data/quests.js';
+import { ITEMS_BY_ID } from './data/items.js';
+import { CHOP_TRIALS_BY_ID } from './data/trials.js';
+import {
+  CHOP_STAMPS_BY_ID,
+  QUESTS_BY_ID,
+  getCurrentMainQuest,
+  getCurrentStep,
+} from './data/quests.js';
 import { VOCAB_BY_ID } from './data/vocab.js';
 import { audioEngine } from './audio/audioEngine.js';
 import { mountTitleScreen } from './ui/titleScreen.js';
@@ -20,6 +28,8 @@ import {
   openStampsModal,
 } from './ui/stampMapModal.js';
 import { openMinigameModal } from './ui/minigames.js';
+import { openChopTrialModal } from './ui/chopTrialModal.js';
+import { openBagQuestModal } from './ui/bagQuestModal.js';
 
 function initApp() {
   const canvas = document.getElementById('game-canvas');
@@ -88,6 +98,23 @@ function initApp() {
         openModal('lesson', { lesson });
         break;
       }
+      case 'startChopTrial': {
+        const trial = CHOP_TRIALS_BY_ID[action.trialId];
+        if (!trial) {
+          console.warn('[main] Unknown trialId:', action.trialId);
+          return;
+        }
+        openModal('chopTrial', { trial });
+        break;
+      }
+      case 'openBag': {
+        openModal('bag', { initialTab: action.tab || 'bag' });
+        break;
+      }
+      case 'openQuests': {
+        openModal('quests', { initialTab: 'quests' });
+        break;
+      }
       case 'openMinigame': {
         openModal('minigames', { gameId: action.gameId || null });
         break;
@@ -118,6 +145,7 @@ function initApp() {
     maps: MAPS,
     audioEngine,
     getCurrentQuest: getCurrentMainQuest,
+    getCurrentQuestStep: getCurrentStep,
     onDialogue(payload) {
       if (!dialogueBox) return;
       input.clearMovement();
@@ -236,6 +264,33 @@ function initApp() {
           }
         },
       });
+    } else if (name === 'bag' || name === 'quests') {
+      handle = openBagQuestModal(modalRoot, {
+        gameState,
+        audioEngine,
+        initialTab: opts.initialTab || (name === 'bag' ? 'bag' : 'quests'),
+        onClose,
+      });
+    } else if (name === 'chopTrial') {
+      const trialObj = opts.trial || (opts.trialId ? CHOP_TRIALS_BY_ID[opts.trialId] : null);
+      if (!trialObj) return;
+      handle = openChopTrialModal(modalRoot, {
+        trial: trialObj,
+        gameState,
+        audioEngine,
+        onComplete: (completedTrial) => {
+          gameState.completeTrial(completedTrial.id, completedTrial.stampId);
+          if (completedTrial.rewardItemId) {
+            gameState.addItem(completedTrial.rewardItemId);
+          }
+          const chMeta = CHAPTER_BY_NUMBER[completedTrial.chapter];
+          if (chMeta?.questId) {
+            gameState.completeQuest(chMeta.questId);
+          }
+          onClose();
+        },
+        onClose,
+      });
     } else if (name === 'lesson') {
       handle = openLessonModal(modalRoot, {
         lesson: opts.lesson,
@@ -343,6 +398,12 @@ function initApp() {
         sfx: gameState.settings.sfxVol,
         voiceRate: gameState.settings.voiceRate,
       });
+    }
+    if (reason === 'addItem' && payload?.itemId) {
+      const item = ITEMS_BY_ID[payload.itemId];
+      if (item) {
+        hud?.showToast?.(`Item Received: ${item.canto}`, `${item.name} · Added to Bag`, item.icon || '🎒');
+      }
     }
     if (reason === 'earnStamp' && payload?.stampId) {
       const stamp = CHOP_STAMPS_BY_ID[payload.stampId];
@@ -456,6 +517,9 @@ function initApp() {
     maps: MAPS,
     vocab: VOCAB_BY_ID,
     grammar: GRAMMAR_BY_ID,
+    items: ITEMS_BY_ID,
+    trials: CHOP_TRIALS_BY_ID,
+    chapters: CHAPTER_REGISTRY,
     lessons: LESSONS_BY_ID,
     quests: QUESTS_BY_ID,
     stamps: CHOP_STAMPS_BY_ID,

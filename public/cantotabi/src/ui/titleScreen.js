@@ -1,4 +1,4 @@
-import { DEFAULT_AVATAR, TONE_META } from '../contracts.js';
+import { DEFAULT_AVATAR, STAMP_IDS, TONE_META } from '../contracts.js';
 import { getPlayerSprite } from '../graphics/sprites.js';
 
 const SKIN_OPTIONS = [
@@ -42,6 +42,12 @@ const MAP_LABELS = {
   guangzhou_metro: '廣州地鐵公園前站 Gongyuanqian Metro',
   liwan_teahouse: '荔灣大茶樓 Liwan Tea House',
   yuexiu_park: '越秀山鎮海樓 Yuexiu Hill',
+  beijing_road: '北京路步行街 Beijing Road',
+  chen_clan: '陳家祠 Chen Clan Hall',
+  lychee_bay: '荔枝灣涌 Lychee Bay',
+  herbal_alley: '西關涼茶舖 Herbal Tea Alley',
+  baiyun_mountain: '白雲山 Baiyun Mountain',
+  canton_tower: '廣州塔海心沙 Canton Tower',
 };
 
 function escapeHtml(str) {
@@ -173,7 +179,7 @@ export function mountTitleScreen(container, { gameState, renderer, audioEngine, 
                     <div class="ct-save-stats">
                       <span>📍 ${escapeHtml(MAP_LABELS[summary.currentMap] || summary.currentMap)}</span>
                       <span>📖 ${summary.learnedCount} words</span>
-                      <span>🟥 ${summary.stampCount}/6 stamps</span>
+                      <span>🟥 ${summary.stampCount}/${STAMP_IDS.length} stamps</span>
                       <span>⏱ ${formatPlayTime(summary.playTimeSec)}</span>
                     </div>
                   </div>
@@ -232,7 +238,7 @@ export function mountTitleScreen(container, { gameState, renderer, audioEngine, 
         </div>
 
         <div style="margin:12px 18px 0;padding:10px 14px;border-radius:10px;background:#fef3c7;border:2px solid #f59e0b;font-size:12.5px;line-height:1.45;color:#78350f;font-weight:700;">
-          🏮 <strong>飲水思源 (When drinking water, remember the source):</strong> Growing up in the 626 on Valley Blvd dim sum &amp; Po-Po's kitchen Cantonese, you're flying to Guangzhou (廣州) to walk your grandparents' old Sai Kwan &amp; Liwan streets — and bring home all 6 Roots Chop Stamps!
+          🏮 <strong>飲水思源 (When drinking water, remember the source):</strong> Growing up in the 626 on Valley Blvd dim sum &amp; Po-Po's kitchen Cantonese, you're flying to Guangzhou (廣州) to walk your grandparents' old Sai Kwan &amp; Liwan streets — and bring home all ${STAMP_IDS.length} Roots Chop Stamps!
         </div>
 
         <div class="ct-customizer-grid">

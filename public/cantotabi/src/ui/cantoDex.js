@@ -529,13 +529,19 @@ export function openCantoDexModal(
                 <div class="ct-dex-filters">
                   <input type="search" class="ct-input ct-dex-search" id="ct-dex-search" value="${escapeHtml(search)}" placeholder="Search English, Jyutping (e.g. naai5), or 漢字..." />
                   <select class="ct-select" id="ct-dex-ch" aria-label="Filter by chapter">
-                    <option value="all" ${chapterFilter === 'all' ? 'selected' : ''}>All Chapters</option>
+                    <option value="all" ${chapterFilter === 'all' ? 'selected' : ''}>All 12 Chapters</option>
                     <option value="1" ${chapterFilter === '1' ? 'selected' : ''}>Ch 1 · Shamian Pier</option>
                     <option value="2" ${chapterFilter === '2' ? 'selected' : ''}>Ch 2 · Sai Kwan Bistro</option>
                     <option value="3" ${chapterFilter === '3' ? 'selected' : ''}>Ch 3 · Shangxiajiu Street</option>
                     <option value="4" ${chapterFilter === '4' ? 'selected' : ''}>Ch 4 · Guangzhou Metro</option>
                     <option value="5" ${chapterFilter === '5' ? 'selected' : ''}>Ch 5 · Liwan Tea House</option>
                     <option value="6" ${chapterFilter === '6' ? 'selected' : ''}>Ch 6 · Yuexiu Hill</option>
+                    <option value="7" ${chapterFilter === '7' ? 'selected' : ''}>Ch 7 · Beijing Road</option>
+                    <option value="8" ${chapterFilter === '8' ? 'selected' : ''}>Ch 8 · Chen Clan Hall</option>
+                    <option value="9" ${chapterFilter === '9' ? 'selected' : ''}>Ch 9 · Lychee Bay</option>
+                    <option value="10" ${chapterFilter === '10' ? 'selected' : ''}>Ch 10 · Herbal Tea Alley</option>
+                    <option value="11" ${chapterFilter === '11' ? 'selected' : ''}>Ch 11 · Baiyun Mountain</option>
+                    <option value="12" ${chapterFilter === '12' ? 'selected' : ''}>Ch 12 · Canton Tower</option>
                   </select>
                   <select class="ct-select" id="ct-dex-status" aria-label="Filter by learned status">
                     <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>All Status</option>
@@ -561,13 +567,19 @@ export function openCantoDexModal(
                 <div class="ct-dex-filters">
                   <input type="search" class="ct-input ct-dex-search" id="ct-gr-search" value="${escapeHtml(grammarSearch)}" placeholder="Search grammar patterns (e.g. 唔, 嘅, classifier, A-not-A, 咗)..." />
                   <select class="ct-select" id="ct-gr-ch" aria-label="Filter grammar by chapter">
-                    <option value="all" ${grammarChapter === 'all' ? 'selected' : ''}>All 6 Chapters (12)</option>
+                    <option value="all" ${grammarChapter === 'all' ? 'selected' : ''}>All 12 Chapters (${GRAMMAR_POINTS.length})</option>
                     <option value="1" ${grammarChapter === '1' ? 'selected' : ''}>Ch 1 · Identity &amp; Possession</option>
                     <option value="2" ${grammarChapter === '2' ? 'selected' : ''}>Ch 2 · Classifiers &amp; Ordering</option>
                     <option value="3" ${grammarChapter === '3' ? 'selected' : ''}>Ch 3 · Adjectives &amp; Questions</option>
                     <option value="4" ${grammarChapter === '4' ? 'selected' : ''}>Ch 4 · Travel &amp; Location (喺)</option>
                     <option value="5" ${grammarChapter === '5' ? 'selected' : ''}>Ch 5 · A-not-A, 咗 &amp; Particles</option>
                     <option value="6" ${grammarChapter === '6' ? 'selected' : ''}>Ch 6 · Time-First &amp; Ability (識)</option>
+                    <option value="7" ${grammarChapter === '7' ? 'selected' : ''}>Ch 7 · Potential (得) &amp; Benefactive (幫/俾)</option>
+                    <option value="8" ${grammarChapter === '8' ? 'selected' : ''}>Ch 8 · Comparisons (過) &amp; 都</option>
+                    <option value="9" ${grammarChapter === '9' ? 'selected' : ''}>Ch 9 · Progressive (緊) &amp; Because/So</option>
+                    <option value="10" ${grammarChapter === '10' ? 'selected' : ''}>Ch 10 · More (啲) &amp; Don't (唔好)</option>
+                    <option value="11" ${grammarChapter === '11' ? 'selected' : ''}>Ch 11 · Experience (過) &amp; Telling Time</option>
+                    <option value="12" ${grammarChapter === '12' ? 'selected' : ''}>Ch 12 · Future (會) &amp; 越…越…</option>
                   </select>
                 </div>
 
