@@ -60,6 +60,7 @@ export function createDialogueBox(
   let currentPayload = null;
   let lineIndex = 0;
   let showTranslation = false;
+  let showSpokenCaption = false;
   let activePopover = null;
   let keyHandler = null;
 
@@ -178,6 +179,7 @@ export function createDialogueBox(
     if (lineIndex + 1 < lines.length) {
       lineIndex += 1;
       showTranslation = false;
+      showSpokenCaption = false;
       audioEngine?.playSfx?.('blip');
       render();
     } else {
@@ -224,6 +226,7 @@ export function createDialogueBox(
     }
 
     const speakInfo = getSpeakPayloadFromLine(line);
+    const fullCanto = typeof line === 'object' ? line.fullCanto || line.canto || '' : '';
     const englishFull = typeof line === 'object' ? line.englishFull || line.english || '' : '';
     const choices = typeof line === 'object' && Array.isArray(line.choices) ? line.choices : [];
     const isLast = lineIndex >= lines.length - 1;
@@ -251,8 +254,8 @@ export function createDialogueBox(
                     : ''
                 }
                 ${
-                  englishFull
-                    ? `<button type="button" class="ct-btn ct-btn-sm ${showTranslation ? 'ct-btn-jade' : 'ct-btn-ghost'}" id="ct-dlg-translate" title="Toggle English translation">譯 ${showTranslation ? 'Hide EN' : 'Peek EN'}</button>`
+                  englishFull || fullCanto
+                    ? `<button type="button" class="ct-btn ct-btn-sm ${showTranslation ? 'ct-btn-jade' : 'ct-btn-ghost'}" id="ct-dlg-translate" title="Toggle exact Cantonese & English subtitle">譯 ${showTranslation ? 'Hide Subtitle' : 'Full Subtitle'}</button>`
                     : ''
                 }
                 <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-dlg-close" title="Close (Esc)">✕</button>
@@ -262,8 +265,11 @@ export function createDialogueBox(
             <div class="ct-dialogue-text ${modeClass}" id="ct-dlg-text">${bodyHtml}</div>
 
             ${
-              englishFull && showTranslation
-                ? `<div class="ct-dialogue-translation">🇬🇧 ${escapeHtml(englishFull)}</div>`
+              (showTranslation && (fullCanto || englishFull)) || (showSpokenCaption && fullCanto)
+                ? `<div class="ct-dialogue-translation" id="ct-dlg-subtitle">
+                    ${fullCanto ? `<div class="ct-cjk" style="color:#14532d;font-size:15px;font-weight:900;margin-bottom:${showTranslation && englishFull ? '3px' : '0'};">🗣️ ${escapeHtml(fullCanto)}</div>` : ''}
+                    ${showTranslation && englishFull ? `<div>🇬🇧 ${escapeHtml(englishFull)}</div>` : ''}
+                  </div>`
                 : ''
             }
 
@@ -332,7 +338,12 @@ export function createDialogueBox(
 
     container.querySelector('#ct-dlg-listen')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      audioEngine?.speakCantonese?.(speakInfo.text, {
+      const spokenText = fullCanto || speakInfo.text;
+      if (fullCanto && !showSpokenCaption) {
+        showSpokenCaption = true;
+        render();
+      }
+      audioEngine?.speakCantonese?.(spokenText, {
         jyutping: speakInfo.jyutping,
         tones: speakInfo.tones,
       });
@@ -368,6 +379,7 @@ export function createDialogueBox(
         if (typeof choice.nextLineIndex === 'number' && lines[choice.nextLineIndex]) {
           lineIndex = choice.nextLineIndex;
           showTranslation = false;
+          showSpokenCaption = false;
           if (actionToRun) onAction?.(actionToRun);
           render();
           return;
@@ -379,6 +391,7 @@ export function createDialogueBox(
           currentPayload = { ...currentPayload, lines: nextLines };
           lineIndex += 1;
           showTranslation = false;
+          showSpokenCaption = false;
           if (actionToRun) onAction?.(actionToRun);
           render();
           return;
@@ -437,6 +450,7 @@ export function createDialogueBox(
     currentPayload = payload;
     lineIndex = 0;
     showTranslation = false;
+    showSpokenCaption = false;
     openState = true;
     bindKeys();
     render();

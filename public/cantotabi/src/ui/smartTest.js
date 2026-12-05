@@ -484,8 +484,9 @@ export function openSmartTestModal(
 
     // Audio controls
     backdrop.querySelector('#ct-st-play')?.addEventListener('click', () => {
-      audioEngine?.speakCantonese?.(q.audioText || q.trad, {
-        jyutping: q.jyutping || q.npcJyutping,
+      const spoken = q.type === 'dialogue' ? (q.npcCanto || q.audioText) : (q.audioText || q.trad);
+      audioEngine?.speakCantonese?.(spoken, {
+        jyutping: q.type === 'dialogue' ? q.npcJyutping : (q.jyutping || q.npcJyutping),
         tones: q.tones,
       });
     });

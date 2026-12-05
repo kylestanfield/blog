@@ -13,9 +13,9 @@ export const LESSONS = [
     jyutpingTitle: 'saa1 min2 maa5 tau4: man6 hau6 jyu5 zi6 ngo5 gaai3 siu6',
     subtitle: 'Fresh off the plane from LAX & the 626! Turn Po-Po’s kitchen Cantonese into real Shamian Pier greetings and nail 唔該 vs 多謝.',
     introQuote: {
-      canto: '早晨呀！由洛杉磯飛返嚟廣州辛苦晒！',
-      jyutping: 'zou2 san4 aa3! jau4 lok3 caam3 gei1 fei1 faan1 lai4 gwong2 zau1 san1 fu2 saai3!',
-      english: 'Good morning! What a long flight from LA back to Guangzhou — welcome home!',
+      canto: '早晨呀！歡迎由洛杉磯返嚟廣州！',
+      jyutping: 'zou2 san4 aa3! fun1 jing4 jau4 lok6 caam3 gei1 faan1 lai4 gwong2 zau1!',
+      english: 'Good morning! Welcome back to Guangzhou from Los Angeles!',
     },
     wordIds: [
       'nei_hou', 'zou_san', 'm_goi', 'do_ze', 'zoi_gin',
@@ -106,9 +106,9 @@ export const LESSONS = [
     jyutpingTitle: 'sai1 gwaan1 sik6 si3: lok6 daan1 dim2 caan1',
     subtitle: 'Move past pointing at photos on Valley Blvd! Order iced milk tea and silky stone-milled Sai Kwan cheung fun in real Cantonese.',
     introQuote: {
-      canto: '626 返嚟嘅靚女呀？試下我哋真正西關腸粉啦！',
-      jyutping: '626 faan1 lai4 ge3 leng3 neoi2 aa3? si3 haa5 ngo5 dei6 zan1 zing3 sai1 gwaan1 coeng2 fan2 laa1!',
-      english: 'Back from the 626, sweetheart? Come try authentic Sai Kwan cheung fun!',
+      canto: '由聖蓋博返嚟嘅朋友呀？試下我哋正宗西關腸粉啦！',
+      jyutping: 'jau4 sing3 goi3 bok3 faan1 lai4 ge3 pang4 jau5 aa3? si3 haa5 ngo5 dei6 zing3 zung1 sai1 gwaan1 coeng2 fan2 laa1!',
+      english: 'Friend returning from San Gabriel? Try our authentic Sai Kwan cheung fun!',
     },
     wordIds: [
       'jam_caa', 'naai_caa', 'coeng_fan', 'dung', 'jit',
@@ -201,7 +201,7 @@ export const LESSONS = [
     introQuote: {
       canto: '買手信返去俾婆婆呀？跟我學講價啦，平靚正！',
       jyutping: 'maai5 sau2 seon3 faan1 heoi3 bei2 po4 po2 aa3? gan1 ngo5 hok6 gong2 gaa3 laa1, peng4 leng3 zeng3!',
-      english: 'Buying souvenirs to bring home to Po-Po? Learn to bargain with me — cheap, gorgeous, and top-notch!',
+      english: 'Buying souvenirs to bring back for Po-Po? Learn to bargain with me — cheap, beautiful, and great!',
     },
     wordIds: [
       'jat', 'ji', 'saam', 'sei', 'ng', 'sap',
@@ -292,9 +292,9 @@ export const LESSONS = [
     jyutpingTitle: 'gwong2 zau1 dei6 tit3 gung1 jyun4 cin4 zaam6: man6 lou6 jyu5 gaau1 tung1',
     subtitle: 'Goodbye 10 Freeway traffic! Navigate Guangzhou Metro’s historic Gongyuanqian interchange and ask directions in pure Cantonese.',
     introQuote: {
-      canto: '呢度唔會似 10 號公路咁塞車！搭廣州地鐵想去邊度都得！',
-      jyutping: 'ni1 dou6 m4 wui5 ci5 sap6 hou6 gung1 lou6 gam3 sak1 ce1! daap3 gwong2 zau1 dei6 tit3 soeng2 heoi3 bin1 dou6 dou1 dak1!',
-      english: 'No 10 Freeway gridlock down here! Ride Guangzhou Metro anywhere you want to go!',
+      canto: '呢度唔會似十號公路咁塞車！搭廣州地鐵去邊度都得！',
+      jyutping: 'ni1 dou6 m4 wui5 ci5 sap6 hou6 gung1 lou6 gam3 sak1 ce1! daap3 gwong2 zau1 dei6 tit3 heoi3 bin1 dou6 dou1 dak1!',
+      english: 'Here there is no traffic jam like Highway 10! Take Guangzhou Metro to go anywhere!',
     },
     wordIds: [
       'heoi', 'bin_dou', 'zo', 'jau', 'zik_haang',
@@ -387,7 +387,7 @@ export const LESSONS = [
     introQuote: {
       canto: '聖蓋博飲茶好熱鬧，但荔灣茶樓先係一盅兩件嘅發源地！快啲食啦！',
       jyutping: 'sing3 goi3 bok3 jam2 caa4 hou2 jit6 naau6, daan6 lai6 waan1 caa4 lau4 sin1 hai6 jat1 zung1 loeng5 gin6 ge3 faat3 jyun4 dei6! faai3 di1 sik6 laa1!',
-      english: 'SGV yum cha is lively, sure — but Liwan Tea House is where 一盅兩件 was born! Tuck in!',
+      english: 'Yum cha in San Gabriel is very lively, but Liwan Tea House is the birthplace of one-pot-two-plates! Hurry and eat!',
     },
     wordIds: [
       'sik', 'jam', 'zung_ji', 'm_zung_ji',
@@ -480,7 +480,7 @@ export const LESSONS = [
     introQuote: {
       canto: '飲水思源！由聖蓋博飛返廣州學廣東話，婆婆一定好開心！',
       jyutping: 'jam2 seoi2 si1 jyun4! jau4 sing3 goi3 bok3 fei1 faan1 gwong2 zau1 hok6 gwong2 dung1 waa2, po4 po2 jat1 ding6 hou2 hoi1 sam1!',
-      english: 'When drinking water, remember the source! Flying from San Gabriel back to Guangzhou to learn Cantonese — your Po-Po will be beaming!',
+      english: 'When drinking water, remember the source! Flying back from San Gabriel to Guangzhou to learn Cantonese, Po-Po will definitely be very happy!',
     },
     wordIds: [
       'gam_jat', 'ting_jat', 'zou_mat_je', 'sik_know', 'm_sik',
@@ -538,8 +538,8 @@ export const LESSONS = [
         cantoPrompt: '廣州好靚，我好開心！',
         targetWordId: 'hoi_sam',
         options: [
-          { label: 'Guangzhou is so beautiful, I am so happy!', sub: '廣州好靚，我好開心！', value: 'happy_view', correct: true },
-          { label: 'Tomorrow I am going home by Metro.', sub: '聽日我搭地鐵返屋企。', value: 'metro_home', correct: false },
+          { label: 'Guangzhou is very beautiful, I am very happy!', sub: '廣州好靚，我好開心！', value: 'happy_view', correct: true },
+          { label: 'Tomorrow I take the Metro to go home.', sub: '聽日我搭地鐵返屋企。', value: 'metro_home', correct: false },
           { label: 'I don’t know what you are doing today.', sub: '我唔識你今日做乜嘢。', value: 'dont_know', correct: false },
         ],
         explanation: '好靚 (so beautiful) + 好開心 (so happy) — you’ve truly bridged the 626 and Guangzhou!',
@@ -547,7 +547,7 @@ export const LESSONS = [
       {
         id: 'l6_c3',
         type: 'choice',
-        prompt: 'How do you proudly tell Po-Po and Grandmaster Wong "I love learning Cantonese!"?',
+        prompt: 'How do you proudly tell Po-Po and Grandmaster Wong "I really like learning Cantonese!"?',
         targetWordId: 'gwong_dung_waa',
         options: [
           { label: '我好鍾意學廣東話！', sub: 'ngo5 hou2 zung1 ji3 hok6 gwong2 dung1 waa2!', value: 'love_canto', correct: true },

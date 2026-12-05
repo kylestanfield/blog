@@ -35,7 +35,7 @@ export const VOCAB = [
     cultureNote: 'A warm, polite greeting across Guangzhou. Along the Pearl River promenade in the morning, locals love saying 早晨 (zou2 san4) instead!',
     examples: [
       { canto: '你好，我係阿明。', jyutping: 'nei5 hou2, ngo5 hai6 aa3 ming4.', english: 'Hello, I am Ming.' },
-      { canto: '你好呀，朋友！', jyutping: 'nei5 hou2 aa3, pang4 jau5!', english: 'Hello there, friend!' },
+      { canto: '你好呀，朋友！', jyutping: 'nei5 hou2 aa3, pang4 jau5!', english: 'Hello, friend!' },
     ],
   },
   {
@@ -54,7 +54,7 @@ export const VOCAB = [
     radicalHint: 'Both 早 and 晨 carry the 日 (sun) radical — greeting the morning sun over the Pearl River!',
     cultureNote: 'One of Guangzhou’s most beloved daily greetings. You will hear 早晨 everywhere from morning tai chi groups on Shamian Island to Pearl River ferry commuters.',
     examples: [
-      { canto: '早晨！今日好靚呀。', jyutping: 'zou2 san4! gam1 jat6 hou2 leng3 aa3.', english: 'Good morning! Today is so lovely.' },
+      { canto: '早晨！今日好靚呀。', jyutping: 'zou2 san4! gam1 jat6 hou2 leng3 aa3.', english: 'Good morning! Today is very beautiful.' },
     ],
   },
   {
@@ -73,8 +73,8 @@ export const VOCAB = [
     radicalHint: '唔 has 口 (mouth) on the left — a signature spoken Cantonese character pronounced as a syllabic "m4"!',
     cultureNote: 'THE most essential polite word in Guangzhou! Use 唔該 to say "excuse me", "please", or "thank you" for any service, help, or favor (like ordering cheung fun or passing on the Metro).',
     examples: [
-      { canto: '唔該，一杯凍奶茶。', jyutping: 'm4 goi1, jat1 bui1 dung3 naai5 caa4.', english: 'Excuse me / please, one iced milk tea.' },
-      { canto: '唔該晒！', jyutping: 'm4 goi1 saai3!', english: 'Thank you so much (for helping)!' },
+      { canto: '唔該，一杯凍奶茶。', jyutping: 'm4 goi1, jat1 bui1 dung3 naai5 caa4.', english: 'Excuse me, one cup of iced milk tea.' },
+      { canto: '唔該晒！', jyutping: 'm4 goi1 saai3!', english: 'Thank you very much!' },
     ],
   },
   {
@@ -167,7 +167,7 @@ export const VOCAB = [
     radicalHint: 'Person radical 亻 + 系. Distinct from Mandarin 是 — spoken Cantonese uses 係 (hai6)!',
     cultureNote: '係 doubles as both the verb "to be" (for nouns) and a conversational "yes / that’s right" (係呀 hai6 aa3).',
     examples: [
-      { canto: '係呀，呢度係廣州！', jyutping: 'hai6 aa3, ni1 dou6 hai6 gwong2 zau1!', english: 'Yes, this is Guangzhou!' },
+      { canto: '係呀，呢度係廣州！', jyutping: 'hai6 aa3, ni1 dou6 hai6 gwong2 zau1!', english: 'Yes, this place is Guangzhou!' },
     ],
   },
   {
@@ -224,7 +224,7 @@ export const VOCAB = [
     radicalHint: '廣 (broad) rises on Tone 2, and 州 (river prefecture — notice the flowing water strokes!) rings on high Tone 1.',
     cultureNote: 'The historic birthplace of Cantonese (廣府話) and Lingnan culture, nicknamed 羊城 ("City of Rams") and 花城 ("Flower City") for over 2,200 years!',
     examples: [
-      { canto: '廣州好靚呀！', jyutping: 'gwong2 zau1 hou2 leng3 aa3!', english: 'Guangzhou is so beautiful!' },
+      { canto: '廣州好靚呀！', jyutping: 'gwong2 zau1 hou2 leng3 aa3!', english: 'Guangzhou is very beautiful!' },
     ],
   },
 
@@ -266,7 +266,7 @@ export const VOCAB = [
     radicalHint: '奶 (milk, tone 5) + 茶 (tea, tone 4) — two low tones with a gentle rise then fall.',
     cultureNote: 'Rich, velvety Cantonese milk tea is a staple at Sai Kwan bistros and modern Canton tea houses alike — served piping hot (熱) or briskly iced (凍)!',
     examples: [
-      { canto: '唔該，我要一杯熱奶茶。', jyutping: 'm4 goi1, ngo5 jiu3 jat1 bui1 jit6 naai5 caa4.', english: 'Excuse me, I’d like a cup of hot milk tea.' },
+      { canto: '唔該，我要一杯熱奶茶。', jyutping: 'm4 goi1, ngo5 jiu3 jat1 bui1 jit6 naai5 caa4.', english: 'Excuse me, I want one cup of hot milk tea.' },
     ],
   },
   {
@@ -285,7 +285,7 @@ export const VOCAB = [
     radicalHint: '粉 wears the rice radical 米! In spoken Guangzhou Cantonese, both syllables bounce brightly on Tone 2: coeng2 fan2!',
     cultureNote: 'Sai Kwan’s iconic cloth-steamed rice rolls (布拉腸粉)! Silky rice batter steamed thin on linen cloth, rolled with shrimp or beef, and drizzled in sweet soy sauce.',
     examples: [
-      { canto: '西關腸粉好好味！', jyutping: 'sai1 gwaan1 coeng2 fan2 hou2 hou2 mei6!', english: 'Sai Kwan cheung fun is super delicious!' },
+      { canto: '西關腸粉好好味！', jyutping: 'sai1 gwaan1 coeng2 fan2 hou2 hou2 mei6!', english: 'Sai Kwan cheung fun is very delicious!' },
     ],
   },
   {
@@ -303,7 +303,7 @@ export const VOCAB = [
     radicalHint: 'Two little ice drops 冫 on the left signal coldness. Mid-level Tone 3.',
     cultureNote: 'In humid Guangzhou summers, an iced drink (凍飲 dung3 jam2) like 凍奶茶 or chilled herbal tea is pure relief!',
     examples: [
-      { canto: '我要一杯凍奶茶。', jyutping: 'ngo5 jiu3 jat1 bui1 dung3 naai5 caa4.', english: 'I want an iced milk tea.' },
+      { canto: '我要一杯凍奶茶。', jyutping: 'ngo5 jiu3 jat1 bui1 dung3 naai5 caa4.', english: 'I want one cup of iced milk tea.' },
     ],
   },
   {
@@ -339,7 +339,7 @@ export const VOCAB = [
     radicalHint: 'Clean mid-level Tone 3. Pair with 唔該 ("please") when ordering: 唔該，我要…',
     cultureNote: 'Direct and natural in lively Sai Kwan eateries. Kitchen staff appreciate brisk, clear orders during the morning rush!',
     examples: [
-      { canto: '我要一碟腸粉。', jyutping: 'ngo5 jiu3 jat1 dip6 coeng2 fan2.', english: 'I would like a plate of cheung fun.' },
+      { canto: '我要一碟腸粉。', jyutping: 'ngo5 jiu3 jat1 dip6 coeng2 fan2.', english: 'I want one plate of cheung fun.' },
     ],
   },
   {
@@ -377,7 +377,7 @@ export const VOCAB = [
     radicalHint: '杯 has wood 木 on the left — ancient cups were carved from wood. Both syllables ring on high Tone 1!',
     cultureNote: 'Cantonese uses classifiers between numbers and nouns. 杯 (bui1) is your go-to classifier for every cup or glass of drink.',
     examples: [
-      { canto: '唔該，一杯凍奶茶！', jyutping: 'm4 goi1, jat1 bui1 dung3 naai5 caa4!', english: 'Excuse me, one iced milk tea!' },
+      { canto: '唔該，一杯凍奶茶！', jyutping: 'm4 goi1, jat1 bui1 dung3 naai5 caa4!', english: 'Excuse me, one cup of iced milk tea!' },
     ],
   },
   {
@@ -396,7 +396,7 @@ export const VOCAB = [
     radicalHint: '個 (go3) is the super-versatile all-purpose classifier in Cantonese — great for buns, snacks, fruits, and people!',
     cultureNote: 'When in doubt about a noun’s classifier, 個 (go3) will almost always be understood in everyday Guangzhou speech.',
     examples: [
-      { canto: '我要一個叉燒包。', jyutping: 'ngo5 jiu3 jat1 go3 caa1 siu1 baau1.', english: 'I’d like one char siu bao.' },
+      { canto: '我要一個叉燒包。', jyutping: 'ngo5 jiu3 jat1 go3 caa1 siu1 baau1.', english: 'I want one char siu bao.' },
     ],
   },
   {
@@ -433,7 +433,7 @@ export const VOCAB = [
     radicalHint: '水 pictographically resembles a flowing river — like the Pearl River (珠江)! High rising Tone 2.',
     cultureNote: 'In Guangzhou tea houses, hot water or tea is poured first to rinse your bowl and chopsticks (洗碗) — a classic Lingnan table custom!',
     examples: [
-      { canto: '唔該，我要一杯水。', jyutping: 'm4 goi1, ngo5 jiu3 jat1 bui1 seoi2.', english: 'Excuse me, I’d like a glass of water.' },
+      { canto: '唔該，我要一杯水。', jyutping: 'm4 goi1, ngo5 jiu3 jat1 bui1 seoi2.', english: 'Excuse me, I want one cup of water.' },
     ],
   },
 
@@ -527,7 +527,7 @@ export const VOCAB = [
     radicalHint: 'Like 唔 (m4), 五 (ng5) is a pure nasal syllable with NO vowel — hum "ng" on low rising Tone 5!',
     cultureNote: 'Five is iconic in Guangzhou! Legend tells of Five Immortals riding Five Rams (五羊 ng5 joeng4) who gifted rice stalks to found the city!',
     examples: [
-      { canto: '五蚊好平呀！', jyutping: 'ng5 man1 hou2 peng4 aa3!', english: 'Five yuan is so cheap!' },
+      { canto: '五蚊好平呀！', jyutping: 'ng5 man1 hou2 peng4 aa3!', english: 'Five yuan is very cheap!' },
     ],
   },
   {
@@ -545,7 +545,7 @@ export const VOCAB = [
     radicalHint: 'Looks like a plus sign — combine it with 1–5 to build numbers instantly: 十二 (12), 二十 (20), 五十 (50)!',
     cultureNote: 'Under the qilou arcades of Shangxiajiu Street, ten yuan (十蚊 sap6 man1) still buys a steaming plate of cheung fun or crispy Canton snacks!',
     examples: [
-      { canto: '呢個十蚊，嗰個十五蚊。', jyutping: 'ni1 go3 sap6 man1, go2 go3 sap6 ng5 man1.', english: 'This one is 10 yuan, that one is 15 yuan.' },
+      { canto: '呢個十蚊，嗰個十五蚊。', jyutping: 'ni1 go3 sap6 man1, go2 go3 sap6 ng5 man1.', english: 'This one is ten yuan, that one is fifteen yuan.' },
     ],
   },
   {
@@ -619,7 +619,7 @@ export const VOCAB = [
     radicalHint: 'Notice the spoken Cantonese reading peng4 (Tone 4) when meaning "cheap"!',
     cultureNote: 'Guangzhou street vendors love calling out 平靚正 (peng4 leng3 zeng3 — "cheap, gorgeous, and top-notch")!',
     examples: [
-      { canto: '上下九嘅嘢好平呀！', jyutping: 'soeng6 haa6 gau2 ge3 je5 hou2 peng4 aa3!', english: 'Things on Shangxiajiu Street are so affordable!' },
+      { canto: '上下九嘅嘢好平呀！', jyutping: 'soeng6 haa6 gau2 ge3 je5 hou2 peng4 aa3!', english: 'Things at Shangxiajiu are very cheap!' },
     ],
   },
   {
@@ -771,7 +771,7 @@ export const VOCAB = [
     radicalHint: '行 (haang4) is the everyday spoken Cantonese verb for "to walk" (not 走, which means "leave/run"!).',
     cultureNote: 'Remember this key Cantonese difference: 行街 means "stroll / go shopping", whereas 走 means "leave" or "run"!',
     examples: [
-      { canto: '直行就到啦！', jyutping: 'zik6 haang4 zau6 dou3 laa1!', english: 'Walk straight ahead and you’re there!' },
+      { canto: '直行就到啦！', jyutping: 'zik6 haang4 zau6 dou3 laa1!', english: 'Walk straight ahead and you will arrive!' },
     ],
   },
   {
@@ -826,7 +826,7 @@ export const VOCAB = [
     radicalHint: 'Walking radical 辶 + 斤. Aspirated "k-" on low rising Tone 5 (kan5)!',
     cultureNote: 'Old Guangzhou’s historic districts — Shamian, Sai Kwan, Shangxiajiu, and Yuexiu — are all wonderfully 好近 (very close) along Metro Lines 1 & 2!',
     examples: [
-      { canto: '西關食肆好近呀！', jyutping: 'sai1 gwaan1 sik6 si3 hou2 kan5 aa3!', english: 'The Sai Kwan bistro is very close!' },
+      { canto: '西關食肆好近呀！', jyutping: 'sai1 gwaan1 sik6 si3 hou2 kan5 aa3!', english: 'Sai Kwan Bistro is very close!' },
     ],
   },
   {
@@ -844,7 +844,7 @@ export const VOCAB = [
     radicalHint: 'Also carries the walking radical 辶 and shares Tone 5 with its opposite 近 (kan5)!',
     cultureNote: 'Asking 遠唔遠呀？ (jyun5 m4 jyun5 aa3? — "Is it far?") is a super natural A-not-A Cantonese question!',
     examples: [
-      { canto: '越秀山唔遠，搭地鐵好快。', jyutping: 'jyut6 sau3 saan1 m4 jyun5, daap3 dei6 tit3 hou2 faai3.', english: 'Yuexiu Hill isn’t far, it’s fast by Metro.' },
+      { canto: '越秀山唔遠，搭地鐵好快。', jyutping: 'jyut6 sau3 saan1 m4 jyun5, daap3 dei6 tit3 hou2 faai3.', english: 'Yuexiu Hill is not far, taking the Metro is very fast.' },
     ],
   },
   {
@@ -943,7 +943,7 @@ export const VOCAB = [
     radicalHint: 'Our trusty negator 唔 (m4) + 鍾意 (zung1 ji3). A lively Tone 4 → 1 → 3 roller coaster!',
     cultureNote: 'You can also ask "Do you like it?" using the A-not-A pattern: 你鍾唔鍾意呀？ (nei5 zung1 m4 zung1 ji3 aa3?)',
     examples: [
-      { canto: '我唔鍾意太貴嘅嘢。', jyutping: 'ngo5 m4 zung1 ji3 taai3 gwai3 ge3 je5.', english: 'I don’t like overly expensive things.' },
+      { canto: '我唔鍾意太貴嘅嘢。', jyutping: 'ngo5 m4 zung1 ji3 taai3 gwai3 ge3 je5.', english: 'I don’t like things that are too expensive.' },
     ],
   },
   {
@@ -981,7 +981,7 @@ export const VOCAB = [
     radicalHint: 'Notice 賣 here takes spoken Cantonese’s changed Tone 2 (maai2), matching the bouncy 1–2 melody of 蝦餃!',
     cultureNote: 'Topped with bright orange crab roe inside golden wrappers, 乾蒸燒賣 is one of the Four Heavenly Kings (四大天王) of Guangzhou dim sum!',
     examples: [
-      { canto: '我好鍾意食燒賣呀！', jyutping: 'ngo5 hou2 zung1 ji3 sik6 siu1 maai2 aa3!', english: 'I love eating siu mai!' },
+      { canto: '我好鍾意食燒賣呀！', jyutping: 'ngo5 hou2 zung1 ji3 sik6 siu1 maai2 aa3!', english: 'I really like eating siu mai!' },
     ],
   },
   {
@@ -1001,7 +1001,7 @@ export const VOCAB = [
     radicalHint: 'All three syllables sing on high-level Tone 1 (55-55-55)! 叉 looks like the roasting fork used for honey BBQ pork.',
     cultureNote: 'Steamed snow-white buns split open at the top into three smiling petals (雀籠叉燒包), filled with savory-sweet Canton honey BBQ pork.',
     examples: [
-      { canto: '叉燒包好熱好好味！', jyutping: 'caa1 siu1 baau1 hou2 jit6 hou2 hou2 mei6!', english: 'The char siu bao is piping hot and delicious!' },
+      { canto: '叉燒包好熱好好味！', jyutping: 'caa1 siu1 baau1 hou2 jit6 hou2 hou2 mei6!', english: 'Char siu bao is very hot and very delicious!' },
     ],
   },
   {
@@ -1019,8 +1019,8 @@ export const VOCAB = [
     radicalHint: 'Carries the mouth radical 口 — nearly every Cantonese sentence-final particle wears 口!',
     cultureNote: 'Sentence-final particles are the musical soul of Cantonese! Adding 呀 (aa3) makes statements and questions sound warm, relaxed, and natural.',
     examples: [
-      { canto: '好味呀！', jyutping: 'hou2 mei6 aa3!', english: 'So delicious!' },
-      { canto: '你去邊度呀？', jyutping: 'nei5 heoi3 bin1 dou6 aa3?', english: 'Where are you headed?' },
+      { canto: '好味呀！', jyutping: 'hou2 mei6 aa3!', english: 'Delicious!' },
+      { canto: '你去邊度呀？', jyutping: 'nei5 heoi3 bin1 dou6 aa3?', english: 'Where are you going?' },
     ],
   },
   {
@@ -1056,7 +1056,7 @@ export const VOCAB = [
     radicalHint: 'Mouth radical 口 + 馬 (horse, phonetic cue). Mid-level Tone 3 turns any statement into a polite question!',
     cultureNote: 'Great for clear, polite yes/no questions like 你鍾意食蝦餃嗎？ ("Do you like eating har gow?").',
     examples: [
-      { canto: '呢個好味嗎？', jyutping: 'ni1 go3 hou2 mei6 maa3?', english: 'Is this delicious?' },
+      { canto: '呢個好味嗎？', jyutping: 'ni1 go3 hou2 mei6 maa3?', english: 'Is this one delicious?' },
     ],
   },
 
@@ -1079,7 +1079,7 @@ export const VOCAB = [
     radicalHint: '日 means sun/day. Cantonese uses 日 (jat6) instead of 天 for days of the week and today/tomorrow!',
     cultureNote: 'Compare 今 (now) + 日 (day) = 今日 (today), and 聽日 = tomorrow!',
     examples: [
-      { canto: '今日我好開心呀！', jyutping: 'gam1 jat6 ngo5 hou2 hoi1 sam1 aa3!', english: 'I am so happy today!' },
+      { canto: '今日我好開心呀！', jyutping: 'gam1 jat6 ngo5 hou2 hoi1 sam1 aa3!', english: 'Today I am very happy!' },
     ],
   },
   {
@@ -1098,7 +1098,7 @@ export const VOCAB = [
     radicalHint: 'Pronounced ting1 jat6 (Tone 1 + Tone 6) — distinct from Mandarin 明天!',
     cultureNote: 'A favorite parting phrase among friends in Guangzhou is 聽日見！(ting1 jat6 gin3! — "See you tomorrow!").',
     examples: [
-      { canto: '聽日我哋去飲茶啦！', jyutping: 'ting1 jat6 ngo5 dei6 heoi3 jam2 caa4 laa1!', english: 'Let’s go for yum cha tomorrow!' },
+      { canto: '聽日我哋去飲茶啦！', jyutping: 'ting1 jat6 ngo5 dei6 heoi3 jam2 caa4 laa1!', english: 'Tomorrow let’s go for yum cha!' },
     ],
   },
   {
@@ -1118,7 +1118,7 @@ export const VOCAB = [
     radicalHint: '乜嘢 (mat1 je5) is pure spoken Cantonese for "what"! Often shortened in fast speech to 做咩 (zou6 me1).',
     cultureNote: 'A super natural way to ask friends what they are up to today: 今日做乜嘢呀？',
     examples: [
-      { canto: '你今日做乜嘢呀？', jyutping: 'nei5 gam1 jat6 zou6 mat1 je5 aa3?', english: 'What are you up to today?' },
+      { canto: '你今日做乜嘢呀？', jyutping: 'nei5 gam1 jat6 zou6 mat1 je5 aa3?', english: 'What are you doing today?' },
     ],
   },
   {
@@ -1155,7 +1155,7 @@ export const VOCAB = [
     radicalHint: 'Negator 唔 (m4) + 識 (sik1). Tone 4 gliding up cleanly to high Tone 1!',
     cultureNote: 'Never be shy to say 唔識 — Guangzhou locals love encouraging learners whenever you try speaking Cantonese!',
     examples: [
-      { canto: '以前唔識，依家識啦！', jyutping: 'ji5 cin4 m4 sik1, ji1 gaa1 sik1 laa1!', english: 'I didn’t know before, now I do!' },
+      { canto: '以前唔識，依家識啦！', jyutping: 'ji5 cin4 m4 sik1, ji1 gaa1 sik1 laa1!', english: 'Before I didn’t know, now I know!' },
     ],
   },
   {
@@ -1175,7 +1175,7 @@ export const VOCAB = [
     radicalHint: '話 has the speech radical 言 and takes changed Tone 2 (waa2) in 廣東話!',
     cultureNote: 'With Guangzhou Cantonese (廣州話 / 廣府話) as its classic prestige standard, Cantonese is spoken by over 85 million people worldwide and powers Lingnan opera, poetry, and vibrant street life.',
     examples: [
-      { canto: '我好鍾意學廣東話！', jyutping: 'ngo5 hou2 zung1 ji3 hok6 gwong2 dung1 waa2!', english: 'I love learning Cantonese!' },
+      { canto: '我好鍾意學廣東話！', jyutping: 'ngo5 hou2 zung1 ji3 hok6 gwong2 dung1 waa2!', english: 'I really like learning Cantonese!' },
     ],
   },
   {
@@ -1193,7 +1193,7 @@ export const VOCAB = [
     radicalHint: 'Shows a child 子 under a roof learning — crisp clipped -k ending on low Tone 6.',
     cultureNote: 'Combine 學 with any skill: 學廣東話 (learn Cantonese), 學粵劇 (learn Cantonese opera), 學整點心 (learn to make dim sum)!',
     examples: [
-      { canto: '我今日學咗好多廣東話！', jyutping: 'ngo5 gam1 jat6 hok6 zo2 hou2 do1 gwong2 dung1 waa2!', english: 'I learned so much Cantonese today!' },
+      { canto: '我今日學咗好多廣東話！', jyutping: 'ngo5 gam1 jat6 hok6 zo2 hou2 do1 gwong2 dung1 waa2!', english: 'Today I learned a lot of Cantonese!' },
     ],
   },
   {
@@ -1211,7 +1211,7 @@ export const VOCAB = [
     radicalHint: 'The same 好 from 你好 and 好味! Before adjectives in Cantonese, 好 means "very"!',
     cultureNote: 'One of Cantonese’s best shortcuts: put 好 in front of almost any adjective to say "very": 好靚 (very pretty), 好平 (very cheap), 好開心 (very happy)!',
     examples: [
-      { canto: '越秀山好靚呀！', jyutping: 'jyut6 sau3 saan1 hou2 leng3 aa3!', english: 'Yuexiu Hill is so beautiful!' },
+      { canto: '越秀山好靚呀！', jyutping: 'jyut6 sau3 saan1 hou2 leng3 aa3!', english: 'Yuexiu Hill is very beautiful!' },
     ],
   },
   {
@@ -1229,7 +1229,7 @@ export const VOCAB = [
     radicalHint: '青 (blue-green/youthful) + 見 (see) — a sight to behold! Mid-level Tone 3.',
     cultureNote: 'In Guangzhou, 靚 praises Pearl River views, Canton Tower lights, Manchurian stained glass, AND people — Sai Kwan shopkeepers affectionately call everyone 靚仔 ("handsome") and 靚女 ("gorgeous")!',
     examples: [
-      { canto: '珠江夜景好靚呀！', jyutping: 'zyu1 gong1 je6 ging2 hou2 leng3 aa3!', english: 'The Pearl River night view is gorgeous!' },
+      { canto: '珠江夜景好靚呀！', jyutping: 'zyu1 gong1 je6 ging2 hou2 leng3 aa3!', english: 'The Pearl River night view is very beautiful!' },
     ],
   },
   {
@@ -1248,7 +1248,7 @@ export const VOCAB = [
     radicalHint: '開 (open a door 門) + 心 (heart) = an open, joyful heart! Both syllables shine brightly on high Tone 1.',
     cultureNote: 'The everyday Guangzhou word for feeling happy — 玩得開心啲！(waan2 dak1 hoi1 sam1 di1! "Have fun!").',
     examples: [
-      { canto: '同朋友去廣州好開心！', jyutping: 'tung4 pang4 jau5 heoi3 gwong2 zau1 hou2 hoi1 sam1!', english: 'Visiting Guangzhou with friends is so happy!' },
+      { canto: '同朋友去廣州好開心！', jyutping: 'tung4 pang4 jau5 heoi3 gwong2 zau1 hou2 hoi1 sam1!', english: 'Going to Guangzhou with friends is very happy!' },
     ],
   },
 ];

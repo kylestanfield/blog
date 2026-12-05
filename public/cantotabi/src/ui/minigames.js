@@ -19,16 +19,16 @@ function pickRandom(arr) {
 // SAI KWAN YUM CHA RUSH MENU & ORDERS (西關茶居落單)
 // =========================================================================
 const SK_DRINKS = [
-  { id: 'naai_caa', trad: '奶茶', jp: 'naai5 caa4', en: 'Milk Tea', emoji: '🧋', vocabId: 'naai_caa' },
-  { id: 'caa', trad: '茶', jp: 'caa4', en: 'Tea', emoji: '🍵', vocabId: 'jam_caa' },
-  { id: 'seoi', trad: '水', jp: 'seoi2', en: 'Water', emoji: '💧', vocabId: 'seoi' },
+  { id: 'naai_caa', trad: '奶茶', jp: 'naai5 caa4', en: 'Milk Tea', orderEn: 'milk tea', emoji: '🧋', vocabId: 'naai_caa' },
+  { id: 'caa', trad: '茶', jp: 'caa4', en: 'Tea', orderEn: 'tea', emoji: '🍵', vocabId: 'jam_caa' },
+  { id: 'seoi', trad: '水', jp: 'seoi2', en: 'Water', orderEn: 'water', emoji: '💧', vocabId: 'seoi' },
 ];
 
 const SK_FOODS = [
-  { id: 'coeng_fan', trad: '腸粉', jp: 'coeng2 fan2', en: 'Cheung Fun', emoji: '🥢', vocabId: 'coeng_fan' },
-  { id: 'haa_gaau', trad: '蝦餃', jp: 'haa1 gaau2', en: 'Har Gow', emoji: '🥟', vocabId: 'haa_gaau' },
-  { id: 'siu_maai', trad: '燒賣', jp: 'siu1 maai2', en: 'Siu Mai', emoji: '🧆', vocabId: 'siu_maai' },
-  { id: 'caa_siu_baau', trad: '叉燒包', jp: 'caa1 siu1 baau1', en: 'Char Siu Bao', emoji: '🥯', vocabId: 'caa_siu_baau' },
+  { id: 'coeng_fan', trad: '腸粉', jp: 'coeng2 fan2', en: 'Cheung Fun', orderEn: 'rice noodle roll', emoji: '🥢', vocabId: 'coeng_fan' },
+  { id: 'haa_gaau', trad: '蝦餃', jp: 'haa1 gaau2', en: 'Har Gow', orderEn: 'har gow', emoji: '🥟', vocabId: 'haa_gaau' },
+  { id: 'siu_maai', trad: '燒賣', jp: 'siu1 maai2', en: 'Siu Mai', orderEn: 'siu mai', emoji: '🧆', vocabId: 'siu_maai' },
+  { id: 'caa_siu_baau', trad: '叉燒包', jp: 'caa1 siu1 baau1', en: 'Char Siu Bao', orderEn: 'char siu bao', emoji: '🥯', vocabId: 'caa_siu_baau' },
 ];
 
 const SK_CUSTOMERS = [
@@ -62,7 +62,7 @@ function generateSaiKwanOrder(difficulty = 0) {
     });
     cantoParts.push(`一杯${temp === 'dung' ? '凍' : '熱'}${drink.trad}`);
     jpParts.push(`jat1 bui1 ${temp === 'dung' ? 'dung3' : 'jit6'} ${drink.jp}`);
-    enParts.push(`1 ${temp === 'dung' ? 'iced' : 'hot'} ${drink.en}`);
+    enParts.push(`one cup of ${temp === 'dung' ? 'iced' : 'hot'} ${drink.orderEn}`);
     vocabIds.push('jat_bui', temp, drink.vocabId);
   }
 
@@ -75,13 +75,13 @@ function generateSaiKwanOrder(difficulty = 0) {
     });
     cantoParts.push(`一個${food.trad}`);
     jpParts.push(`jat1 go3 ${food.jp}`);
-    enParts.push(`1 ${food.en}`);
+    enParts.push(`one ${food.orderEn}`);
     vocabIds.push('jat_go', food.vocabId);
   }
 
   const canto = `唔該，${cantoParts.join('同')}！`;
   const jyutping = `m4 goi1, ${jpParts.join(' tung4 ')}!`;
-  const english = `Please, ${enParts.join(' and ')}!`;
+  const english = `Excuse me, ${enParts.join(' and ')}!`;
 
   return { customer, items, canto, jyutping, english, vocabIds };
 }
@@ -520,7 +520,7 @@ export function openMinigameModal(
         const pts = 120 + streak * 25;
         score += pts;
         audioEngine?.playSfx?.('correct');
-        flashMsg = { ok: true, text: `好味！(hou2 mei6!) Order served! +${pts} pts` };
+        flashMsg = { ok: true, text: `好味！(hou2 mei6! Delicious!) Order served! +${pts} pts` };
 
         // Boost SRS mastery on order vocab words if learned
         for (const wid of currentOrder.vocabIds) {
@@ -575,7 +575,7 @@ export function openMinigameModal(
                 <span class="tone-pill tone-bg-1">High Score: ${best}</span>
               </div>
               <p style="margin:4px 0 0;color:#475569;font-weight:700;max-width:440px;">
-                Auntie Mei says: "好犀利！(hou2 sai1 lei6!) Po-Po back in the 626 would be so proud — you handled the Sai Kwan rush like a true local!"
+                Auntie Mei says: "好犀利！(hou2 sai1 lei6! So impressive!) Po-Po back in the 626 would be so proud — you handled the Sai Kwan rush like a true local!"
               </p>
             </div>
           </div>

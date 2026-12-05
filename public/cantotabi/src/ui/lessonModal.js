@@ -232,7 +232,15 @@ export function openLessonModal(
             ${
               checkAnswered
                 ? `<div class="ct-feedback-bar ${isRight ? 'ok' : 'bad'}">
-                    <span>${isRight ? '✅' : '💡'} ${escapeHtml(check.explanation || (isRight ? 'Awesome job!' : 'Good try — keep that phrase in mind!'))}</span>
+                    <span>
+                      ${isRight ? '✅' : '💡'}
+                      ${
+                        isListening && (check.cantoPrompt || targetVocab?.trad)
+                          ? `<strong class="ct-cjk">🗣️ ${escapeHtml(check.cantoPrompt || targetVocab.trad)}</strong>${targetVocab?.jyutping ? ` (${escapeHtml(targetVocab.jyutping)})` : ''} — `
+                          : ''
+                      }
+                      ${escapeHtml(check.explanation || (isRight ? 'Awesome job!' : 'Good try — keep that phrase in mind!'))}
+                    </span>
                   </div>`
                 : ''
             }

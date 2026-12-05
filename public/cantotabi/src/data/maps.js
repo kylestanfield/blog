@@ -1,15 +1,27 @@
 // src/data/maps.js
-// 6 interconnected, richly detailed Guangzhou (廣州 · 羊城) pixel-art maps for CantoTabi (粵旅)
-// with Progressive Immersion dialogues, verified bidirectional warps, and zero soft-locks.
+// 6 interconnected Guangzhou (廣州 · 羊城) pixel-art maps for CantoTabi (粵旅)
+// following Chloe's SGV (626) ABC roots journey back to Guangzhou (飲水思源).
+// Every voiced Cantonese line (`fullCanto`) matches its Progressive Immersion `segments`
+// and `englishFull` 1-to-1 with zero creative liberties.
 
 import { TILE_TYPES as T } from '../graphics/sprites.js';
 
-// --- Compact Progressive Immersion Dialogue Helpers ---
+// --- Strict 1-to-1 Progressive Immersion Dialogue Helpers ---
 
 const w = (wordId, fallback) => ({ wordId, fallback });
 
-function line(segments, fullCanto, englishFull, choices = null) {
-  const obj = { segments, fullCanto, englishFull };
+function segmentsToEnglish(segments) {
+  return segments
+    .map((seg) => (typeof seg === 'string' ? seg : seg.fallback || ''))
+    .join('');
+}
+
+function line(segments, fullCanto, choices = null) {
+  const obj = {
+    segments,
+    fullCanto,
+    englishFull: segmentsToEnglish(segments),
+  };
   if (choices && choices.length > 0) obj.choices = choices;
   return obj;
 }
@@ -101,16 +113,13 @@ function createShamianPier() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  // North Lingnan Qilou building facade (y=0..1) with road north to Shangxiajiu (x=11..12)
   fillRect(ground, 0, 0, 24, 2, T.QILOU_WALL);
   fillRect(ground, 11, 0, 2, 2, T.ASPHALT);
   setTile(ground, 11, 0, T.ASPHALT_LINE_V);
 
-  // Sidewalk row (y=2..3)
   fillRect(ground, 0, 2, 24, 2, T.SIDEWALK);
   fillRect(ground, 11, 2, 2, 2, T.ASPHALT);
 
-  // Sai Kwan Old Canton Bistro entrance on northeast facade (x=18, y=2) with Manchurian stained glass!
   setTile(ground, 17, 1, T.MANZHOU_WALL);
   setTile(ground, 18, 1, T.MANZHOU_WALL);
   setTile(ground, 19, 1, T.MANZHOU_WALL);
@@ -120,14 +129,12 @@ function createShamianPier() {
   setTile(overhead, 19, 1, T.AWNING_GREEN);
   setTile(overhead, 20, 1, T.NEON_CHANG);
 
-  // Classic Lingnan awnings & glowing Cantonese signs along north-west arcade
   setTile(overhead, 3, 1, T.AWNING_RED);
   setTile(overhead, 4, 1, T.AWNING_RED);
   setTile(overhead, 5, 1, T.NEON_YUE);
   setTile(overhead, 8, 1, T.AWNING_GREEN);
   setTile(overhead, 14, 1, T.NEON_ZHOU);
 
-  // Riverside Avenue with sightseeing tramway & crosswalk (y=4..5)
   fillRect(ground, 0, 4, 24, 2, T.ASPHALT);
   fillRect(ground, 0, 5, 24, 1, T.TRAM_TRACK);
   setTile(ground, 11, 4, T.CROSSWALK);
@@ -135,36 +142,26 @@ function createShamianPier() {
   setTile(ground, 11, 5, T.CROSSWALK);
   setTile(ground, 12, 5, T.CROSSWALK);
 
-  // Shamian Island granite riverside promenade (y=6..10)
   fillRect(ground, 0, 6, 24, 5, T.COBBLESTONE);
-
-  // Pearl River embankment & shimmering river water (y=11..15)
   fillRect(ground, 0, 11, 24, 1, T.PIER_EDGE);
   fillRect(ground, 0, 12, 24, 4, T.WATER);
-
-  // Wooden Pearl River Ferry Pier jutting south (x=9..14, y=11..13)
   fillRect(ground, 9, 11, 6, 3, T.PIER_WOOD);
 
-  // Festive Pearl River Cruise Boat docked beside the pier!
   setTile(decor, 15, 12, T.CRUISE_CABIN);
   setTile(decor, 16, 12, T.CRUISE_CABIN);
   setTile(decor, 17, 12, T.CRUISE_BOW);
   setTile(decor, 15, 13, T.CRUISE_CABIN);
   setTile(decor, 16, 13, T.CRUISE_BOW);
 
-  // Iconic Guangzhou sky-blue & gold-roof taxi parked along Riverside Avenue
   setTile(decor, 4, 4, T.TAXI_L);
   setTile(decor, 5, 4, T.TAXI_R);
 
-  // Heritage riverside balustrades
   for (let x = 0; x < 9; x++) setTile(decor, x, 10, T.RAILING_H);
   for (let x = 15; x < 24; x++) setTile(decor, x, 10, T.RAILING_H);
 
-  // Pier bollards
   setTile(decor, 9, 13, T.BOLLARD);
   setTile(decor, 14, 13, T.BOLLARD);
 
-  // Ancient Shamian Banyan trees, Kapok tree, crimson Kapok planters, lamps & benches
   setTile(decor, 1, 6, T.BANYAN_TREE);
   setTile(decor, 22, 6, T.KAPOK_TREE);
   setTile(decor, 2, 2, T.PLANTER);
@@ -178,7 +175,6 @@ function createShamianPier() {
   setTile(decor, 2, 9, T.PLANTER);
   setTile(decor, 21, 9, T.PLANTER);
 
-  // Inspectable signboards
   setTile(decor, 9, 9, T.SIGNBOARD);
   setTile(decor, 14, 9, T.SIGNBOARD);
   setTile(decor, 16, 2, T.MENU_BOARD);
@@ -210,14 +206,12 @@ function createShamianPier() {
       cantoTitle: '沙面碼頭歡迎牌',
       lines: [
         line(
-          ['Welcome home to ', w('gwong_zau', 'Guangzhou'), '! Fresh off the LAX flight from the 626 — walk onto Shamian Pier to greet Uncle Wing with ', w('nei_hou', 'hello'), '.'],
-          '歡迎返到廣州羊城！行去沙面碼頭同榮叔講聲你好！',
-          'Welcome home to Guangzhou! Fresh off the LAX flight from the 626 — walk onto Shamian Pier to greet Uncle Wing with hello.'
+          ['Welcome back to ', w('gwong_zau', 'Guangzhou'), ', the City of Rams! Walk onto Shamian Pier and say ', w('nei_hou', 'hello'), ' to Uncle Wing!'],
+          '歡迎返到廣州羊城！行去沙面碼頭同榮叔講聲你好！'
         ),
         line(
-          ['Time to level up past Po-Po’s "kitchen Cantonese" — every word you learn transforms ', w('gwong_zau', 'Guangzhou'), ' from English into living Cantonese!'],
-          '喺廣州一步一步學好廣東話！',
-          'Time to level up past Po-Po’s "kitchen Cantonese" — every word you learn transforms Guangzhou from English into living Cantonese!'
+          ['Every word ', w('nei', 'you'), ' ', w('hok', 'learn'), ', signs and conversations in ', w('gwong_zau', 'Guangzhou'), ' will turn into ', w('gwong_dung_waa', 'Cantonese'), '!'],
+          '你每學一個詞語，廣州嘅告示同對話就會變成廣東話！'
         ),
       ],
     },
@@ -227,14 +221,12 @@ function createShamianPier() {
       cantoTitle: '珠江遊船時間表',
       lines: [
         line(
-          [w('zou_san', 'Good morning'), '! Pearl River cruises sail past Shamian Island all the way to Canton Tower every evening.'],
-          '早晨！珠江遊船由沙面開往廣州塔。',
-          'Good morning! Pearl River cruises sail past Shamian Island all the way to Canton Tower every evening.'
+          [w('zou_san', 'Good morning'), '! Every evening the Pearl River cruise boat departs from Shamian Pier toward Canton Tower.'],
+          '早晨！每晚珠江遊船都會由沙面碼頭開往廣州塔。'
         ),
         line(
-          ['Head north up the street to Shangxiajiu Qilou Street, or step east into Sai Kwan Bistro for ', w('coeng_fan', 'cheung fun'), ' and ', w('naai_caa', 'milk tea'), '!'],
-          '去西關食肆食腸粉同飲奶茶！',
-          'Head north up the street to Shangxiajiu Qilou Street, or step east into Sai Kwan Bistro for cheung fun and milk tea!'
+          ['Walk north to Shangxiajiu Pedestrian Street, or walk east into Sai Kwan Bistro to ', w('sik', 'eat'), ' ', w('coeng_fan', 'cheung fun'), ' and ', w('jam', 'drink'), ' ', w('naai_caa', 'milk tea'), '!'],
+          '向北行去上下九步行街，或者向東行入西關食肆食腸粉同飲奶茶！'
         ),
       ],
     },
@@ -244,9 +236,8 @@ function createShamianPier() {
       cantoTitle: '西關食肆招牌',
       lines: [
         line(
-          ['Sai Kwan Old Canton Bistro — Famous for silky ', w('coeng_fan', 'cheung fun'), ' rice rolls and ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), '!'],
-          '西關食肆：招牌布拉腸粉同凍奶茶！',
-          'Sai Kwan Old Canton Bistro — Famous for silky cheung fun rice rolls and iced milk tea!'
+          ['Sai Kwan Bistro: signature cloth-steamed ', w('coeng_fan', 'cheung fun'), ' and ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), '!'],
+          '西關食肆：招牌布拉腸粉同凍奶茶！'
         ),
       ],
     },
@@ -265,19 +256,16 @@ function createShamianPier() {
           condition: { lessonNotDone: 'lesson_1' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! ', w('zou_san', 'Good morning'), '! Fresh off the plane from Alhambra and the 626? Welcome back to your grandparents’ Pearl River hometown — ', w('gwong_zau', 'Guangzhou'), '!'],
-              '你好！早晨！由美國返嚟廣州探親呀？歡迎返到屋企！',
-              'Hello! Good morning! Fresh off the plane from Alhambra and the 626? Welcome back to your grandparents’ Pearl River hometown — Guangzhou!'
+              [w('nei_hou', 'Hello'), '! ', w('zou_san', 'Good morning'), '! Just flew back to ', w('gwong_zau', 'Guangzhou'), ' from Alhambra in the 626? Welcome back to Gong-Gong and Po-Po’s hometown!'],
+              '你好！早晨！剛由六二六阿罕布拉飛返嚟廣州呀？歡迎返到公公婆婆嘅故鄉！'
             ),
             line(
-              [w('ngo', 'I'), ' ', w('hai', 'am'), ' Uncle Wing — your Gong-Gong’s old neighbour! Po-Po told me you grew up on Valley Blvd dim sum and "kitchen Cantonese." Ready to turn that into fluent ', w('gwong_zau', 'Guangzhou'), ' Cantonese and make a new ', w('pang_jau', 'friend'), '?'],
-              '我係榮叔，你公公嘅老街坊！喺廣州學好廣東話、交個朋友！',
-              'I am Uncle Wing — your Gong-Gong’s old neighbour! Po-Po told me you grew up on Valley Blvd dim sum and "kitchen Cantonese." Ready to turn that into fluent Guangzhou Cantonese and make a new friend?'
+              [w('ngo', 'I'), ' ', w('hai', 'am'), ' Uncle Wing, ', w('nei', 'your'), ' Gong-Gong’s old ', w('pang_jau', 'friend'), '! Po-Po said ', w('nei', 'you'), ' grew up eating dim sum on Valley Blvd, so this time in ', w('gwong_zau', 'Guangzhou'), ' let’s properly ', w('hok', 'learn'), ' ', w('gwong_dung_waa', 'Cantonese'), '!'],
+              '我係榮叔，你公公嘅老朋友！婆婆話你喺山谷大道食點心大，今次返到廣州一齊好好學廣東話！'
             ),
             line(
-              ['Collect all 6 Guangzhou Roots Chop Stamps (尋根印章) to bring back to Po-Po in the San Gabriel Valley! Shall we start Chapter 1?'],
-              '儲齊六個廣州尋根印章帶返去俾婆婆睇！準備好第一課未？',
-              'Collect all 6 Guangzhou Roots Chop Stamps to bring back to Po-Po in the San Gabriel Valley! Shall we start Chapter 1?',
+              ['Collect all six ', w('gwong_zau', 'Guangzhou'), ' Roots Chop Stamps to bring back to San Gabriel to show Po-Po! Ready to start Chapter 1?'],
+              '儲齊六個廣州尋根印章帶返聖蓋博俾婆婆睇！準備好開始第一課未？',
               [
                 {
                   label: 'Start Chapter 1 Lesson: Pearl River Greetings',
@@ -286,9 +274,8 @@ function createShamianPier() {
                 {
                   label: 'Let me stroll Shamian Pier first',
                   reply: line(
-                    ['Shake off that LAX jet lag! Enjoy the Pearl River breeze under the ancient banyan trees, and talk to me anytime!'],
-                    '慢慢行，感受下沙面珠江微風，隨時搵我！',
-                    'Shake off that LAX jet lag! Enjoy the Pearl River breeze under the ancient banyan trees, and talk to me anytime!'
+                    ['No rush! Enjoy the Pearl River breeze under Shamian’s ancient banyan trees, and find me anytime ', w('laa', '(!)'), '!'],
+                    '唔使急！喺沙面古榕樹下吹下珠江風，隨時搵我啦！'
                   ),
                 },
               ]
@@ -299,19 +286,16 @@ function createShamianPier() {
           condition: { lessonDone: 'lesson_1', notHasStamp: 'shamian_pearl' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), ', ', w('ngo', 'my'), ' ', w('pang_jau', 'friend'), '! Look — now ', w('nei', 'you'), ' can read my Cantonese! Po-Po is going to be SO proud!'],
-              '你好，我嘅朋友！而家你睇得明我講廣東話啦，婆婆實好開心！',
-              'Hello, my friend! Look — now you can read my Cantonese! Po-Po is going to be SO proud!'
+              [w('nei_hou', 'Hello'), ', ', w('ngo', 'my'), ' ', w('pang_jau', 'friend'), '! Now ', w('nei', 'you'), ' can understand the ', w('gwong_dung_waa', 'Cantonese'), ' ', w('ngo', 'I'), ' speak, Po-Po will surely be ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '!'],
+              '你好，我嘅朋友！而家你睇得明我講嘅廣東話，婆婆一定好開心！'
             ),
             line(
-              [w('do_ze', 'Thank you'), ' for studying with such heart! Click any highlighted Cantonese word anytime to hear its 6-tone contour again.'],
-              '多謝你咁用心學！撳任何廣東話詞語都可以聽發音！',
-              'Thank you for studying with such heart! Click any highlighted Cantonese word anytime to hear its 6-tone contour again.'
+              [w('do_ze', 'Thank you'), ' for ', w('hok', 'studying'), ' so earnestly! Anytime ', w('nei', 'you'), ' can click any ', w('gwong_dung_waa', 'Cantonese'), ' word to hear its tones and pronunciation.'],
+              '多謝你咁用心學！隨時可以撳任何廣東話詞語聽聲調同發音。'
             ),
             line(
-              ['Here is your first Roots Seal — the Pearl River Chop Stamp (珠江印)! Next, visit Auntie Mei inside Sai Kwan Bistro to the northeast for stone-milled ', w('coeng_fan', 'cheung fun'), ' and ', w('naai_caa', 'milk tea'), '! ', w('zoi_gin', 'Goodbye'), '!'],
-              '珠江印送俾你！去西關食肆搵梅姨食腸粉飲奶茶啦，再見！',
-              'Here is your first Roots Seal — the Pearl River Chop Stamp! Next, visit Auntie Mei inside Sai Kwan Bistro to the northeast for stone-milled cheung fun and milk tea! Goodbye!'
+              [w('ni_go', 'This'), ' Pearl River Stamp is for ', w('nei', 'you'), '! Next stop, ', w('heoi', 'go'), ' to Sai Kwan Bistro to the northeast to see Auntie Mei, ', w('sik', 'eat'), ' ', w('coeng_fan', 'cheung fun'), ' and ', w('jam', 'drink'), ' ', w('naai_caa', 'milk tea'), ', ', w('zoi_gin', 'goodbye'), '!'],
+              '呢個珠江印送俾你！下一站去東北面嘅西關食肆搵梅姨食腸粉同飲奶茶，再見！'
             ),
           ],
           onComplete: [
@@ -322,9 +306,8 @@ function createShamianPier() {
         {
           lines: [
             line(
-              [w('zou_san', 'Good morning'), ', ', w('pang_jau', 'friend'), '! ', w('nei', 'You'), ' ', w('hai', 'are'), ' becoming a true ', w('gwong_zau', 'Guangzhou'), ' explorer!'],
-              '早晨，朋友！你係廣州探險家啦！',
-              'Good morning, friend! You are becoming a true Guangzhou explorer!',
+              [w('zou_san', 'Good morning'), ', ', w('pang_jau', 'friend'), '! ', w('nei', 'You'), ' sound more and more like a ', w('gwong_zau', 'Guangzhou'), ' local now!'],
+              '早晨，朋友！你而家越嚟越似廣州本地人啦！',
               [
                 {
                   segments: [w('m_goi', 'Please'), ', let’s review Chapter 1 Lesson!'],
@@ -340,9 +323,8 @@ function createShamianPier() {
                 {
                   segments: [w('do_ze', 'Thank you'), ', Uncle Wing! ', w('zoi_gin', 'Goodbye'), '!'],
                   reply: line(
-                    [w('zoi_gin', 'Goodbye'), '! Have fun exploring ', w('gwong_zau', 'Guangzhou'), '!'],
-                    '再見！喺廣州玩得開心啲！',
-                    'Goodbye! Have fun exploring Guangzhou!'
+                    [w('zoi_gin', 'Goodbye'), '! Have a ', w('hoi_sam', 'happy'), ' time exploring ', w('gwong_zau', 'Guangzhou'), '!'],
+                    '再見！喺廣州玩得開心啲！'
                   ),
                 },
               ]
@@ -363,14 +345,12 @@ function createShamianPier() {
         {
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! ', w('ngo', 'I'), ' ', w('hai', 'am'), ' Lok, a local university student here in ', w('gwong_zau', 'Guangzhou'), '.'],
-              '你好！我係樂仔，喺廣州讀書嘅學生。',
-              'Hello! I am Lok, a local university student here in Guangzhou.'
+              [w('nei_hou', 'Hello'), '! ', w('ngo', 'I'), ' ', w('hai', 'am'), ' Lok, a university student studying in ', w('gwong_zau', 'Guangzhou'), '.'],
+              '你好！我係樂仔，喺廣州讀書嘅大學生。'
             ),
             line(
-              ['My secret for mastering all 6 Cantonese tones? Short spaced-repetition Smart Tests every day! Want to quiz your ', w('gwong_dung_waa', 'Cantonese'), '?'],
-              '日日做智能測驗，廣東話六聲好快識！',
-              'My secret for mastering all 6 Cantonese tones? Short spaced-repetition Smart Tests every day! Want to quiz your Cantonese?',
+              ['The secret to remembering all six tones is doing Smart Tests every day! Would you like to test ', w('nei', 'your'), ' ', w('gwong_dung_waa', 'Cantonese'), '?'],
+              '記住六個聲調嘅秘訣係日日做智能測驗！想唔想測驗下你嘅廣東話？',
               [
                 {
                   label: 'Take a Smart Test now! (Side Quest)',
@@ -383,9 +363,8 @@ function createShamianPier() {
                 {
                   segments: [w('m_goi', 'Thanks'), ', maybe later! ', w('zoi_gin', 'Goodbye'), '!'],
                   reply: line(
-                    ['No problem, ', w('pang_jau', 'friend'), '! Press T anytime to train your tones!'],
-                    '冇問題，朋友！隨時按 T 做測驗！再見！',
-                    'No problem, friend! Press T anytime to train your tones!'
+                    ['No problem, ', w('pang_jau', 'friend'), '! Open the Smart Test anytime to practice your tones, ', w('zoi_gin', 'goodbye'), '!'],
+                    '冇問題，朋友！隨時打開智能測驗練習聲調，再見！'
                   ),
                 },
               ]
@@ -405,14 +384,12 @@ function createShamianPier() {
         {
           lines: [
             line(
-              [w('zou_san', 'Good morning'), '! See our sky-blue ', w('gwong_zau', 'Guangzhou'), ' taxi and Pearl River tramway tracks?'],
-              '早晨！睇下我哋廣州藍色的士同珠江有軌電車！',
-              'Good morning! See our sky-blue Guangzhou taxi and Pearl River tramway tracks?'
+              [w('zou_san', 'Good morning'), '! Look at our sky-blue ', w('gwong_zau', 'Guangzhou'), ' taxi and Pearl River tramway tracks!'],
+              '早晨！睇下我哋廣州藍色的士同珠江有軌電車路軌！'
             ),
             line(
-              ['Walk north across the crosswalk to reach Shangxiajiu Qilou Street, or step east into Sai Kwan Bistro for fresh ', w('coeng_fan', 'cheung fun'), '!'],
-              '直行去上下九步行街，或者去西關食肆食腸粉！',
-              'Walk north across the crosswalk to reach Shangxiajiu Qilou Street, or step east into Sai Kwan Bistro for fresh cheung fun!'
+              ['Cross the crosswalk north to Shangxiajiu Pedestrian Street, or head east into Sai Kwan Bistro to ', w('sik', 'eat'), ' fresh ', w('coeng_fan', 'cheung fun'), '!'],
+              '向北過斑馬線去上下九步行街，或者向東入西關食肆食新鮮腸粉！'
             ),
           ],
         },
@@ -450,13 +427,11 @@ function createSaiKwanBistro() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  // Perimeter Sai Kwan Manchurian stained-glass (滿洲窗) walls!
   fillRect(ground, 0, 0, 20, 2, T.MANZHOU_WALL);
   fillRect(ground, 0, 0, 1, 15, T.MANZHOU_WALL);
   fillRect(ground, 19, 0, 1, 15, T.MANZHOU_WALL);
   fillRect(ground, 0, 14, 20, 1, T.MANZHOU_WALL);
 
-  // Hanging Cantonese wooden menu boards & glowing Sai Kwan neon signs
   setTile(decor, 5, 1, T.MENU_BOARD);
   setTile(decor, 7, 1, T.MENU_BOARD);
   setTile(decor, 12, 1, T.MENU_BOARD);
@@ -464,11 +439,9 @@ function createSaiKwanBistro() {
   setTile(overhead, 9, 0, T.NEON_CHANG);
   setTile(overhead, 10, 0, T.NEON_ZHOU);
 
-  // Service counter (y=3) with walkable service gap at x=10 where Auntie Mei stands
   fillRect(decor, 4, 3, 6, 1, T.MARBLE_COUNTER);
   fillRect(decor, 11, 3, 5, 1, T.MARBLE_COUNTER);
 
-  // Classic Sai Kwan rosewood & emerald booths along left & right walls
   for (const row of [6, 9, 12]) {
     setTile(decor, 2, row, T.BOOTH_SEAT_L);
     setTile(decor, 3, row, T.BISTRO_TABLE);
@@ -488,7 +461,6 @@ function createSaiKwanBistro() {
   setTile(overhead, 3, 8, T.MARKET_LAMP);
   setTile(overhead, 16, 8, T.MARKET_LAMP);
 
-  // South doorway return mats to Shamian Pier
   setTile(ground, 9, 13, T.WARP_MAT);
   setTile(ground, 10, 13, T.WARP_MAT);
 
@@ -514,14 +486,12 @@ function createSaiKwanBistro() {
       cantoTitle: '西關食肆餐牌',
       lines: [
         line(
-          ['Old Canton Specials: ', w('coeng_fan', 'Cheung fun'), ' rice rolls, ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ', ', w('jit', 'hot'), ' ', w('naai_caa', 'milk tea'), ', and ', w('seoi', 'water'), '!'],
-          '西關招牌：布拉腸粉、凍奶茶、熱奶茶、水！',
-          'Old Canton Specials: Cheung fun rice rolls, iced milk tea, hot milk tea, and water!'
+          ['Sai Kwan specials: cloth-steamed ', w('coeng_fan', 'cheung fun'), ', ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ', ', w('jit', 'hot'), ' ', w('naai_caa', 'milk tea'), ', and ', w('seoi', 'water'), '!'],
+          '西關招牌：布拉腸粉、凍奶茶、熱奶茶、水！'
         ),
         line(
-          ['Tip: Say ', w('m_goi', 'excuse me / please'), ', ', w('ngo', 'I'), ' ', w('jiu', 'want'), ' ', w('jat_bui', 'one cup'), ' ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), '!'],
-          '唔該，我要一杯凍奶茶！',
-          'Tip: Say excuse me / please, I want one cup iced milk tea!'
+          ['Ordering tip: say ', w('m_goi', 'excuse me'), ', ', w('ngo', 'I'), ' ', w('jiu', 'want'), ' ', w('jat_bui', 'one cup'), ' of ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), '!'],
+          '落單貼士：講「唔該，我要一杯凍奶茶！」'
         ),
       ],
     },
@@ -531,9 +501,8 @@ function createSaiKwanBistro() {
       cantoTitle: '布拉腸粉蒸櫃',
       lines: [
         line(
-          ['Hand-pulled Sai Kwan ', w('coeng_fan', 'cheung fun'), ' steamed on cotton cloth and drizzled with sweet soy sauce — super ', w('hou_mei', 'delicious'), '!'],
-          '西關布拉腸粉配甜豉油，好好味！',
-          'Hand-pulled Sai Kwan cheung fun steamed on cotton cloth and drizzled with sweet soy sauce — super delicious!'
+          ['Sai Kwan cloth-steamed ', w('coeng_fan', 'cheung fun'), ' drizzled with sweet soy sauce — ', w('hou', 'very'), ' ', w('hou_mei', 'delicious'), '!'],
+          '西關布拉腸粉配甜豉油，好好味！'
         ),
       ],
     },
@@ -543,9 +512,8 @@ function createSaiKwanBistro() {
       cantoTitle: '滿洲窗卡位',
       lines: [
         line(
-          ['Sunbeams glow through colored Manchurian glass onto ', w('jat_go', 'one'), ' plate of silky ', w('coeng_fan', 'cheung fun'), ' and ', w('jat_bui', 'one cup'), ' of ', w('naai_caa', 'milk tea'), '.'],
-          '滿洲窗下嘅一碟腸粉同一杯奶茶。',
-          'Sunbeams glow through colored Manchurian glass onto one plate of silky cheung fun and one cup of milk tea.'
+          ['Beneath the Manchurian stained-glass window sit ', w('jat_go', 'one'), ' plate of ', w('coeng_fan', 'cheung fun'), ' and ', w('jat_bui', 'one cup'), ' of ', w('naai_caa', 'milk tea'), '.'],
+          '滿洲窗下面擺住一個腸粉同一杯奶茶。'
         ),
       ],
     },
@@ -564,14 +532,12 @@ function createSaiKwanBistro() {
           condition: { lessonNotDone: 'lesson_2' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), ', sweetheart! So you grew up on Valley Blvd and Monterey Park bakeries? Wait till you taste real Sai Kwan stone-milled ', w('coeng_fan', 'cheung fun'), ' in ', w('gwong_zau', 'Guangzhou'), '!'],
-              '你好！喺羅省食慣唐人街點心？試下真正廣州西關石磨腸粉啦！',
-              'Hello, sweetheart! So you grew up on Valley Blvd and Monterey Park bakeries? Wait till you taste real Sai Kwan stone-milled cheung fun in Guangzhou!'
+              [w('nei_hou', 'Hello'), '! Grew up eating at Valley Blvd and Monterey Park bakeries? Try real ', w('gwong_zau', 'Guangzhou'), ' Sai Kwan stone-milled ', w('coeng_fan', 'cheung fun'), '!'],
+              '你好！喺山谷大道同蒙特利公園食慣茶點？試下正宗廣州西關石磨腸粉啦！'
             ),
             line(
-              ['No more pointing at pictures or asking Mom to order for you! Want to learn how to order ', w('coeng_fan', 'cheung fun'), ' and ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ' yourself?'],
+              ['No more pointing at menus! Would you like to ', w('hok', 'learn'), ' how to order ', w('coeng_fan', 'cheung fun'), ' and ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ' yourself?'],
               '唔使再指餐牌啦！想唔想學自己叫腸粉同凍奶茶？',
-              'No more pointing at pictures or asking Mom to order for you! Want to learn how to order cheung fun and iced milk tea yourself?',
               [
                 {
                   label: 'Start Chapter 2 Lesson: Sai Kwan Ordering',
@@ -584,9 +550,8 @@ function createSaiKwanBistro() {
                 {
                   label: 'Just admiring the stained glass first',
                   reply: line(
-                    ['Look at our colorful Manchurian windows — your grandparents used to eat right here! Call me whenever you’re hungry!'],
-                    '慢慢睇滿洲窗，肚餓就叫我！',
-                    'Look at our colorful Manchurian windows — your grandparents used to eat right here! Call me whenever you’re hungry!'
+                    ['Take your time admiring the Manchurian windows, and call me whenever you’re hungry!'],
+                    '慢慢欣賞滿洲窗，肚餓隨時叫我！'
                   ),
                 },
               ]
@@ -597,19 +562,16 @@ function createSaiKwanBistro() {
           condition: { lessonDone: 'lesson_2', notHasStamp: 'sai_kwan_bistro' },
           lines: [
             line(
-              ['Aiyah, listen to you! ', w('jat_bui', 'One cup'), ' ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ' and ', w('jat_go', 'one'), ' ', w('coeng_fan', 'cheung fun'), ' — ', w('hou_mei', 'delicious'), '! Way better than any 626 boba run!'],
-              '一杯凍奶茶同一個腸粉，好好味！',
-              'Aiyah, listen to you! One cup iced milk tea and one cheung fun — delicious! Way better than any 626 boba run!'
+              ['Awesome! ', w('jat_bui', 'One cup'), ' of ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ' and ', w('jat_go', 'one'), ' ', w('coeng_fan', 'cheung fun'), ' — ', w('hou', 'so'), ' ', w('hou_mei', 'delicious'), '!'],
+              '好正呀！一杯凍奶茶同一個腸粉，好好味！'
             ),
             line(
-              ['You sound like a true Sai Kwan girl! Take your Sai Kwan Roots Chop Stamp (西關印) to show Po-Po!'],
-              '呢個西關印送俾你帶返去俾婆婆睇！',
-              'You sound like a true Sai Kwan girl! Take your Sai Kwan Roots Chop Stamp to show Po-Po!'
+              [w('ni_go', 'This'), ' Sai Kwan Stamp is for ', w('nei', 'you'), ' to bring back to show Po-Po!'],
+              '呢個西關印送俾你帶返去俾婆婆睇！'
             ),
             line(
-              ['Come back anytime to help me serve trays in Sai Kwan Yum Cha Rush, or walk north from Shamian Pier to Shangxiajiu Qilou Street to shop for family gifts!'],
-              '得閒返嚟玩西關茶居落單，或者北上去上下九買手信！',
-              'Come back anytime to help me serve trays in Sai Kwan Yum Cha Rush, or walk north from Shamian Pier to Shangxiajiu Qilou Street to shop for family gifts!'
+              ['Come back anytime to play Sai Kwan Yum Cha Rush, or walk north from Shamian Pier to Shangxiajiu Pedestrian Street to ', w('maai', 'buy'), ' souvenirs!'],
+              '得閒返嚟玩西關茶居落單，或者由沙面碼頭向北去上下九步行街買手信！'
             ),
           ],
           onComplete: [
@@ -620,9 +582,8 @@ function createSaiKwanBistro() {
         {
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! ', w('nei', 'You'), ' ', w('jiu', 'want'), ' ', w('dung', 'iced'), ' or ', w('jit', 'hot'), ' ', w('naai_caa', 'milk tea'), ' with your ', w('coeng_fan', 'cheung fun'), ' today?'],
+              [w('nei_hou', 'Hello'), '! Do ', w('nei', 'you'), ' ', w('jiu', 'want'), ' ', w('dung', 'iced'), ' ', w('naai_caa', 'milk tea'), ' or ', w('jit', 'hot'), ' ', w('naai_caa', 'milk tea'), ' with ', w('coeng_fan', 'cheung fun'), '?'],
               '你好！你要凍奶茶定熱奶茶配腸粉？',
-              'Hello! You want iced or hot milk tea with your cheung fun today?',
               [
                 {
                   label: 'Play Sai Kwan Yum Cha Rush! (Minigame)',
@@ -642,9 +603,8 @@ function createSaiKwanBistro() {
                 {
                   segments: [w('m_jiu', 'No thanks'), ', ', w('do_ze', 'thank you'), ' Auntie Mei!'],
                   reply: line(
-                    ['See you soon, ', w('pang_jau', 'friend'), '! ', w('zoi_gin', 'Goodbye'), '!'],
-                    '下次見，朋友！再見！',
-                    'See you soon, friend! Goodbye!'
+                    ['See you next time, ', w('pang_jau', 'friend'), '! ', w('zoi_gin', 'Goodbye'), '!'],
+                    '下次見，朋友！再見！'
                   ),
                 },
               ]
@@ -664,14 +624,12 @@ function createSaiKwanBistro() {
         {
           lines: [
             line(
-              [w('zou_san', 'Good morning'), '! Smooth Cantonese ', w('naai_caa', 'milk tea'), ' pairs wonderfully with freshly steamed ', w('coeng_fan', 'cheung fun'), '!'],
-              '早晨！香滑奶茶配新鮮腸粉真係絕配！',
-              'Good morning! Smooth Cantonese milk tea pairs wonderfully with freshly steamed cheung fun!'
+              [w('zou_san', 'Good morning'), '! Smooth ', w('naai_caa', 'milk tea'), ' paired with freshly steamed ', w('coeng_fan', 'cheung fun'), ' is truly ', w('hou_mei', 'delicious'), '!'],
+              '早晨！香滑奶茶配新鮮腸粉真係好味！'
             ),
             line(
-              ['Remember: ', w('dung', 'iced'), ' is chilled, ', w('jit', 'hot'), ' is steaming warm, and ', w('seoi', 'water'), ' is always complimentary!'],
-              '凍係加冰，熱係暖笠笠，水免費！',
-              'Remember: iced is chilled, hot is steaming warm, and water is always complimentary!'
+              ['Remember: ', w('dung', 'iced'), ' means with ice, ', w('jit', 'hot'), ' means piping warm, and ', w('seoi', 'water'), ' is free!'],
+              '記住：凍係加冰，熱係暖笠笠，水係免費嘅！'
             ),
           ],
         },
@@ -688,14 +646,12 @@ function createSaiKwanBistro() {
         {
           lines: [
             line(
-              [w('m_goi', 'Excuse me'), '! ', w('ngo', 'I'), ' ', w('jiu', 'want'), ' ', w('jat_go', 'one'), ' ', w('coeng_fan', 'cheung fun'), ' and ', w('jat_bui', 'one cup'), ' ', w('jit', 'hot'), ' ', w('naai_caa', 'milk tea'), '!'],
-              '唔該！我要一個腸粉同一杯熱奶茶！',
-              'Excuse me! I want one cheung fun and one cup hot milk tea!'
+              [w('m_goi', 'Excuse me'), '! ', w('ngo', 'I'), ' ', w('jiu', 'want'), ' ', w('jat_go', 'one'), ' ', w('coeng_fan', 'cheung fun'), ' and ', w('jat_bui', 'one cup'), ' of ', w('jit', 'hot'), ' ', w('naai_caa', 'milk tea'), '!'],
+              '唔該！我要一個腸粉同一杯熱奶茶！'
             ),
             line(
-              ['Mmm... ', w('hou_mei', 'delicious'), '! Nothing beats Sai Kwan breakfast in ', w('gwong_zau', 'Guangzhou'), '!'],
-              '好味！廣州西關早餐最正！',
-              'Mmm... delicious! Nothing beats Sai Kwan breakfast in Guangzhou!'
+              [w('hou_mei', 'Delicious'), '! ', w('gwong_zau', 'Guangzhou'), ' Sai Kwan breakfast is the best!'],
+              '好味！廣州西關早餐最正！'
             ),
           ],
         },
@@ -733,36 +689,28 @@ function createShangxiajiu() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  // North & south Lingnan Qilou (騎樓) arcade walls
   fillRect(ground, 0, 0, 24, 2, T.QILOU_WALL);
   fillRect(ground, 0, 14, 24, 2, T.QILOU_WALL);
   fillRect(ground, 11, 13, 2, 3, T.ASPHALT);
   setTile(ground, 11, 14, T.CROSSWALK);
   setTile(ground, 12, 14, T.CROSSWALK);
 
-  // Shaded Qilou pedestrian sidewalks
   fillRect(ground, 0, 2, 24, 3, T.SIDEWALK);
   fillRect(ground, 0, 11, 24, 3, T.SIDEWALK);
   fillRect(ground, 11, 11, 2, 3, T.ASPHALT);
 
-  for (let x = 2; x < 22; x += 4) {
-    setTile(ground, x, 7, T.ASPHALT_LINE_H);
-  }
+  for (let x = 2; x < 22; x += 4) setTile(ground, x, 7, T.ASPHALT_LINE_H);
   setTile(ground, 11, 6, T.CROSSWALK);
   setTile(ground, 12, 6, T.CROSSWALK);
   setTile(ground, 11, 8, T.CROSSWALK);
   setTile(ground, 12, 8, T.CROSSWALK);
 
-  // East passage into Guangzhou Metro Gongyuanqian Station (x=23, y=7..8)
   fillRect(ground, 23, 2, 1, 5, T.QILOU_WALL);
   fillRect(ground, 23, 9, 1, 5, T.QILOU_WALL);
   setTile(ground, 23, 7, T.METRO_FLOOR);
   setTile(ground, 23, 8, T.METRO_FLOOR);
-
-  // West boundary arcade wall
   fillRect(ground, 0, 2, 1, 12, T.QILOU_WALL);
 
-  // Vibrant Shangxiajiu fruit & traditional Cantonese snack/congee stalls
   setTile(decor, 3, 3, T.FRUIT_STALL);
   setTile(decor, 4, 3, T.FRUIT_STALL);
   setTile(decor, 6, 3, T.SNACK_STALL);
@@ -775,7 +723,6 @@ function createShangxiajiu() {
   setTile(decor, 19, 3, T.FRUIT_STALL);
   setTile(decor, 20, 3, T.SNACK_STALL);
 
-  // South sidewalk stalls & benches
   setTile(decor, 3, 12, T.FRUIT_STALL);
   setTile(decor, 4, 12, T.SNACK_STALL);
   setTile(decor, 8, 12, T.BENCH);
@@ -783,11 +730,9 @@ function createShangxiajiu() {
   setTile(decor, 18, 12, T.FRUIT_STALL);
   setTile(decor, 19, 12, T.SNACK_STALL);
 
-  // Guangzhou Metro directional sign at east street corner
   setTile(decor, 21, 5, T.SIGNBOARD);
   setTile(overhead, 22, 6, T.METRO_SIGN);
 
-  // Iconic Guangzhou Qilou overhead glowing neon signs (粥, 腸, 茶, 麵, 粵) & market lamps!
   setTile(overhead, 3, 2, T.MARKET_LAMP);
   setTile(overhead, 7, 2, T.MARKET_LAMP);
   setTile(overhead, 9, 2, T.MARKET_LAMP);
@@ -840,14 +785,12 @@ function createShangxiajiu() {
       cantoTitle: '上下九街市價錢牌',
       lines: [
         line(
-          ['Sweet Lingnan lychees: ', w('sap', 'ten'), ' ', w('man', 'dollars'), '! Fresh mandarins: ', w('ng', 'five'), ' ', w('man', 'dollars'), '! So ', w('peng', 'cheap'), '!'],
-          '嶺南荔枝十蚊！甜柑五蚊！好平！',
-          'Sweet Lingnan lychees: ten dollars! Fresh mandarins: five dollars! So cheap!'
+          ['Lingnan lychees: ', w('sap', 'ten'), ' ', w('man', 'yuan'), '! Sweet mandarins: ', w('ng', 'five'), ' ', w('man', 'yuan'), '! ', w('hou', 'So'), ' ', w('peng', 'cheap'), '!'],
+          '嶺南荔枝十蚊！甜柑五蚊！好平！'
         ),
         line(
-          ['Count in Cantonese: ', w('jat', 'one'), ', ', w('ji', 'two'), ', ', w('saam', 'three'), ', ', w('sei', 'four'), ', ', w('ng', 'five'), ' ... ', w('sap', 'ten'), '!'],
-          '一、二、三、四、五……十！',
-          'Count in Cantonese: one, two, three, four, five ... ten!'
+          ['Count in ', w('gwong_dung_waa', 'Cantonese'), ': ', w('jat', 'one'), ', ', w('ji', 'two'), ', ', w('saam', 'three'), ', ', w('sei', 'four'), ', ', w('ng', 'five'), ' ... ', w('sap', 'ten'), '!'],
+          '用廣東話數數：一、二、三、四、五……十！'
         ),
       ],
     },
@@ -857,9 +800,8 @@ function createShangxiajiu() {
       cantoTitle: '上下九騎樓招牌',
       lines: [
         line(
-          ['Look up! ', w('gwong_zau', 'Guangzhou'), '’s historic Qilou arcades glow with neon signs for 粥 (congee), 腸 (cheung fun), 茶 (tea), 麵 (noodles), and 粵 (Cantonese)!'],
-          '廣州上下九騎樓招牌：粥、腸、茶、麵、粵！',
-          'Look up! Guangzhou’s historic Qilou arcades glow with neon signs for congee, cheung fun, tea, noodles, and Cantonese!'
+          ['Look up! ', w('gwong_zau', 'Guangzhou'), ' Shangxiajiu Qilou neon signs: congee (粥), cheung fun (腸), tea (茶), noodles (麵), and Cantonese (粵)!'],
+          '抬頭睇！廣州上下九騎樓招牌：粥、腸、茶、麵、粵！'
         ),
       ],
     },
@@ -869,9 +811,8 @@ function createShangxiajiu() {
       cantoTitle: '往廣州地鐵站',
       lines: [
         line(
-          ['Head east to enter Gongyuanqian ', w('dei_tit', 'Metro'), ' ', w('zaam', 'station'), '! Very ', w('kan', 'near'), '!'],
-          '向東行去廣州地鐵公園前站，好近！',
-          'Head east to enter Gongyuanqian Metro station! Very near!'
+          ['Walk east to ', w('gwong_zau', 'Guangzhou'), ' ', w('dei_tit', 'Metro'), ' Gongyuanqian ', w('zaam', 'Station'), ', ', w('hou', 'very'), ' ', w('kan', 'near'), '!'],
+          '向東行去廣州地鐵公園前站，好近！'
         ),
       ],
     },
@@ -890,14 +831,12 @@ function createShangxiajiu() {
           condition: { lessonNotDone: 'lesson_3' },
           lines: [
             line(
-              ['Step right up under the Qilou arcade! Shopping for snacks and souvenirs for Po-Po and Mom back in San Gabriel? ', w('ni_go', 'This one'), ' or ', w('go_go', 'that one'), '?'],
-              '埋嚟騎樓下睇手信呀！買俾美國婆婆同媽咪？要呢個定嗰個？',
-              'Step right up under the Qilou arcade! Shopping for snacks and souvenirs for Po-Po and Mom back in San Gabriel? This one or that one?'
+              ['Come browse under the Qilou arcade! Buying snacks for Po-Po and Mom in San Gabriel? ', w('jiu', 'Want'), ' ', w('ni_go', 'this one'), ' or ', w('go_go', 'that one'), '?'],
+              '埋嚟騎樓下睇手信呀！買俾聖蓋博嘅婆婆同媽咪？要呢個定嗰個？'
             ),
             line(
-              ['Haha, don’t pay "626 tourist prices"! In ', w('gwong_zau', 'Guangzhou'), ', knowing numbers and asking ', w('gei_do_cin', 'how much'), ' in Cantonese earns you the local discount! Ready for Chapter 3?'],
-              '識問幾多錢，喺上下九買手信先至唔會俾人當遊客！',
-              'Haha, don’t pay "626 tourist prices"! In Guangzhou, knowing numbers and asking how much in Cantonese earns you the local discount! Ready for Chapter 3?',
+              ['Don’t pay 626 tourist prices! Knowing how to ask ', w('gei_do_cin', 'how much'), ' in ', w('gwong_zau', 'Guangzhou'), ' gets you local prices! Ready for Chapter 3?'],
+              '唔好俾六二六遊客價呀！喺廣州識問幾多錢先至有街坊價！準備好第三課未？',
               [
                 {
                   label: 'Start Chapter 3 Lesson: Numbers & Shopping',
@@ -906,9 +845,8 @@ function createShangxiajiu() {
                 {
                   label: 'I’ll browse the Qilou stalls first',
                   reply: line(
-                    ['Take a stroll! Come back whenever you want to ', w('maai', 'buy'), ' gifts for the family!'],
-                    '慢慢逛，想買手信再搵我！',
-                    'Take a stroll! Come back whenever you want to buy gifts for the family!'
+                    ['Browse slowly, and find me again whenever you want to ', w('maai', 'buy'), ' souvenirs!'],
+                    '慢慢逛，想買手信再搵我！'
                   ),
                 },
               ]
@@ -919,19 +857,16 @@ function createShangxiajiu() {
           condition: { lessonDone: 'lesson_3', notHasStamp: 'shangxiajiu_market' },
           lines: [
             line(
-              ['Aha! ', w('ni_go', 'This one'), ' is only ', w('sap', 'ten'), ' ', w('man', 'dollars'), ' — not ', w('gwai', 'expensive'), ' at all, super ', w('peng', 'cheap'), '! Your Mom would be thrilled with your bargaining skills!'],
-              '呢個十蚊，唔貴呀，好平！你媽咪實讚你精明！',
-              'Aha! This one is only ten dollars — not expensive at all, super cheap! Your Mom would be thrilled with your bargaining skills!'
+              [w('ni_go', 'This one'), ' is ', w('sap', 'ten'), ' ', w('man', 'yuan'), ', not ', w('gwai', 'expensive'), ' at all, ', w('hou', 'so'), ' ', w('peng', 'cheap'), '! Your Mom will definitely praise how savvy you are!'],
+              '呢個十蚊，唔貴呀，好平！你媽咪實讚你精明！'
             ),
             line(
-              ['No tourist prices for you! Accept the Shangxiajiu Chop Stamp (羊城街印) for your Roots Book!'],
-              '你咁醒目，羊城街印送俾你！',
-              'No tourist prices for you! Accept the Shangxiajiu Chop Stamp for your Roots Book!'
+              ['You’re so sharp — the Shangxiajiu Street Stamp is for ', w('nei', 'you'), '!'],
+              '你咁醒目，羊城街印送俾你！'
             ),
             line(
-              ['Try jamming with Musician Fai nearby on Tone Dash, then head east to Gongyuanqian ', w('dei_tit', 'Metro'), ' ', w('zaam', 'station'), '!'],
-              '可以搵阿輝玩聲調衝刺，再向東去廣州地鐵站！',
-              'Try jamming with Musician Fai nearby on Tone Dash, then head east to Gongyuanqian Metro station!'
+              ['You can play Tone Dash with Fai nearby, then head east to ', w('gwong_zau', 'Guangzhou'), ' ', w('dei_tit', 'Metro'), ' ', w('zaam', 'Station'), '!'],
+              '可以搵阿輝玩聲調衝刺，再向東去廣州地鐵站！'
             ),
           ],
           onComplete: [
@@ -942,9 +877,8 @@ function createShangxiajiu() {
         {
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! Want to ', w('maai', 'buy'), ' ', w('ni_go', 'this one'), ' for ', w('ng', 'five'), ' ', w('man', 'dollars'), ', or review Chapter 3?'],
-              '你好！買呢個五蚊好平㗎！',
-              'Hello! Want to buy this one for five dollars, or review Chapter 3?',
+              [w('nei_hou', 'Hello'), '! ', w('maai', 'Buying'), ' ', w('ni_go', 'this one'), ' for ', w('ng', 'five'), ' ', w('man', 'yuan'), ' is ', w('hou', 'very'), ' ', w('peng', 'cheap'), ', or want to review Chapter 3?'],
+              '你好！買呢個五蚊好平㗎，或者想溫習第三課？',
               [
                 {
                   label: 'Review Chapter 3 Lesson',
@@ -961,8 +895,7 @@ function createShangxiajiu() {
                   segments: [w('do_ze', 'Thank you'), ' Hawker Fan! ', w('zoi_gin', 'Goodbye'), '!'],
                   reply: line(
                     [w('do_ze', 'Thank you'), ' for visiting Shangxiajiu! ', w('zoi_gin', 'Goodbye'), '!'],
-                    '多謝幫襯上下九！再見！',
-                    'Thank you for visiting Shangxiajiu! Goodbye!'
+                    '多謝幫襯上下九！再見！'
                   ),
                 },
               ]
@@ -982,14 +915,12 @@ function createShangxiajiu() {
         {
           lines: [
             line(
-              ['Yo! ', w('nei_hou', 'Hello'), '! Cantonese has 6 musical tones — speaking in ', w('gwong_zau', 'Guangzhou'), ' is like singing under the Qilou lights!'],
-              '你好！廣州廣東話六個聲調好似唱歌咁！',
-              'Yo! Hello! Cantonese has 6 musical tones — speaking in Guangzhou is like singing under the Qilou lights!'
+              [w('nei_hou', 'Hello'), '! ', w('gwong_zau', 'Guangzhou'), ' ', w('gwong_dung_waa', 'Cantonese'), ' has six tones — it’s just like singing!'],
+              '你好！廣州廣東話六個聲調好似唱歌咁！'
             ),
             line(
-              ['Listen to each pitch contour in my Shangxiajiu **Tone Dash** challenge! Score 500+ for my Six-Tone Jam side quest!'],
-              '嚟玩聲調衝刺，聽清楚六個聲調！',
-              'Listen to each pitch contour in my Shangxiajiu Tone Dash challenge! Score 500+ for my Six-Tone Jam side quest!',
+              ['Come play Tone Dash and listen closely to all six tones! Score 500 points to clear my challenge!'],
+              '嚟玩聲調衝刺，聽清楚六個聲調！攞五百分就過關！',
               [
                 {
                   label: 'Play Tone Dash! (6-Tone Minigame)',
@@ -998,9 +929,8 @@ function createShangxiajiu() {
                 {
                   label: 'Maybe after shopping',
                   reply: line(
-                    ['Anytime, ', w('pang_jau', 'friend'), '! Keep your ears tuned to the rhythm of Canton!'],
-                    '隨時搵我玩呀，朋友！',
-                    'Anytime, friend! Keep your ears tuned to the rhythm of Canton!'
+                    ['Come jam with me anytime, ', w('pang_jau', 'friend'), ' ', w('aa', '(!)'), '!'],
+                    '隨時搵我玩呀，朋友！'
                   ),
                 },
               ]
@@ -1021,14 +951,12 @@ function createShangxiajiu() {
         {
           lines: [
             line(
-              [w('m_goi', 'Excuse me'), ', ', w('go_go', 'that one'), ' is ', w('gei_do_cin', 'how much'), '? ', w('saam', 'Three'), ' ', w('man', 'dollars'), ' or ', w('sei', 'four'), ' ', w('man', 'dollars'), '?'],
-              '唔該，嗰個幾多錢？三蚊定四蚊？',
-              'Excuse me, that one is how much? Three dollars or four dollars?'
+              [w('m_goi', 'Excuse me'), ', ', w('gei_do_cin', 'how much'), ' is ', w('go_go', 'that one'), '? ', w('saam', 'Three'), ' ', w('man', 'yuan'), ' or ', w('sei', 'four'), ' ', w('man', 'yuan'), '?'],
+              '唔該，嗰個幾多錢？三蚊定四蚊？'
             ),
             line(
-              ['Smart shoppers in Shangxiajiu always compare before they ', w('maai', 'buy'), '!'],
-              '精明買嘢一定要格價！',
-              'Smart shoppers in Shangxiajiu always compare before they buy!'
+              ['When ', w('maai', 'buying'), ' things smartly on Shangxiajiu, always compare prices!'],
+              '喺上下九精明買嘢一定要格價！'
             ),
           ],
         },
@@ -1066,31 +994,25 @@ function createGuangzhouMetro() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  // Sleek Guangzhou Metro Line 1/2 Gongyuanqian concourse walls
   fillRect(ground, 0, 0, 22, 2, T.METRO_WALL);
   fillRect(ground, 0, 13, 22, 2, T.METRO_WALL);
   fillRect(ground, 0, 2, 1, 11, T.METRO_WALL);
   fillRect(ground, 21, 2, 1, 11, T.METRO_WALL);
 
-  // North Exit A doorway to Yuexiu Hill & Five Rams Pavilion (x=10..11, y=1)
   setTile(ground, 10, 1, T.WARP_DOOR);
   setTile(ground, 11, 1, T.WARP_DOOR);
 
-  // West exit to Shangxiajiu (x=0, y=7..8) & East exit to Liwan Grand Tea House (x=21, y=7..8)
   setTile(ground, 0, 7, T.METRO_FLOOR);
   setTile(ground, 0, 8, T.METRO_FLOOR);
   setTile(ground, 21, 7, T.METRO_FLOOR);
   setTile(ground, 21, 8, T.METRO_FLOOR);
 
-  // Tactile yellow Guangzhou Metro platform safety line along row 11
   fillRect(ground, 1, 11, 20, 1, T.METRO_YELLOW_LINE);
 
-  // Silver Yang Cheng Tong (羊城通) fare gates across row 6 with 4 wide open lanes (x=9..12)
   for (let x = 3; x <= 8; x++) setTile(ground, x, 6, T.METRO_GATE);
   for (let x = 9; x <= 12; x++) setTile(ground, x, 6, T.METRO_GATE_OPEN);
   for (let x = 13; x <= 18; x++) setTile(ground, x, 6, T.METRO_GATE);
 
-  // Illuminated Guangzhou Metro route maps & exit signs
   setTile(decor, 6, 1, T.METRO_MAP_BOARD);
   setTile(decor, 15, 1, T.METRO_MAP_BOARD);
   setTile(decor, 17, 10, T.SIGNBOARD);
@@ -1098,7 +1020,6 @@ function createGuangzhouMetro() {
   setTile(decor, 18, 3, T.PLANTER);
   setTile(decor, 3, 3, T.PLANTER);
 
-  // Overhead Guangzhou Metro directional signs
   setTile(overhead, 2, 6, T.METRO_SIGN);
   setTile(overhead, 10, 2, T.METRO_SIGN);
   setTile(overhead, 11, 2, T.METRO_SIGN);
@@ -1146,9 +1067,8 @@ function createGuangzhouMetro() {
       cantoTitle: '廣州地鐵路線圖',
       lines: [
         line(
-          ['Gongyuanqian ', w('dei_tit', 'Metro'), ' ', w('zaam', 'Station'), ' links Line 1 and Line 2 across Old ', w('gwong_zau', 'Guangzhou'), ' and Zhujiang New Town!'],
-          '廣州地鐵公園前站連接一號線同二號線，貫通成個廣州！',
-          'Gongyuanqian Metro Station links Line 1 and Line 2 across Old Guangzhou and Zhujiang New Town!'
+          [w('gwong_zau', 'Guangzhou'), ' ', w('dei_tit', 'Metro'), ' Gongyuanqian ', w('zaam', 'Station'), ' connects Line ', w('jat', '1'), ' and Line ', w('ji', '2'), ' across ', w('gwong_zau', 'Guangzhou'), '!'],
+          '廣州地鐵公園前站連接一號線同二號線，貫通成個廣州！'
         ),
       ],
     },
@@ -1158,9 +1078,8 @@ function createGuangzhouMetro() {
       cantoTitle: '車站出口指示',
       lines: [
         line(
-          [w('zo', 'Left'), ' (West): Shangxiajiu · ', w('jau', 'Right'), ' (East): Liwan Tea House · ', w('zik_haang', 'Straight ahead'), ' (North): Yuexiu Hill & Zhenhai Tower!'],
-          '左邊去上下九，右邊去荔灣大茶樓，直行去越秀山鎮海樓！',
-          'Left (West): Shangxiajiu · Right (East): Liwan Tea House · Straight ahead (North): Yuexiu Hill & Zhenhai Tower!'
+          [w('zo', 'Left'), ' goes to Shangxiajiu, ', w('jau', 'right'), ' goes to Liwan Grand Tea House, ', w('zik_haang', 'walk straight'), ' to Yuexiu Hill Zhenhai Tower!'],
+          '左邊去上下九，右邊去荔灣大茶樓，直行去越秀山鎮海樓！'
         ),
       ],
     },
@@ -1170,9 +1089,8 @@ function createGuangzhouMetro() {
       cantoTitle: '月台安全告示',
       lines: [
         line(
-          [w('m_goi', 'Please'), ' stand behind the yellow line while waiting for the ', w('dei_tit', 'Metro'), ' to ', w('faan_uk_kei', 'go home'), '!'],
-          '唔該企喺黃線後面等地鐵返屋企！',
-          'Please stand behind the yellow line while waiting for the Metro to go home!'
+          [w('m_goi', 'Please'), ' stand behind the yellow line to wait for the ', w('dei_tit', 'Metro'), ' to ', w('faan_uk_kei', 'go home'), '!'],
+          '唔該企喺黃線後面等地鐵返屋企！'
         ),
       ],
     },
@@ -1191,14 +1109,12 @@ function createGuangzhouMetro() {
           condition: { lessonNotDone: 'lesson_4' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! Welcome to ', w('gwong_zau', 'Guangzhou'), ' ', w('dei_tit', 'Metro'), ' Gongyuanqian ', w('zaam', 'Station'), '! No 10 Freeway traffic jams down here — trains glide every two minutes!'],
-              '你好！歡迎嚟到廣州地鐵公園前站！呢度唔塞車，話咁快就到！',
-              'Hello! Welcome to Guangzhou Metro Gongyuanqian Station! No 10 Freeway traffic jams down here — trains glide every two minutes!'
+              [w('nei_hou', 'Hello'), '! Welcome to ', w('gwong_zau', 'Guangzhou'), ' ', w('dei_tit', 'Metro'), ' Gongyuanqian ', w('zaam', 'Station'), '! There is no 10 Freeway traffic here!'],
+              '你好！歡迎嚟到廣州地鐵公園前站！呢度唔似十號公路咁塞車！'
             ),
             line(
-              ['Where do ', w('nei', 'you'), ' want to ', w('heoi', 'go'), '? Let me teach you how to navigate the ', w('dei_tit', 'Metro'), ' in Cantonese — ', w('zo', 'left'), ', ', w('jau', 'right'), ', and ', w('zik_haang', 'walk straight'), '!'],
+              [w('bin_dou', 'Where'), ' do ', w('nei', 'you'), ' want to ', w('heoi', 'go'), '? ', w('ngo', 'I'), ' will teach ', w('nei', 'you'), ' how to ride the ', w('gwong_zau', 'Guangzhou'), ' ', w('dei_tit', 'Metro'), ': ', w('zo', 'left'), ', ', w('jau', 'right'), ', and ', w('zik_haang', 'walk straight'), '!'],
               '你想去邊度？我教你搭廣州地鐵：左、右、直行！',
-              'Where do you want to go? Let me teach you how to navigate the Metro in Cantonese — left, right, and walk straight!',
               [
                 {
                   label: 'Start Chapter 4 Lesson: Guangzhou Metro & Directions',
@@ -1207,9 +1123,8 @@ function createGuangzhouMetro() {
                 {
                   label: 'Just checking the Metro line map',
                   reply: line(
-                    ['Tap your Yang Cheng Tong card through the open gates and ask me whenever you need directions!'],
-                    '嘟羊城通入閘啦，有路唔識隨時問我！',
-                    'Tap your Yang Cheng Tong card through the open gates and ask me whenever you need directions!'
+                    ['Tap your Yang Cheng Tong card through the gate, and ask me anytime if you need directions!'],
+                    '嘟羊城通入閘啦，唔識路隨時問我！'
                   ),
                 },
               ]
@@ -1220,14 +1135,12 @@ function createGuangzhouMetro() {
           condition: { lessonDone: 'lesson_4', notHasStamp: 'gz_metro_explorer' },
           lines: [
             line(
-              ['Way smoother than driving across the SGV, right? Now if anyone asks ', w('heoi', 'go'), ' ', w('bin_dou', 'where'), ', you can guide them ', w('zo', 'left'), ', ', w('jau', 'right'), ', or ', w('zik_haang', 'walk straight'), '!'],
-              '好叻呀！去邊度都可以用廣東話答左、右定直行！',
-              'Way smoother than driving across the SGV, right? Now if anyone asks go where, you can guide them left, right, or walk straight!'
+              ['So smooth! Now no matter ', w('bin_dou', 'where'), ' someone asks to ', w('heoi', 'go'), ', ', w('nei', 'you'), ' can answer in ', w('gwong_dung_waa', 'Cantonese'), ': ', w('zo', 'left'), ', ', w('jau', 'right'), ', or ', w('zik_haang', 'walk straight'), '!'],
+              '好順暢呀！而家無論問去邊度，你都可以用廣東話答左、右定直行！'
             ),
             line(
-              ['Here is your Guangzhou Metro Chop Stamp (地鐵印)! Liwan Grand Tea House is ', w('kan', 'near'), ' — just head ', w('jau', 'right'), ' (east)!'],
-              '地鐵印送俾你！荔灣大茶樓好近，向右行就到！',
-              'Here is your Guangzhou Metro Chop Stamp! Liwan Grand Tea House is near — just head right (east)!'
+              ['The ', w('dei_tit', 'Metro'), ' Stamp is for ', w('nei', 'you'), '! Liwan Grand Tea House is ', w('hou', 'very'), ' ', w('kan', 'near'), ' — just walk ', w('jau', 'right'), '!'],
+              '地鐵印送俾你！荔灣大茶樓好近，向右行就到！'
             ),
           ],
           onComplete: [
@@ -1238,9 +1151,8 @@ function createGuangzhouMetro() {
         {
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! ', w('dei_tit', 'Metro'), ' Line 1 and Line 2 are running smoothly. Where will ', w('nei', 'you'), ' ', w('heoi', 'go'), ' next?'],
+              [w('nei_hou', 'Hello'), '! ', w('dei_tit', 'Metro'), ' Line ', w('jat', '1'), ' and Line ', w('ji', '2'), ' are running normally — ', w('bin_dou', 'where'), ' do ', w('nei', 'you'), ' want to ', w('heoi', 'go'), '?'],
               '你好！地鐵一號線同二號線服務正常，你想去邊度？',
-              'Hello! Metro Line 1 and Line 2 are running smoothly. Where will you go next?',
               [
                 {
                   label: 'Review Chapter 4 Lesson',
@@ -1256,9 +1168,8 @@ function createGuangzhouMetro() {
                 {
                   segments: [w('do_ze', 'Thank you'), '! ', w('zoi_gin', 'Goodbye'), '!'],
                   reply: line(
-                    ['Mind the platform gap! ', w('zoi_gin', 'Goodbye'), '!'],
-                    '請小心月台空隙！再見！',
-                    'Mind the platform gap! Goodbye!'
+                    ['Please mind the platform gap! ', w('zoi_gin', 'Goodbye'), '!'],
+                    '請小心月台空隙！再見！'
                   ),
                 },
               ]
@@ -1280,22 +1191,19 @@ function createGuangzhouMetro() {
             line(
               [w('m_goi', 'Excuse me'), '! ', w('ngo', 'I'), ' want to ', w('heoi', 'go'), ' to Liwan Grand Tea House — ', w('bin_dou', 'where'), ' is it? Is it ', w('jyun', 'far'), '?'],
               '唔該！我想去荔灣大茶樓，喺邊度？遠唔遠？',
-              'Excuse me! I want to go to Liwan Grand Tea House — where is it? Is it far?',
               [
                 {
-                  segments: [w('jau', 'Right'), ' (East)! Very ', w('kan', 'near'), '!'],
+                  segments: [w('jau', 'Right'), ' (East)! ', w('hou', 'Very'), ' ', w('kan', 'near'), '!'],
                   reply: line(
-                    [w('do_ze', 'Thank you'), ' so much! I can already smell the fresh ', w('haa_gaau', 'har gow'), '!'],
-                    '多謝你！我已經聞到蝦餃香！',
-                    'Thank you so much! I can already smell the fresh har gow!'
+                    [w('do_ze', 'Thank you'), '! ', w('ngo', 'I'), ' can already smell the aroma of ', w('haa_gaau', 'har gow'), '!'],
+                    '多謝你！我已經聞到蝦餃香！'
                   ),
                 },
                 {
-                  segments: [w('zik_haang', 'Walk straight'), ' north for Yuexiu Hill!'],
+                  segments: [w('zik_haang', 'Walk straight'), ' north to Yuexiu Hill!'],
                   reply: line(
-                    ['Ooh, the Five Rams statue on Yuexiu Hill is straight north? ', w('do_ze', 'Thank you'), ', ', w('pang_jau', 'friend'), '!'],
-                    '越秀山五羊石像喺北面呀？多謝朋友！',
-                    'Ooh, the Five Rams statue on Yuexiu Hill is straight north? Thank you, friend!'
+                    ['The Five Rams Sculpture on Yuexiu Hill is to the north? ', w('do_ze', 'Thank you'), ', ', w('pang_jau', 'friend'), '!'],
+                    '越秀山五羊石像喺北面呀？多謝朋友！'
                   ),
                 },
               ]
@@ -1315,14 +1223,12 @@ function createGuangzhouMetro() {
         {
           lines: [
             line(
-              ['Step through this northern exit to climb Yuexiu Hill — home to the Five Rams Sculpture and Ming-dynasty Zhenhai Tower!'],
-              '行入呢個出口就上到越秀山睇五羊石像同鎮海樓！',
-              'Step through this northern exit to climb Yuexiu Hill — home to the Five Rams Sculpture and Ming-dynasty Zhenhai Tower!'
+              ['Walk through ', w('ni_go', 'this'), ' exit to climb Yuexiu Hill and see the Five Rams Sculpture and Zhenhai Tower!'],
+              '行入呢個出口就上到越秀山睇五羊石像同鎮海樓！'
             ),
             line(
-              ['Grandmaster Wong awaits at the crimson pavilion — the blooming kapok trees are ', w('hou', 'very'), ' ', w('leng', 'beautiful'), '!'],
-              '黃師父喺鎮海樓等你，山上木棉花好靚！',
-              'Grandmaster Wong awaits at the crimson pavilion — the blooming kapok trees are very beautiful!'
+              ['Grandmaster Wong is waiting for ', w('nei', 'you'), ' at Zhenhai Tower — the kapok blossoms on the hill are ', w('hou', 'very'), ' ', w('leng', 'beautiful'), '!'],
+              '黃師父喺鎮海樓等你，山上木棉花好靚！'
             ),
           ],
         },
@@ -1360,17 +1266,14 @@ function createLiwanTeahouse() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  // Ornate crimson & gold Cantonese tea house walls with Manchurian lattice accents
   fillRect(ground, 0, 0, 20, 2, T.WALL_TEAHOUSE);
   fillRect(ground, 0, 14, 20, 1, T.WALL_TEAHOUSE);
   fillRect(ground, 0, 2, 1, 12, T.WALL_TEAHOUSE);
   fillRect(ground, 19, 2, 1, 12, T.WALL_TEAHOUSE);
 
-  // West entrance from Guangzhou Metro (x=0, y=7..8)
   setTile(ground, 0, 7, T.WARP_MAT);
   setTile(ground, 0, 8, T.WARP_MAT);
 
-  // Raised hardwood dim sum showcase stage along north wall
   fillRect(ground, 4, 2, 12, 2, T.WOOD_FLOOR);
   setTile(decor, 5, 2, T.PAGODA_PILLAR);
   setTile(decor, 14, 2, T.PAGODA_PILLAR);
@@ -1378,7 +1281,6 @@ function createLiwanTeahouse() {
   setTile(decor, 13, 3, T.DIMSUM_CART);
   setTile(decor, 7, 3, T.DIMSUM_CART);
 
-  // Round dim sum banquet tables loaded with steaming bamboo baskets
   setTile(decor, 4, 5, T.DIMSUM_TABLE);
   setTile(decor, 15, 5, T.DIMSUM_TABLE);
   setTile(decor, 4, 10, T.DIMSUM_TABLE);
@@ -1391,7 +1293,6 @@ function createLiwanTeahouse() {
   setTile(decor, 17, 12, T.PLANTER);
   setTile(decor, 2, 12, T.PLANTER);
 
-  // Glowing overhead red & gold silk lanterns
   for (const [lx, ly] of [[4, 1], [8, 1], [11, 1], [15, 1], [6, 6], [13, 6], [6, 11], [13, 11]]) {
     setTile(overhead, lx, ly, T.LANTERN);
   }
@@ -1418,9 +1319,8 @@ function createLiwanTeahouse() {
       cantoTitle: '廣府飲茶文化牌',
       lines: [
         line(
-          ['In ', w('gwong_zau', 'Guangzhou'), ', when someone pours tea during ', w('jam_caa', 'yum cha'), ', tap two fingers lightly on the table to say ', w('m_goi', 'thank you'), '!'],
-          '廣州飲茶斟茶嗰陣，用兩隻手指輕敲枱面代表唔該！',
-          'In Guangzhou, when someone pours tea during yum cha, tap two fingers lightly on the table to say thank you!'
+          ['During ', w('gwong_zau', 'Guangzhou'), ' ', w('jam_caa', 'yum cha'), ', when someone pours tea, tap two fingers lightly on the table to mean ', w('m_goi', 'thank you'), '!'],
+          '廣州飲茶斟茶嗰陣，用兩隻手指輕敲枱面代表唔該！'
         ),
       ],
     },
@@ -1430,9 +1330,8 @@ function createLiwanTeahouse() {
       cantoTitle: '點心手推車',
       lines: [
         line(
-          ['Fresh from our Liwan kitchen: ', w('haa_gaau', 'har gow'), ', ', w('siu_maai', 'siu mai'), ', and fluffy ', w('caa_siu_baau', 'char siu bao'), '!'],
-          '新鮮出爐：蝦餃、燒賣、叉燒包！',
-          'Fresh from our Liwan kitchen: har gow, siu mai, and fluffy char siu bao!'
+          ['Fresh out of the steamer: ', w('haa_gaau', 'har gow'), ', ', w('siu_maai', 'siu mai'), ', and ', w('caa_siu_baau', 'char siu bao'), '!'],
+          '新鮮出爐：蝦餃、燒賣、叉燒包！'
         ),
       ],
     },
@@ -1442,9 +1341,8 @@ function createLiwanTeahouse() {
       cantoTitle: '一盅兩件圓枱',
       lines: [
         line(
-          ['Bamboo steamers stacked high! ', w('sik', 'Eat'), ' ', w('haa_gaau', 'har gow'), ' and ', w('jam', 'drink'), ' fragrant Pu’er tea — ', w('hou_mei', 'delicious'), ' ', w('aa', '(warm!)'), '!'],
-          '食蝦餃、飲靚茶，好好味呀！',
-          'Bamboo steamers stacked high! Eat har gow and drink fragrant Pu’er tea — delicious!'
+          [w('sik', 'Eat'), ' ', w('haa_gaau', 'har gow'), ' and ', w('jam_caa', 'have yum cha'), ' — ', w('hou', 'so'), ' ', w('hou_mei', 'delicious'), ' ', w('aa', '(!)'), '!'],
+          '食蝦餃、飲茶，好好味呀！'
         ),
       ],
     },
@@ -1463,14 +1361,12 @@ function createLiwanTeahouse() {
           condition: { lessonNotDone: 'lesson_5' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), '! Welcome to Liwan Grand Tea House! I heard you grew up on Sunday dim sum back in the San Gabriel Valley — wait till you experience centuries-old Liwan "一盅兩件" ', w('jam_caa', 'yum cha'), '!'],
-              '你好！聽講你細個成日喺美國飲早茶，試下真正荔灣一盅兩件啦！',
-              'Hello! Welcome to Liwan Grand Tea House! I heard you grew up on Sunday dim sum back in the San Gabriel Valley — wait till you experience centuries-old Liwan yum cha!'
+              [w('nei_hou', 'Hello'), '! I heard ', w('nei', 'you'), ' always went for Sunday ', w('jam_caa', 'yum cha'), ' in San Gabriel — try real Liwan "one cup, two dishes" ', w('laa', '(!)'), '!'],
+              '你好！聽講你星期日成日喺聖蓋博飲茶，試下真正荔灣一盅兩件啦！'
             ),
             line(
-              ['Want to sound just like family at Po-Po’s table? The secret is warm Cantonese ending particles — ', w('aa', 'aa3'), ', ', w('laa', 'laa1'), ', and ', w('maa', 'maa3'), ' — plus classic dim sum! Ready for Chapter 5?'],
+              ['Want your ', w('gwong_dung_waa', 'Cantonese'), ' to sound warm like family? Let’s ', w('hok', 'learn'), ' ', w('haa_gaau', 'har gow'), ', ', w('siu_maai', 'siu mai'), ', ', w('caa_siu_baau', 'char siu bao'), ', and particles ', w('aa', 'aa3'), ', ', w('laa', 'laa1'), ', and ', w('maa', 'maa3'), '!'],
               '想講廣東話好似屋企人咁親切？一齊學蝦餃、燒賣、叉燒包同呀、啦、嗎！',
-              'Want to sound just like family at Po-Po’s table? The secret is warm Cantonese ending particles — aa3, laa1, and maa3 — plus classic dim sum! Ready for Chapter 5?',
               [
                 {
                   label: 'Start Chapter 5 Lesson: Dim Sum & Particles',
@@ -1479,9 +1375,8 @@ function createLiwanTeahouse() {
                 {
                   label: 'Let me admire the dim sum carts first',
                   reply: line(
-                    ['The bamboo steamers stay piping hot whenever you’re ready!'],
-                    '點心熱辣辣等你呀！',
-                    'The bamboo steamers stay piping hot whenever you’re ready!'
+                    ['The dim sum is piping hot waiting for ', w('nei', 'you'), ' ', w('aa', '(!)'), '!'],
+                    '點心熱辣辣等你呀！'
                   ),
                 },
               ]
@@ -1492,19 +1387,16 @@ function createLiwanTeahouse() {
           condition: { lessonDone: 'lesson_5', notHasStamp: 'liwan_yumcha' },
           lines: [
             line(
-              [w('nei', 'You'), ' ', w('zung_ji', 'like'), ' ', w('sik', 'eating'), ' ', w('haa_gaau', 'har gow'), ' and ', w('siu_maai', 'siu mai'), ' ', w('maa', '(?)'), ' Let’s ', w('sik', 'eat'), ' ', w('laa', '(!)'), '!'],
-              '你鍾意食蝦餃同燒賣嗎？一齊食啦！',
-              'Do you like eating har gow and siu mai? Let’s eat!'
+              ['Do ', w('nei', 'you'), ' ', w('zung_ji', 'like'), ' ', w('sik', 'eating'), ' ', w('haa_gaau', 'har gow'), ' and ', w('siu_maai', 'siu mai'), ' ', w('maa', '(?)'), ' Let’s ', w('sik', 'eat'), ' together ', w('laa', '(!)'), '!'],
+              '你鍾意食蝦餃同燒賣嗎？一齊食啦！'
             ),
             line(
-              ['Adding ', w('aa', 'aa3'), ' and ', w('laa', 'laa1'), ' makes your Cantonese sound warm and natural — wait till your cousins in Monterey Park hear you! Accept the Liwan Yum Cha Chop Stamp (荔灣點心印)!'],
-              '講多啲呀同啦，廣東話即時親切晒！荔灣點心印送俾你！',
-              'Adding aa3 and laa1 makes your Cantonese sound warm and natural — wait till your cousins in Monterey Park hear you! Accept the Liwan Yum Cha Chop Stamp!'
+              ['Using ', w('aa', 'aa3'), ' and ', w('laa', 'laa1'), ' makes ', w('gwong_dung_waa', 'Cantonese'), ' sound instantly warm! The Liwan Dim Sum Stamp is for ', w('nei', 'you'), '!'],
+              '用多啲呀同啦，廣東話即刻親切晒！荔灣點心印送俾你！'
             ),
             line(
-              ['One final stop remains: return to Gongyuanqian ', w('dei_tit', 'Metro'), ' and take the northern exit up to Yuexiu Hill & Zhenhai Tower to meet Grandmaster Wong!'],
-              '返去地鐵站由北面出口上越秀山鎮海樓見黃師父啦！',
-              'One final stop remains: return to Gongyuanqian Metro and take the northern exit up to Yuexiu Hill & Zhenhai Tower to meet Grandmaster Wong!'
+              ['Return to the ', w('dei_tit', 'Metro'), ' ', w('zaam', 'station'), ' and take the north exit up to Yuexiu Hill Zhenhai Tower to meet Grandmaster Wong ', w('laa', '(!)'), '!'],
+              '返去地鐵站由北面出口上越秀山鎮海樓見黃師父啦！'
             ),
           ],
           onComplete: [
@@ -1515,9 +1407,8 @@ function createLiwanTeahouse() {
         {
           lines: [
             line(
-              [w('sik', 'Eat'), ' ', w('caa_siu_baau', 'char siu bao'), ' and ', w('jam', 'drink'), ' tea ', w('laa', '(!)'), '! Want to review Chapter 5?'],
-              '食叉燒包、飲茶啦！',
-              'Eat char siu bao and drink tea! Want to review Chapter 5?',
+              [w('sik', 'Eat'), ' ', w('caa_siu_baau', 'char siu bao'), ' and ', w('jam_caa', 'have yum cha'), ' ', w('laa', '(!)'), '! Want to review Chapter 5?'],
+              '食叉燒包、飲茶啦！想唔想溫習第五課？',
               [
                 {
                   label: 'Review Chapter 5 Lesson',
@@ -1534,8 +1425,7 @@ function createLiwanTeahouse() {
                   segments: [w('hou_mei', 'Delicious'), ' ', w('aa', '(!)'), '! ', w('do_ze', 'Thank you'), ' Chef Keung!'],
                   reply: line(
                     ['Come back for ', w('jam_caa', 'yum cha'), ' anytime ', w('aa', '(!)'), '!'],
-                    '隨時返嚟飲茶呀！',
-                    'Come back for yum cha anytime!'
+                    '隨時返嚟飲茶呀！'
                   ),
                 },
               ]
@@ -1556,29 +1446,25 @@ function createLiwanTeahouse() {
         {
           lines: [
             line(
-              ['Fresh ', w('haa_gaau', 'har gow'), '! Hot ', w('siu_maai', 'siu mai'), '! Fluffy ', w('caa_siu_baau', 'char siu bao'), '!'],
-              '新鮮蝦餃！熱辣辣燒賣！叉燒包！',
-              'Fresh har gow! Hot siu mai! Fluffy char siu bao!'
+              ['Fresh ', w('haa_gaau', 'har gow'), '! Piping hot ', w('siu_maai', 'siu mai'), '! ', w('caa_siu_baau', 'Char siu bao'), '!'],
+              '新鮮蝦餃！熱辣辣燒賣！叉燒包！'
             ),
             line(
-              ['Which dim sum do ', w('nei', 'you'), ' ', w('zung_ji', 'like'), ' most?'],
+              ['Which dim sum do ', w('nei', 'you'), ' ', w('zung_ji', 'like'), ' ', w('sik', 'eating'), ' most?'],
               '你最鍾意食邊款點心？',
-              'Which dim sum do you like most?',
               [
                 {
                   segments: [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('haa_gaau', 'har gow'), ' ', w('aa', '(!)')],
                   reply: line(
-                    ['Excellent taste! ', w('haa_gaau', 'Har gow'), ' is the crown jewel of Canton dim sum ', w('aa', '(!)'), '!'],
-                    '識食呀！蝦餃係廣府點心之王呀！',
-                    'Excellent taste! Har gow is the crown jewel of Canton dim sum!'
+                    ['Great taste ', w('aa', '(!)'), '! ', w('haa_gaau', 'Har gow'), ' ', w('hai', 'is'), ' the king of Canton dim sum ', w('aa', '(!)'), '!'],
+                    '識食呀！蝦餃係廣府點心之王呀！'
                   ),
                 },
                 {
                   segments: [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('caa_siu_baau', 'char siu bao'), ' ', w('aa', '(!)')],
                   reply: line(
-                    ['Steaming fluffy ', w('caa_siu_baau', 'char siu bao'), ' coming right up ', w('laa', '(!)'), '!'],
-                    '熱騰騰叉燒包即刻嚟啦！',
-                    'Steaming fluffy char siu bao coming right up!'
+                    ['Steaming hot ', w('caa_siu_baau', 'char siu bao'), ' coming right up ', w('laa', '(!)'), '!'],
+                    '熱騰騰叉燒包即刻嚟啦！'
                   ),
                 },
               ]
@@ -1598,9 +1484,8 @@ function createLiwanTeahouse() {
         {
           lines: [
             line(
-              [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' leisurely morning ', w('jam_caa', 'yum cha'), ' with ', w('pang_jau', 'friends'), ' ', w('aa', '(!)'), '! ', w('ngo', 'I'), ' ', w('m_zung_ji', 'don’t like'), ' rushing!'],
-              '我鍾意同朋友慢慢飲早茶呀！我唔鍾意趕時間！',
-              'I like leisurely morning yum cha with friends! I don’t like rushing!'
+              [w('ngo', 'I'), ' ', w('zung_ji', 'like'), ' ', w('jam_caa', 'having yum cha'), ' slowly with ', w('pang_jau', 'friends'), ' ', w('aa', '(!)'), '! ', w('ngo', 'I'), ' ', w('m_zung_ji', 'don’t like'), ' rushing!'],
+              '我鍾意同朋友慢慢飲茶呀！我唔鍾意趕時間！'
             ),
           ],
         },
@@ -1638,16 +1523,12 @@ function createYuexiuPark() {
   const decor = createLayer(width, height, null);
   const overhead = createLayer(width, height, null);
 
-  // Scenic Pearl River & Guangzhou skyline overlook along north terrace (y=0..2)
   fillRect(ground, 0, 0, 22, 2, T.WATER);
   fillRect(ground, 0, 2, 22, 2, T.COBBLESTONE);
-  for (let x = 0; x < 22; x++) {
-    setTile(decor, x, 2, T.RAILING_H);
-  }
+  for (let x = 0; x < 22; x++) setTile(decor, x, 2, T.RAILING_H);
   setTile(decor, 3, 2, T.VIEW_TELESCOPE);
   setTile(decor, 18, 2, T.VIEW_TELESCOPE);
 
-  // Ming-dynasty Crimson Zhenhai Tower Pavilion (鎮海樓) centered at x=7..14, y=3..7
   fillRect(ground, 7, 3, 8, 5, T.WOOD_FLOOR);
   fillRect(ground, 7, 3, 8, 1, T.ZHENHAI_WALL);
   fillRect(overhead, 6, 2, 10, 1, T.ROOF_ZHENHAI);
@@ -1662,20 +1543,15 @@ function createYuexiuPark() {
   setTile(decor, 14, 7, T.PAGODA_PILLAR);
   setTile(decor, 12, 4, T.GONG_STAND);
 
-  // Iconic Guangzhou FIVE RAMS SCULPTURE (五羊石像) on the western garden plaza!
   setTile(decor, 5, 5, T.FIVE_RAMS_STATUE);
 
-  // Mountain granite steps & garden footpaths
   fillRect(ground, 9, 8, 4, 3, T.STONE_STEPS);
   fillRect(ground, 9, 11, 4, 5, T.GRASS_PATH);
   fillRect(ground, 3, 11, 16, 2, T.GRASS_PATH);
   fillRect(ground, 3, 4, 3, 8, T.GRASS_PATH);
   fillRect(ground, 16, 4, 3, 8, T.GRASS_PATH);
 
-  // Blooming fiery crimson Guangzhou Kapok trees & ancient Banyans
-  for (const [tx, ty] of [
-    [1, 4], [1, 10], [20, 4], [20, 10], [5, 14], [16, 14],
-  ]) {
+  for (const [tx, ty] of [[1, 4], [1, 10], [20, 4], [20, 10], [5, 14], [16, 14]]) {
     setTile(decor, tx, ty, T.KAPOK_TREE);
   }
   for (const [tx, ty] of [[1, 7], [1, 13], [20, 7], [20, 13]]) {
@@ -1688,10 +1564,8 @@ function createYuexiuPark() {
   setTile(decor, 4, 8, T.BENCH);
   setTile(decor, 17, 8, T.BENCH);
 
-  // Yuexiu Park Heritage Sign
   setTile(decor, 8, 13, T.PARK_SIGN);
 
-  // South Park Gate return to Guangzhou Metro Gongyuanqian
   setTile(ground, 10, 15, T.WARP_EXIT);
   setTile(ground, 11, 15, T.WARP_EXIT);
 
@@ -1717,9 +1591,8 @@ function createYuexiuPark() {
       cantoTitle: '五羊石像傳說',
       lines: [
         line(
-          ['Legend says five immortals rode five rams carrying rice stalks to bless ', w('gwong_zau', 'Guangzhou'), ' — giving the city its poetic name 羊城 (City of Rams)!'],
-          '傳說五位仙人騎住五隻仙羊送稻穗到廣州，所以廣州叫「羊城」！',
-          'Legend says five immortals rode five rams carrying rice stalks to bless Guangzhou — giving the city its poetic name City of Rams!'
+          ['Legend says ', w('ng', 'five'), ' immortals rode ', w('ng', 'five'), ' rams carrying rice stalks to ', w('gwong_zau', 'Guangzhou'), ', so ', w('gwong_zau', 'Guangzhou'), ' is called the City of Rams!'],
+          '傳說五位仙人騎住五隻仙羊送稻穗到廣州，所以廣州叫做羊城！'
         ),
       ],
     },
@@ -1729,9 +1602,8 @@ function createYuexiuPark() {
       cantoTitle: '珠江與廣州塔觀景台',
       lines: [
         line(
-          ['You gaze south across all of ', w('gwong_zau', 'Guangzhou'), ' toward glowing Canton Tower and the Pearl River — ', w('hou', 'so'), ' ', w('leng', 'beautiful'), '!'],
-          '由越秀山望向珠江同廣州塔，真係好靚！',
-          'You gaze south across all of Guangzhou toward glowing Canton Tower and the Pearl River — so beautiful!'
+          ['Looking from Yuexiu Hill toward the Pearl River and Canton Tower — truly ', w('hou', 'so'), ' ', w('leng', 'beautiful'), '!'],
+          '由越秀山望向珠江同廣州塔，真係好靚！'
         ),
       ],
     },
@@ -1741,9 +1613,8 @@ function createYuexiuPark() {
       cantoTitle: '羊城全景望遠鏡',
       lines: [
         line(
-          ['From Shamian Pier to Shangxiajiu and Liwan — ', w('gam_jat', 'today'), ' you can see every corner of ', w('gwong_zau', 'Guangzhou'), ' you explored!'],
-          '今日可以一次過望晒你行過嘅廣州地方！',
-          'From Shamian Pier to Shangxiajiu and Liwan — today you can see every corner of Guangzhou you explored!'
+          [w('gam_jat', 'Today'), ' ', w('nei', 'you'), ' can look out at once over every place in ', w('gwong_zau', 'Guangzhou'), ' ', w('nei', 'you'), ' walked!'],
+          '今日你可以一次過望晒你行過嘅廣州地方！'
         ),
       ],
     },
@@ -1753,9 +1624,8 @@ function createYuexiuPark() {
       cantoTitle: '鎮海樓歷史牌',
       lines: [
         line(
-          ['Built in 1380 atop Yuexiu Hill, crimson Zhenhai Tower ("Five-Story Pagoda") has watched over ', w('gwong_zau', 'Guangzhou'), ' for over six centuries!'],
-          '始建於一三八零年嘅鎮海樓（五層樓），守護廣州六百多年！',
-          'Built in 1380 atop Yuexiu Hill, crimson Zhenhai Tower ("Five-Story Pagoda") has watched over Guangzhou for over six centuries!'
+          ['Built in 1380, Zhenhai Tower ("Five-Story Pagoda") has watched over ', w('gwong_zau', 'Guangzhou'), ' for over six hundred years!'],
+          '始建於一三八零年嘅鎮海樓（五層樓），守護廣州六百多年！'
         ),
       ],
     },
@@ -1765,9 +1635,8 @@ function createYuexiuPark() {
       cantoTitle: '武館銅鑼',
       lines: [
         line(
-          ['Engraved in gold: "', w('hok', 'Learn'), ' ', w('gwong_dung_waa', 'Cantonese'), ', ', w('hou', 'very'), ' ', w('hoi_sam', 'happy'), '!"'],
-          '「學廣東話，好開心！」',
-          'Engraved in gold: "Learn Cantonese, very happy!"'
+          ['"', w('hok', 'Learn'), ' ', w('gwong_dung_waa', 'Cantonese'), ', ', w('hou', 'very'), ' ', w('hoi_sam', 'happy'), '!"'],
+          '「學廣東話，好開心！」'
         ),
       ],
     },
@@ -1786,14 +1655,12 @@ function createYuexiuPark() {
           condition: { lessonNotDone: 'lesson_6' },
           lines: [
             line(
-              [w('nei_hou', 'Hello'), ', child of the 626! ', w('gam_jat', 'Today'), ' you stand beneath the Five Rams and Zhenhai Tower, completing your journey from the San Gabriel Valley back to your grandparents’ ', w('gwong_zau', 'Guangzhou'), '.'],
-              '你好！今日你由遠方返到祖輩嘅廣州越秀山鎮海樓，真正做到「飲水思源」。',
-              'Hello, child of the 626! Today you stand beneath the Five Rams and Zhenhai Tower, completing your journey from the San Gabriel Valley back to your grandparents’ Guangzhou.'
+              [w('nei_hou', 'Hello'), '! ', w('gam_jat', 'Today'), ' ', w('nei', 'you'), ' returned from the 626 to your grandparents’ ', w('gwong_zau', 'Guangzhou'), ' Yuexiu Hill Zhenhai Tower — truly "when drinking water, remember the source."'],
+              '你好！今日你由六二六返到祖輩嘅廣州越秀山鎮海樓，真正做到「飲水思源」。'
             ),
             line(
-              ['We call this 飲水思源 — "when drinking water, remember the source." To ', w('hok', 'learn'), ' ', w('gwong_dung_waa', 'Cantonese'), ' is to keep your family’s living voice bright across generations. Ready for Chapter 6?'],
+              [w('hok', 'Learning'), ' ', w('gwong_dung_waa', 'Cantonese'), ' ', w('hai', 'is'), ' carrying on your family’s voice and memories. Ready for the final lesson?'],
               '學廣東話係承傳屋企人嘅聲音同記憶。準備好最後一課未？',
-              'We call this "when drinking water, remember the source." To learn Cantonese is to keep your family’s living voice bright across generations. Ready for Chapter 6?',
               [
                 {
                   label: 'Start Chapter 6 Lesson: Yuexiu Hill Mastery',
@@ -1802,9 +1669,8 @@ function createYuexiuPark() {
                 {
                   label: 'Let me admire the Five Rams statue first',
                   reply: line(
-                    ['Enjoy the crimson kapok blossoms! The view over ', w('gwong_zau', 'Guangzhou'), ' is ', w('hou', 'very'), ' ', w('leng', 'beautiful'), ' ', w('gam_jat', 'today'), '.'],
-                    '慢慢欣賞木棉花，今日廣州風景好靚！',
-                    'Enjoy the crimson kapok blossoms! The view over Guangzhou is very beautiful today.'
+                    ['Enjoy the kapok blossoms slowly — ', w('gam_jat', 'today'), ' the ', w('gwong_zau', 'Guangzhou'), ' scenery is ', w('hou', 'very'), ' ', w('leng', 'beautiful'), '!'],
+                    '慢慢欣賞木棉花，今日廣州風景好靚！'
                   ),
                 },
               ]
@@ -1815,19 +1681,16 @@ function createYuexiuPark() {
           condition: { lessonDone: 'lesson_6', notHasStamp: 'yuexiu_master' },
           lines: [
             line(
-              ['Magnificent! ', w('gam_jat', 'Today'), ' ', w('nei', 'you'), ' ', w('sik_know', 'know'), ' ', w('gwong_dung_waa', 'Cantonese'), ' — ', w('ngo', 'I'), ' am ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '! Imagine Po-Po and Gong-Gong’s smiles back in San Gabriel when they hear you speak!'],
-              '好叻呀！今日你識廣東話，我好開心！婆婆公公聽到實笑到見牙唔見眼！',
-              'Magnificent! Today you know Cantonese — I am so happy! Imagine Po-Po and Gong-Gong’s smiles back in San Gabriel when they hear you speak!'
+              ['Wonderful! ', w('gam_jat', 'Today'), ' ', w('nei', 'you'), ' ', w('sik_know', 'know'), ' ', w('gwong_dung_waa', 'Cantonese'), ', ', w('ngo', 'I'), ' am ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '! Po-Po and Gong-Gong will beam with joy when they hear ', w('nei', 'you'), '!'],
+              '好叻呀！今日你識廣東話，我好開心！婆婆公公聽到你講實笑到見牙唔見眼！'
             ),
             line(
-              ['From kitchen Cantonese to fluent conversations across ', w('gwong_zau', 'Guangzhou'), ' — every street, tea house, and ', w('pang_jau', 'friend'), ' here now speaks with you in living Cantonese!'],
-              '而家成個廣州嘅街坊朋友都用廣東話同你傾偈！',
-              'From kitchen Cantonese to fluent conversations across Guangzhou — every street, tea house, and friend here now speaks with you in living Cantonese!'
+              ['Now neighbours and ', w('pang_jau', 'friends'), ' all across ', w('gwong_zau', 'Guangzhou'), ' chat with ', w('nei', 'you'), ' in ', w('gwong_dung_waa', 'Cantonese'), '!'],
+              '而家成個廣州嘅街坊朋友都用廣東話同你傾偈！'
             ),
             line(
-              ['Receive the sixth and highest Roots Seal — the Five Rams Master Chop Stamp (越秀五羊印)! 飲水思源 — bring your Roots Book home with pride!'],
-              '接受越秀五羊印！飲水思源，帶住尋根印章冊返屋企俾婆婆睇！',
-              'Receive the sixth and highest Roots Seal — the Five Rams Master Chop Stamp! Bring your Roots Book home with pride!'
+              ['Accept the Yuexiu Five Rams Stamp! Remember the source, and bring your Roots Chop Book home to San Gabriel to show Po-Po!'],
+              '接受越秀五羊印！飲水思源，帶住尋根印章冊返聖蓋博俾婆婆睇！'
             ),
           ],
           onComplete: [
@@ -1838,9 +1701,8 @@ function createYuexiuPark() {
         {
           lines: [
             line(
-              [w('gam_jat', 'Today'), ' ', w('zou_mat_je', 'what are you doing'), '? Ready for the Grandmaster’s Mastery Trial across all your ', w('gwong_dung_waa', 'Cantonese'), ' words?'],
+              [w('gam_jat', 'Today'), ' ', w('zou_mat_je', 'what are you doing'), '? Ready for the ', w('gwong_dung_waa', 'Cantonese'), ' Master Smart Test?'],
               '今日做乜嘢？準備好廣東話大師測驗未？',
-              'What are you doing today? Ready for the Grandmaster’s Mastery Trial across all your Cantonese words?',
               [
                 {
                   label: 'Take the Final Mastery Trial! (Full Smart Test)',
@@ -1851,11 +1713,10 @@ function createYuexiuPark() {
                   action: { type: 'startLesson', lessonId: 'lesson_6' },
                 },
                 {
-                  segments: [w('ting_jat', 'Tomorrow'), ' I will ', w('hok', 'learn'), ' even more! ', w('do_ze', 'Thank you'), '!'],
+                  segments: [w('ting_jat', 'Tomorrow'), ' ', w('ngo', 'I'), ' will ', w('hok', 'learn'), ' even more! ', w('do_ze', 'Thank you'), '!'],
                   reply: line(
-                    ['Every day you ', w('hok', 'learn'), ' brings new joy! ', w('hou', 'Very'), ' ', w('hoi_sam', 'happy'), ' to see you, ', w('pang_jau', 'friend'), '!'],
-                    '日日學廣東話，好開心呀朋友！',
-                    'Every day you learn brings new joy! Very happy to see you, friend!'
+                    [w('hok', 'Learning'), ' ', w('gwong_dung_waa', 'Cantonese'), ' every day is ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), ' ', w('aa', '(!)'), ', ', w('pang_jau', 'friend'), '!'],
+                    '日日學廣東話，好開心呀朋友！'
                   ),
                 },
               ]
@@ -1875,9 +1736,8 @@ function createYuexiuPark() {
         {
           lines: [
             line(
-              ['Whoa! The Five Rams statue and ', w('gwong_zau', 'Guangzhou'), ' from Yuexiu Hill are ', w('hou', 'so'), ' ', w('leng', 'beautiful'), '! ', w('ngo', 'I'), ' am ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '!'],
-              '嘩！五羊石像同廣州越秀山好靚呀！我好開心！',
-              'Whoa! The Five Rams statue and Guangzhou from Yuexiu Hill are so beautiful! I am so happy!'
+              ['Whoa! The Five Rams Sculpture and ', w('gwong_zau', 'Guangzhou'), ' Yuexiu Hill are ', w('hou', 'so'), ' ', w('leng', 'beautiful'), ' ', w('aa', '(!)'), '! ', w('ngo', 'I'), ' am ', w('hou', 'so'), ' ', w('hoi_sam', 'happy'), '!'],
+              '嘩！五羊石像同廣州越秀山好靚呀！我好開心！'
             ),
           ],
         },
@@ -1894,9 +1754,8 @@ function createYuexiuPark() {
         {
           lines: [
             line(
-              [w('nei_hou', 'Hello'), ', ', w('pang_jau', 'friend'), '! ', w('nei', 'You'), ' started at Shamian Pier ', w('m_sik', 'not knowing'), ' a word, and now ', w('nei', 'you'), ' ', w('sik_know', 'know'), ' ', w('gwong_dung_waa', 'Cantonese'), '!'],
-              '你好朋友！由沙面唔識講到而家識廣東話，好犀利呀！',
-              'Hello, friend! You started at Shamian Pier not knowing a word, and now you know Cantonese!'
+              [w('nei_hou', 'Hello'), ', ', w('pang_jau', 'friend'), '! From ', w('m_sik', 'not knowing'), ' at Shamian to ', w('sik_know', 'knowing'), ' ', w('gwong_dung_waa', 'Cantonese'), ' now — ', w('hou', 'so'), ' impressive ', w('aa', '(!)'), '!'],
+              '你好朋友！由沙面唔識講到而家識廣東話，好犀利呀！'
             ),
           ],
         },

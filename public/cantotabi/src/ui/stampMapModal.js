@@ -326,6 +326,7 @@ export function openSettingsModal(
   let closed = false;
   let confirmingReset = false;
   let savedBanner = false;
+  let testedVoice = false;
 
   const backdrop = document.createElement('div');
   backdrop.className = 'ct-modal-backdrop';
@@ -400,6 +401,11 @@ export function openSettingsModal(
                 <div style="font-size:12px;color:#475569;font-weight:700;">
                   ${voiceState.hasCantoneseVoice ? `Voice: ${escapeHtml(voiceState.voiceName || 'Cantonese')}` : 'Using Web Audio 6-Tone Pitch Synthesizer fallback'}
                 </div>
+                ${
+                  testedVoice
+                    ? `<div style="font-size:12px;color:#14532d;font-weight:800;margin-top:4px;">🗣️ <span class="ct-cjk">你好，歡迎嚟到廣州！</span> (nei5 hou2, fun1 jing4 lai4 dou3 gwong2 zau1!) — "Hello, welcome to Guangzhou!"</div>`
+                    : ''
+                }
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <input type="range" class="ct-range" id="ct-set-rate" min="0.6" max="1.3" step="0.04" value="${s.voiceRate ?? 0.92}" />
@@ -476,6 +482,8 @@ export function openSettingsModal(
     });
 
     backdrop.querySelector('#ct-set-test-voice')?.addEventListener('click', () => {
+      testedVoice = true;
+      render();
       audioEngine?.speakCantonese?.('你好，歡迎嚟到廣州！', {
         jyutping: 'nei5 hou2, fun1 jing4 lai4 dou3 gwong2 zau1!',
         tones: [5, 2, 1, 4, 4, 3, 2, 1],
