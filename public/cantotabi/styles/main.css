@@ -1,0 +1,214 @@
+/* CantoTabi (粵旅) — Core Layout Shell, Typography & Shared Design Tokens */
+
+:root {
+  /* Core palette: Pearl River night + warm Lingnan tea-house parchment + jade + neon coral */
+  --ct-bg: #0b1220;
+  --ct-bg-elevated: #111b2e;
+  --ct-parchment: #fffbeb;
+  --ct-parchment-2: #fef3c7;
+  --ct-parchment-border: #d97706;
+  --ct-jade: #14532d;
+  --ct-jade-light: #166534;
+  --ct-ink: #1e293b;
+  --ct-ink-muted: #475569;
+  --ct-coral: #e11d48;
+  --ct-coral-dark: #be123c;
+  --ct-gold: #f59e0b;
+  --ct-gold-light: #fde68a;
+  --ct-teal: #0d9488;
+  --ct-seal-red: #b91c1c;
+
+  /* 6 Cantonese Tone Colors (matches src/contracts.js TONE_META) */
+  --tone-1: #ef4444;
+  --tone-2: #f59e0b;
+  --tone-3: #10b981;
+  --tone-4: #3b82f6;
+  --tone-5: #8b5cf6;
+  --tone-6: #ec4899;
+
+  /* Font stacks: crisp retro UI + authentic Traditional Chinese glyphs for Cantonese */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-pixel: 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+  --font-serif-cjk: 'Songti TC', 'Noto Serif TC', 'PMingLiU', Georgia, serif;
+
+  /* Layering */
+  --z-stage: 1;
+  --z-fade: 10;
+  --z-hud: 20;
+  --z-dialogue: 30;
+  --z-modal: 40;
+  --z-title: 50;
+
+  /* Shadows & Radii */
+  --shadow-pixel: 0 4px 0 rgba(15, 23, 42, 0.35), 0 10px 25px rgba(0, 0, 0, 0.38);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--ct-bg);
+  color: var(--ct-ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Main viewport-locked application shell */
+.app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #17253f 0%, #0b1220 75%);
+}
+
+/* Canvas Stage */
+.game-stage {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-stage);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #090e1a;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}
+
+.stage-fade {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-fade);
+  background: #050811;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.stage-fade.active {
+  opacity: 1;
+}
+
+/* Overlay Layer Roots */
+.layer-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud-root {
+  z-index: var(--z-hud);
+}
+
+.dialogue-root {
+  z-index: var(--z-dialogue);
+}
+
+.modal-root {
+  z-index: var(--z-modal);
+}
+
+.title-root {
+  z-index: var(--z-title);
+}
+
+/* Allow children inside overlay layers to capture pointer events when visible */
+.hud-root > *,
+.dialogue-root > *,
+.modal-root > *,
+.title-root > * {
+  pointer-events: auto;
+}
+
+/* Traditional Chinese text helper */
+.cjk {
+  font-family: var(--font-cjk);
+}
+
+.cjk-serif {
+  font-family: var(--font-serif-cjk);
+}
+
+.pixel-num {
+  font-family: var(--font-pixel);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tone color utility classes */
+.tone-1 { color: var(--tone-1); }
+.tone-2 { color: var(--tone-2); }
+.tone-3 { color: var(--tone-3); }
+.tone-4 { color: var(--tone-4); }
+.tone-5 { color: var(--tone-5); }
+.tone-6 { color: var(--tone-6); }
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--ct-gold);
+  outline-offset: 2px;
+}
+
+/* Scrollbar styling inside scrollable modals */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.08);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 83, 45, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 83, 45, 0.55);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

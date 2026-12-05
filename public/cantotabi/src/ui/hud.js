@@ -1,0 +1,328 @@
+import { STAMP_IDS } from '../contracts.js';
+import { getCurrentMainQuest } from '../data/quests.js';
+import { getImmersionPercentage } from '../systems/immersion.js';
+import { getDueWordIds } from '../systems/srs.js';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function createHud(
+  container,
+  { gameState, audioEngine, maps, onOpenModal, onMoveInput, onActionInput }
+) {
+  if (!container) {
+    return { update() {}, showToast() {}, showAreaBanner() {}, setVisible() {} };
+  }
+
+  let visible = false;
+  let showTouchPad = typeof window !== 'undefined' && window.innerWidth <= 900;
+  let bannerTimer = null;
+
+  const hudRoot = document.createElement('div');
+  hudRoot.className = 'ct-hud ct-hidden';
+
+  const toastStack = document.createElement('div');
+  toastStack.className = 'ct-toast-stack';
+  toastStack.setAttribute('aria-live', 'polite');
+
+  const bannerHost = document.createElement('div');
+
+  container.innerHTML = '';
+  container.appendChild(hudRoot);
+  container.appendChild(toastStack);
+  container.appendChild(bannerHost);
+
+  // Build persistent HUD structure
+  hudRoot.innerHTML = `
+    <div class="ct-hud-top">
+      <div class="ct-hud-left">
+        <div class="ct-district-badge" id="ct-hud-district">
+          <span style="font-size:20px;line-height:1;">🏮</span>
+          <div>
+            <div class="ct-district-canto" id="ct-district-canto">沙面碼頭</div>
+            <div class="ct-district-sub" id="ct-district-sub">saa1 min2 maa5 tau4 · Shamian Pearl River Pier</div>
+          </div>
+        </div>
+        <button type="button" class="ct-quest-pill" id="ct-hud-quest" title="View Guangzhou Roots Map & Quest Progress">
+          <span class="ct-quest-dot"></span>
+          <span id="ct-quest-text">Touch down at Shamian Pier &amp; meet Uncle Wing!</span>
+        </button>
+      </div>
+
+      <div class="ct-hud-right">
+        <div class="ct-hud-stats">
+          <button type="button" class="ct-stat-pill" id="ct-stat-words" title="Open CantoDex">
+            <span>📖</span>
+            <span><span class="ct-stat-val" id="ct-words-count">0</span> words</span>
+            <span>·</span>
+            <span><span class="ct-stat-val" id="ct-immersion-pct">0%</span> 粵語</span>
+          </button>
+          <button type="button" class="ct-stat-pill stamps" id="ct-stat-stamps" title="Open Guangzhou Roots Chop Book (尋根印章冊)">
+            <span>🟥</span>
+            <span>Stamps <span class="ct-stat-val" id="ct-stamps-count">0/${STAMP_IDS.length}</span></span>
+          </button>
+        </div>
+
+        <nav class="ct-toolbar" aria-label="Game Menu Toolbar">
+          <button type="button" class="ct-tool-btn" data-modal="cantoDex" title="CantoDex Dictionary (C)">
+            <span class="ct-tool-cjk">粵字冊</span>
+            <span class="ct-tool-label">CantoDex</span>
+            <span class="ct-kbd">C</span>
+          </button>
+          <button type="button" class="ct-tool-btn" data-modal="smartTest" title="Smart SRS Test (T)">
+            <span class="ct-tool-cjk">測驗</span>
+            <span class="ct-tool-label">Test</span>
+            <span class="ct-kbd">T</span>
+            <span class="ct-due-badge ct-hidden" id="ct-due-badge">0</span>
+          </button>
+          <button type="button" class="ct-tool-btn" data-modal="map" title="Guangzhou Map & Fast Travel (M)">
+            <span class="ct-tool-cjk">地圖</span>
+            <span class="ct-tool-label">Map</span>
+            <span class="ct-kbd">M</span>
+          </button>
+          <button type="button" class="ct-tool-btn" data-modal="stamps" title="Guangzhou Roots Chop Book (B)">
+            <span class="ct-tool-cjk">尋根印</span>
+            <span class="ct-tool-label">Stamps</span>
+            <span class="ct-kbd">B</span>
+          </button>
+          <button type="button" class="ct-tool-btn" data-modal="minigames" title="Cantonese Minigames (G)">
+            <span class="ct-tool-cjk">小遊戲</span>
+            <span class="ct-tool-label">Games</span>
+            <span class="ct-kbd">G</span>
+          </button>
+          <button type="button" class="ct-tool-btn" data-modal="settings" title="Settings">
+            <span>⚙️</span>
+            <span class="ct-tool-label">Settings</span>
+          </button>
+          <button type="button" class="ct-tool-btn" id="ct-btn-mute" title="Toggle Audio Mute" aria-label="Toggle Audio">
+            <span id="ct-mute-icon">🔊</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="ct-hud-bottom">
+      <div class="ct-dpad-container ${showTouchPad ? '' : 'ct-hidden'}" id="ct-dpad-wrap">
+        <div class="ct-dpad-grid" aria-label="On-screen directional pad">
+          <div></div>
+          <button type="button" class="ct-dpad-btn" data-move="up" aria-label="Move Up">▲</button>
+          <div></div>
+          <button type="button" class="ct-dpad-btn" data-move="left" aria-label="Move Left">◀</button>
+          <div></div>
+          <button type="button" class="ct-dpad-btn" data-move="right" aria-label="Move Right">▶</button>
+          <div></div>
+          <button type="button" class="ct-dpad-btn" data-move="down" aria-label="Move Down">▼</button>
+          <div></div>
+        </div>
+        <button type="button" class="ct-action-a-btn" id="ct-btn-a" aria-label="Interact">A</button>
+      </div>
+
+      <div class="ct-controls-hint">
+        <span><span class="ct-kbd">WASD</span> / <span class="ct-kbd">↑↓←→</span> Move</span>
+        <span><span class="ct-kbd">E</span> / <span class="ct-kbd">Space</span> Talk</span>
+        <span>Click to Walk</span>
+        <button type="button" class="ct-btn ct-btn-sm ct-btn-ghost" id="ct-toggle-dpad" style="padding:3px 7px;font-size:11px;color:#fffbeb;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.3);">
+          🎮 ${showTouchPad ? 'Hide Pad' : 'Touch Pad'}
+        </button>
+      </div>
+    </div>
+  `;
+
+  // Wire toolbar modal buttons
+  hudRoot.querySelectorAll('[data-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-modal');
+      onOpenModal?.(target);
+    });
+  });
+
+  hudRoot.querySelector('#ct-stat-words')?.addEventListener('click', () => onOpenModal?.('cantoDex'));
+  hudRoot.querySelector('#ct-stat-stamps')?.addEventListener('click', () => onOpenModal?.('stamps'));
+  hudRoot.querySelector('#ct-hud-quest')?.addEventListener('click', () => onOpenModal?.('map'));
+
+  // Audio mute button
+  hudRoot.querySelector('#ct-btn-mute')?.addEventListener('click', () => {
+    const nextMuted = !gameState.settings.muted;
+    gameState.updateSettings({ muted: nextMuted });
+    audioEngine?.setMuted?.(nextMuted);
+    if (!nextMuted) {
+      audioEngine?.playSfx?.('blip');
+    }
+    update();
+  });
+
+  // Toggle on-screen D-Pad
+  const dpadWrap = hudRoot.querySelector('#ct-dpad-wrap');
+  const toggleDpadBtn = hudRoot.querySelector('#ct-toggle-dpad');
+  toggleDpadBtn?.addEventListener('click', () => {
+    showTouchPad = !showTouchPad;
+    dpadWrap?.classList.toggle('ct-hidden', !showTouchPad);
+    toggleDpadBtn.textContent = `🎮 ${showTouchPad ? 'Hide Pad' : 'Touch Pad'}`;
+    audioEngine?.playSfx?.('blip');
+  });
+
+  // Wire virtual D-pad buttons
+  hudRoot.querySelectorAll('[data-move]').forEach((btn) => {
+    const dir = btn.getAttribute('data-move');
+    const startMove = (e) => {
+      e.preventDefault();
+      btn.classList.add('pressed');
+      onMoveInput?.(dir);
+    };
+    const stopMove = (e) => {
+      e.preventDefault();
+      btn.classList.remove('pressed');
+      onMoveInput?.(null);
+    };
+    btn.addEventListener('pointerdown', startMove);
+    btn.addEventListener('pointerup', stopMove);
+    btn.addEventListener('pointerleave', stopMove);
+    btn.addEventListener('pointercancel', stopMove);
+  });
+
+  hudRoot.querySelector('#ct-btn-a')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    onActionInput?.();
+  });
+
+  function update() {
+    if (!gameState) return;
+    const currentMap = maps?.[gameState.currentMap];
+    const cantoEl = hudRoot.querySelector('#ct-district-canto');
+    const subEl = hudRoot.querySelector('#ct-district-sub');
+    if (currentMap) {
+      if (cantoEl) cantoEl.textContent = currentMap.cantoName || currentMap.name;
+      if (subEl) {
+        const jp = currentMap.jyutpingName ? `${currentMap.jyutpingName} · ` : '';
+        subEl.textContent = `${jp}${currentMap.name}`;
+      }
+    }
+
+    // Active quest objective
+    const questEl = hudRoot.querySelector('#ct-quest-text');
+    try {
+      const quest = getCurrentMainQuest ? getCurrentMainQuest(gameState) : null;
+      if (questEl) {
+        if (quest) {
+          questEl.innerHTML = `<span class="ct-cjk" style="color:#14532d;">${escapeHtml(quest.cantoTitle || '')}</span> ${escapeHtml(quest.title)}${quest.hint ? ` — ${escapeHtml(quest.hint)}` : ''}`;
+        } else {
+          questEl.textContent = '🎉 All 6 Guangzhou Roots Seals Earned! Po-Po in the 626 will be so proud!';
+        }
+      }
+    } catch {
+      if (questEl) questEl.textContent = 'Explore Guangzhou & talk to locals!';
+    }
+
+    // Words & Immersion %
+    const learnedCount = gameState.learnedWords?.size || 0;
+    const wordsEl = hudRoot.querySelector('#ct-words-count');
+    const immEl = hudRoot.querySelector('#ct-immersion-pct');
+    if (wordsEl) wordsEl.textContent = String(learnedCount);
+    if (immEl) {
+      try {
+        const pct = getImmersionPercentage(gameState.learnedWords);
+        immEl.textContent = `${Math.round(pct)}%`;
+      } catch {
+        immEl.textContent = '0%';
+      }
+    }
+
+    // Stamps
+    const stampsEl = hudRoot.querySelector('#ct-stamps-count');
+    if (stampsEl) {
+      stampsEl.textContent = `${gameState.stamps?.size || 0}/${STAMP_IDS.length}`;
+    }
+
+    // Due SRS reviews badge
+    const dueEl = hudRoot.querySelector('#ct-due-badge');
+    if (dueEl) {
+      try {
+        const learnedIds = Array.from(gameState.learnedWords || []);
+        const dueIds = getDueWordIds(gameState.srs || {}, learnedIds, Date.now());
+        const count = Array.isArray(dueIds) ? dueIds.length : 0;
+        dueEl.textContent = count > 99 ? '99+' : String(count);
+        dueEl.classList.toggle('ct-hidden', count === 0);
+      } catch {
+        dueEl.classList.add('ct-hidden');
+      }
+    }
+
+    // Mute icon
+    const muteIcon = hudRoot.querySelector('#ct-mute-icon');
+    if (muteIcon) {
+      muteIcon.textContent = gameState.settings?.muted ? '🔇' : '🔊';
+    }
+  }
+
+  function showToast(title, subtitle = '', icon = '✨') {
+    const toast = document.createElement('div');
+    toast.className = 'ct-toast';
+    toast.innerHTML = `
+      <div class="ct-toast-icon">${escapeHtml(icon)}</div>
+      <div style="min-width:0;">
+        <div class="ct-toast-title">${escapeHtml(title)}</div>
+        ${subtitle ? `<div class="ct-toast-sub">${escapeHtml(subtitle)}</div>` : ''}
+      </div>
+    `;
+    toastStack.appendChild(toast);
+
+    while (toastStack.children.length > 4) {
+      toastStack.removeChild(toastStack.firstChild);
+    }
+
+    window.setTimeout(() => {
+      toast.classList.add('leaving');
+      window.setTimeout(() => {
+        if (toast.parentNode === toastStack) {
+          toastStack.removeChild(toast);
+        }
+      }, 240);
+    }, 3600);
+  }
+
+  function showAreaBanner(map) {
+    if (!map) return;
+    if (bannerTimer) {
+      window.clearTimeout(bannerTimer);
+      bannerTimer = null;
+    }
+    bannerHost.innerHTML = '';
+
+    const banner = document.createElement('div');
+    banner.className = 'ct-area-banner';
+    banner.innerHTML = `
+      <div class="ct-area-banner-canto">${escapeHtml(map.cantoName || map.name)}</div>
+      <div class="ct-area-banner-en">${map.jyutpingName ? `${escapeHtml(map.jyutpingName)} · ` : ''}${escapeHtml(map.name)}</div>
+    `;
+    bannerHost.appendChild(banner);
+
+    bannerTimer = window.setTimeout(() => {
+      banner.classList.add('leaving');
+      window.setTimeout(() => {
+        if (banner.parentNode === bannerHost) {
+          bannerHost.removeChild(banner);
+        }
+      }, 360);
+    }, 2400);
+  }
+
+  function setVisible(val) {
+    visible = Boolean(val);
+    hudRoot.classList.toggle('ct-hidden', !visible);
+    if (visible) update();
+  }
+
+  update();
+
+  return {
+    update,
+    showToast,
+    showAreaBanner,
+    setVisible,
+  };
+}

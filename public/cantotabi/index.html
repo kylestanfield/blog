@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="yue-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CantoTabi 粵旅 — From the 626 to Guangzhou · A Cantonese Roots RPG</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b91c1c'/%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='none' stroke='%23fbbf24' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-weight='bold' fill='%23fffbeb' font-family='sans-serif'%3E%E7%B2%B5%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/ui.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main playable canvas stage -->
+    <main id="game-stage" class="game-stage" aria-label="CantoTabi Guangzhou Overworld">
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+      <!-- Area fade transition overlay -->
+      <div id="stage-fade" class="stage-fade" aria-hidden="true"></div>
+    </main>
+
+    <!-- In-game HUD (top status bar, quick toolbar, touch controls, toasts, area banner) -->
+    <div id="hud-root" class="layer-root hud-root"></div>
+
+    <!-- Bottom RPG dialogue panel & floating word inspector -->
+    <div id="dialogue-root" class="layer-root dialogue-root"></div>
+
+    <!-- Modal overlays (Lessons, CantoDex, Smart Test, Stamp Book, Guangzhou Map, Minigames, Settings) -->
+    <div id="modal-root" class="layer-root modal-root"></div>
+
+    <!-- Title screen & avatar customizer overlay -->
+    <div id="title-root" class="layer-root title-root"></div>
+  </div>
+
+  <noscript>
+    <div style="padding: 2rem; color: #fffbeb; background: #0f172a; font-family: sans-serif; text-align: center;">
+      <h1>CantoTabi 粵旅</h1>
+      <p>Please enable JavaScript to play CantoTabi.</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
