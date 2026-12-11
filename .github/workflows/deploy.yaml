@@ -67,4 +67,4 @@ jobs:
         run: >-
           aws cloudfront create-invalidation
           --distribution-id EGOUXQV2ESRMJ
-          --paths "/" "/index.html" "/rss.xml" "/static/style.css" "/static/Blog.png" "/world-topography/*" "/cantotabi/*" "/1/*" "/2/*"
+          --paths "/" "/index.html" "/rss.xml" "/static/style.css" "/static/Blog.png" "/world-topography/*" "/cantotabi/*" "/gpt-scroll/*" "/1/*" "/2/*"
